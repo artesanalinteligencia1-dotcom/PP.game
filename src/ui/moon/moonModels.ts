@@ -19,7 +19,7 @@ export function loadMoonModels(): Promise<GLTF> {
   return pending
 }
 
-const COLOR: Record<string, number> = { SUIT: 0xf3ede1, METAL: 0x8f95a6, GOLD: 0xe6a02e, DARK: 0x2b2833, PALE: 0xd6cbb4, RED: 0xcf3a2c, LEATHER: 0x7a4220, SCARF: 0xe8702a, ROCK: 0x9a99a6, ICE: 0x86d6ff }
+const COLOR: Record<string, number> = { SUIT: 0xf3ede1, METAL: 0x8f95a6, GOLD: 0xe6a02e, DARK: 0x2b2833, PALE: 0xd6cbb4, RED: 0xcf3a2c, CELL: 0x2f4fa8, LEATHER: 0x7a4220, SCARF: 0xe8702a, ROCK: 0x9a99a6, ICE: 0x86d6ff }
 
 /** Outward direction shared by all the copies of a corner, so the ink shell has no gaps at hard edges. */
 export function inkNormals(geo: THREE.BufferGeometry) {
@@ -91,7 +91,7 @@ export interface Dresser {
   dispose: () => void
 }
 
-export type Move = 'Idle' | 'Walk' | 'Hurt' | 'Still' | 'Rise' | 'Sit' | 'Brace' | 'Float'
+export type Move = 'Idle' | 'Walk' | 'Hurt' | 'Still' | 'Rise' | 'Sit' | 'Brace' | 'Float' | 'Fix' | 'Tumble' | 'Hold'
 export interface Person {
   root: THREE.Group
   play: (move: Move, speed?: number) => void

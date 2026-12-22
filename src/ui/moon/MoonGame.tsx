@@ -25,7 +25,7 @@ import { useT, type StringKey } from '../../i18n'
 import { useReducedMotion } from '../../store/settings'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { createMoonScene } from './moonScene'
-import { CrewPick, FACE, Fallen, Marker, Touch, clamp, heart, useModels } from './shared'
+import { CrewPick, FACE, Fallen, Marker, Touch, clamp, heart, useModels, usePrompt } from './shared'
 import win from '../../assets/story/win.webp'
 import rain from '../../assets/story/rain.webp'
 import landerArt from '../../assets/story/lander.webp'
@@ -102,6 +102,7 @@ export default function MoonGame({ onExit, arrive }: { onExit: () => void; arriv
 
 function Play({ models, seed, crew, spare, onEnd }: { models: GLTF; seed: number; crew: [CrewId, CrewId]; spare: number; onEnd: (r: MoonResult) => void }) {
   const t = useT()
+  const prompt = usePrompt()
   const calm = useReducedMotion()
   const host = useRef<HTMLDivElement>(null)
   const [hud, setHud] = useState<Hud | null>(null)
@@ -303,10 +304,10 @@ function Play({ models, seed, crew, spare, onEnd }: { models: GLTF; seed: number
   const who = say ? (say.voice === 'mate' ? crew[1] : say.voice === 'base' ? base : orbit) : null
   const actText = (h: Hud) => {
     if (!h.act) return null
-    if (h.act === 'mate') return t('moon.act.mate')
-    if (h.act === 'home') return h.mate === 'hurt' ? t('moon.act.home.leave', { name: t(`moon.crew.${crew[1]}`) }) : t('moon.act.home')
+    if (h.act === 'mate') return prompt('moon.act.mate')
+    if (h.act === 'home') return h.mate === 'hurt' ? prompt('moon.act.home.leave', { name: t(`moon.crew.${crew[1]}`) }) : prompt('moon.act.home')
     const ice = world.ice.find((i) => `ice${i.id}` === h.act)
-    return ice ? t('moon.act.ice', { v: ICE_VALUE[ice.kind] }) : null
+    return ice ? prompt('moon.act.ice', { v: ICE_VALUE[ice.kind] }) : null
   }
   const act = hud ? actText(hud) : null
   return (

@@ -7,7 +7,7 @@ import { useT, type StringKey } from '../../i18n'
 import { useReducedMotion } from '../../store/settings'
 import { createLiftScene } from './liftScene'
 import MoonGame from './MoonGame'
-import { CrewPick, FACE, Fallen, Marker, Touch, clamp, heart, useModels } from './shared'
+import { CrewPick, FACE, Fallen, Marker, Touch, clamp, heart, useModels, usePrompt } from './shared'
 import win from '../../assets/story/win.webp'
 import rain from '../../assets/story/rain.webp'
 import './moon.css'
@@ -168,6 +168,7 @@ interface Hud {
 
 function Play({ models, seed, crew, cargo, onEnd }: { models: GLTF; seed: number; crew: [CrewId, CrewId]; cargo: Cargo; onEnd: (e: { r: LiftResult; speed: number; bolt: boolean }) => void }) {
   const t = useT()
+  const prompt = usePrompt()
   const calm = useReducedMotion()
   const host = useRef<HTMLDivElement>(null)
   const [hud, setHud] = useState<Hud | null>(null)
@@ -357,7 +358,7 @@ function Play({ models, seed, crew, cargo, onEnd }: { models: GLTF; seed: number
   const off = s ? Math.hypot(s.dx, s.dy) : 0
   const flying = !!s && s.t > 0 && !s.over
   const warn: StringKey | null = !flying ? null : s.dark ? 'lift.warn.dark' : off > 0.62 ? 'lift.warn.path' : s.q * (0.55 + 0.45 * s.throttle) > 0.8 ? 'lift.warn.air' : null
-  const act = !flying ? null : s.escape > 0 ? t('lift.act.escape') : s.target ? t(`lift.act.${s.target}`, { n: engineNo }) : null
+  const act = !flying ? null : s.escape > 0 ? t('lift.act.escape') : s.target ? prompt(`lift.act.${s.target}`, { n: engineNo }) : null
   const mark = (c: LiftAction) => {
     const w = where.current?.(c)
     return w && hud ? { bearing: Math.atan2(Math.sin(w.yaw - hud.look.yaw), Math.cos(w.yaw - hud.look.yaw)), drop: w.pitch - hud.look.pitch } : null

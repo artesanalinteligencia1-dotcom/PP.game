@@ -29,6 +29,16 @@ export function Fallen({ id }: { id: CrewId }) {
   )
 }
 
+/** Same test as the CSS that shows the touch buttons. */
+const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+
+/** t() for prompts that name a control: the key on a keyboard, the button you can see on a phone. */
+export function usePrompt() {
+  const t = useT()
+  return (text: Parameters<typeof t>[0], params?: Parameters<typeof t>[1], key = 'E', button: Parameters<typeof t>[0] = 'moon.btn.act') =>
+    t(text, { ...params, key: TOUCH ? t(button).toUpperCase() : key })
+}
+
 /** The models load while the player reads and chooses. */
 export function useModels() {
   const [models, setModels] = useState<GLTF | null>(null)
@@ -68,7 +78,7 @@ export function heart() {
 }
 
 /** Who goes. `extra` = one more decision before leaving; the button waits until it is made. */
-export function CrewPick({ title, brief, skill, go, extra, ready = true, onGo }: { title: string; brief: string; skill: 'moon.skill' | 'lift.skill'; go: string; extra?: ReactNode; ready?: boolean; onGo: (c: [CrewId, CrewId]) => void }) {
+export function CrewPick({ title, brief, skill, go, extra, ready = true, onGo }: { title: string; brief: string; skill: 'moon.skill' | 'lift.skill' | 'thread.skill'; go: string; extra?: ReactNode; ready?: boolean; onGo: (c: [CrewId, CrewId]) => void }) {
   const t = useT()
   useMusic('home')
   const [you, setYou] = useState<CrewId | null>(null)

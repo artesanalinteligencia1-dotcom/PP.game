@@ -1,4 +1,4 @@
-"""Builds every 3D model of "The Shadow" and exports them for the game.
+"""Builds every 3D model of the crewed missions and exports them for the game.
 
     blender --background --factory-startup --python art/blender/build.py -- [--preview <folder>]
 
@@ -16,6 +16,7 @@ from mathutils import Vector  # noqa: E402
 import astronaut  # noqa: E402
 import capsule  # noqa: E402
 import props  # noqa: E402
+import satellite  # noqa: E402
 from kit import fresh  # noqa: E402
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -31,6 +32,7 @@ props.charm()
 rocks = props.boulders()
 crystals = props.ice()
 capsule.build()
+satellite.build()
 
 tris = {}
 for o in bpy.data.objects:
@@ -78,6 +80,28 @@ if '--preview' in args:
     def act(name, frame):
         man.animation_data.action = bpy.data.actions[name]
         sc.frame_set(frame)
+
+    if '--eva' in args:
+        for i in range(6):
+            o = bpy.data.objects['Eva_panel'] if i == 0 else bpy.data.objects['Eva_panel'].copy()
+            if i:
+                sc.collection.objects.link(o)
+                o.name = f'Eva_panel{i}'
+            o.location, o.rotation_euler = (1.38 + 1.55 * i, 0, 0), (0, 0, 0.25 * (-1) ** i)
+        for n, at in (('Eva_strap0', (1.95, -1, 0.3)), ('Eva_strap1', (1.95, -1, 0.3)), ('Eva_latch', (1.55, -1.6, -1.25)), ('Eva_lever', (1.67, -1.68, -1.25)), ('Eva_memory', (0, 5.6, 1.15))):
+            bpy.data.objects[n].location = at
+        sat = ['Eva_body', 'Eva_name', 'Eva_panel', 'Eva_latch', 'Eva_lever', 'Eva_memory', 'Eva_strap']
+        shot('eva_sat', sat, (1.6, 0, -0.6), (6.5, -14, 3.5), 40)
+        shot('eva_back', sat, (0, 2.5, 0.4), (-7, 11, 4.5), 42)
+        shot('eva_near', sat, (1.2, -1.4, -0.4), (2.6, -5.6, 0.5), 40)
+        shot('eva_ship', ['Eva_ship'], (0, -2.5, 0), (4.5, 6.5, 2.2), 45)
+        shot('eva_tools', ['Eva_cutter', 'hand_R'], (0, -0.2, 0), (0.5, 0.6, 0.6), 45)
+        shot('eva_arm', ['Eva_arm_R', 'hand_R'], (0, 0, 0), (0.5, 0.6, 0.6), 45)
+        for a, f in (('Fix', 14), ('Tumble', 0), ('Hold', 0)):
+            act(a, f)
+            shot('eva_' + a, ['suit', 'pack', 'keep_chicho'], (0, 0, 1.0), (2.6, -3.0, 1.5), 50)
+        print('LISTO')
+        sys.exit()
 
     act('Idle', 0)
     shot('bl_front', ['suit', 'keep_franchesca'], (0, 0, 1.0), (1.3, -3.6, 1.45), 60)

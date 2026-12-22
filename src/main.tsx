@@ -31,6 +31,9 @@ const MoonGame = lazy(() => import('./ui/moon/MoonGame'))
 // The whole trip: launch from Arequipa and on to the Moon (?proto=despegue)
 const CrewedMission = lazy(() => import('./ui/moon/LiftGame'))
 
+// The spacewalk to free the satellite's wing (?proto=hilo)
+const SpacewalkMission = lazy(() => import('./ui/moon/ThreadGame'))
+
 const FlightHud = lazy(() => import('./ui/proto/FlightHud'))
 
 const scene3d = new URLSearchParams(window.location.search).get('scene3d')
@@ -49,6 +52,10 @@ createRoot(document.getElementById('root')!).render(
     ) : proto === 'despegue' ? (
       <Suspense fallback={null}>
         <CrewedMission onExit={() => window.location.assign(window.location.pathname)} />
+      </Suspense>
+    ) : proto === 'hilo' ? (
+      <Suspense fallback={null}>
+        <SpacewalkMission onExit={() => window.location.assign(window.location.pathname)} />
       </Suspense>
     ) : proto === 'luna' ? (
       <Suspense fallback={null}>

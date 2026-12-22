@@ -343,6 +343,14 @@ def animate(ob):
     action(ob, 'Brace', [(i * 3, {**grip, 'chest': (6 + a, b, 0), 'head': (-6 - a, -b, c * 1.5), 'arm.L': (-14 + b, 20 + a, 0), 'arm.R': (-14 - b, -20 + a, 0)}, (0.004 * b, 0, 0.004 * a)) for i, (a, b, c) in enumerate(jolt)])
     drift = {**legs, 'thigh.L': (-72, 6, 0), 'thigh.R': (-66, -6, 0), 'shin.L': (62, 0, 0), 'shin.R': (52, 0, 0), 'chest': (-4, 0, -8), 'head': (-6, 0, -30), 'arm.L': (-64, -20, 0), 'fore.L': (-40, 0, 0), 'arm.R': (-78, 16, 0), 'fore.R': (-30, 0, 0)}
     action(ob, 'Float', [(0, drift, (0, 0, 0.02)), (50, {**drift, 'arm.L': (-80, -28, 0), 'arm.R': (-60, 24, 0), 'head': (-10, 0, 10), 'chest': (-6, 0, 4)}, (0, 0, 0.05)), (100, drift, (0, 0, 0.02))])
+    # ---- outside: working on the wing, thrown into the dark, and holding on to you
+    loose = {'thigh.L': (-26, 6, 0), 'shin.L': (44, 0, 0), 'thigh.R': (-12, -6, 0), 'shin.R': (30, 0, 0), 'foot.L': (24, 0, 0), 'foot.R': (24, 0, 0)}
+    fix = {**loose, 'chest': (10, 0, 6), 'head': (-4, 0, 6), 'arm.L': (-78, 6, 0), 'fore.L': (-30, 0, 0), 'arm.R': (-70, -4, 0), 'fore.R': (-44, 0, 0)}
+    action(ob, 'Fix', [(0, fix, (0, 0, 0)), (14, {**fix, 'arm.R': (-82, 4, 0), 'fore.R': (-20, 0, 0), 'chest': (12, 0, 12)}, (0, 0, 0.01)), (28, fix, (0, 0, 0.02)), (52, {**fix, 'head': (-14, 0, -26), 'thigh.L': (-34, 6, 0)}, (0, 0, 0.03)), (80, fix, (0, 0, 0))])
+    fly = {'chest': (-12, 0, 0), 'head': (-14, 0, 0), 'thigh.L': (-40, 16, 0), 'shin.L': (34, 0, 0), 'thigh.R': (16, -14, 0), 'shin.R': (58, 0, 0), 'arm.L': (-120, 30, 0), 'fore.L': (-20, 0, 0), 'arm.R': (-60, -44, 0), 'fore.R': (-30, 0, 0)}
+    action(ob, 'Tumble', [(0, fly, (0, 0, 0)), (13, {**swap(fly), 'head': (-8, 0, 24)}, (0, 0, 0.02)), (26, {**fly, 'arm.L': (-60, 50, 0), 'arm.R': (-130, -20, 0), 'head': (-14, 0, -20)}, (0, 0, 0)), (39, swap(fly), (0, 0, 0.02)), (52, fly, (0, 0, 0))])
+    hug = {**loose, 'chest': (8, 0, 0), 'head': (-10, 0, 10), 'arm.L': (-84, -8, 0), 'fore.L': (-14, 0, 0), 'arm.R': (-84, 8, 0), 'fore.R': (-14, 0, 0)}
+    action(ob, 'Hold', [(0, hug, (0, 0, 0)), (36, {**hug, 'head': (-4, 0, -8), 'chest': (10, 0, 2), 'thigh.R': (-20, -6, 0)}, (0, 0, 0.012)), (72, hug, (0, 0, 0))])
     ob.animation_data.action = bpy.data.actions['Idle']
 
 

@@ -97,7 +97,7 @@ export function HomeScreen() {
           <PauletLogo height={76} />
         </h1>
         <p className="mt-2 text-2xl uppercase tracking-[0.35em] text-orange-400">{GAME_SUBTITLE}</p>
-        <nav ref={navRef} onKeyDown={onKey} className={`mt-10 border-t border-white/15 ${extras ? '[&>button]:py-1.5' : ''}`} aria-label={t('home.menuLabel')}>
+        <nav ref={navRef} onKeyDown={onKey} className={`border-t border-white/15 ${extras ? 'mt-6 [&>button]:py-1.5' : 'mt-10'}`} aria-label={t('home.menuLabel')}>
           {!extras ? (
             <>
               {campaign ? item(t('home.continue'), () => go('campaign'), `${campaign.profile.title} ${campaign.profile.name}`, true) : item(t('home.newCareer'), () => setNewCareer(true), t('home.newCareer.first'), true)}
@@ -116,6 +116,7 @@ export function HomeScreen() {
               {item(t('home.astro'), () => go('astro'), t('home.astro.hint'))}
               {item(t('home.intro'), () => go('intro'), t('home.intro.hint'))}
               {item(t('home.lift'), () => window.location.assign('?proto=despegue'), t('home.lift.hint'))}
+              {item(t('home.thread'), () => window.location.assign('?proto=hilo'), t('home.thread.hint'))}
               {item(t('home.moon'), () => window.location.assign('?proto=luna'), t('home.moon.hint'))}
               {item(t('home.teaser'), () => setTeaser(true), t('home.teaser.hint'))}
               {item(t('home.legacy'), () => openLearn('paulet'), t('home.legacy.hint'))}

@@ -245,3 +245,48 @@
 .moon-fallen figcaption { padding: 8px 16px 12px; font-size: 18px; line-height: 1.2; }
 .moon-fallen strong { display: block; font-size: 27px; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .moon-canvas[data-hit] { animation: none; } }
+
+/* ==== "The Thread": the spacewalk ==== */
+.eva .moon-visor { inset: -6% -5%; border-radius: 34% 34% 28% 28% / 42% 42% 32% 32%; box-shadow: inset 0 0 0 3px rgb(242 177 52 / 0.3), inset 0 0 70px 10px rgb(0 0 0 / 0.55), 0 0 0 40vw var(--ink); }
+.eva-pin, .eva-way { position: absolute; width: 0; height: 0; }
+.eva-pin i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; transform: rotate(45deg); border: 3px solid var(--c); box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink); --c: var(--paper); }
+.eva-pin span { position: absolute; left: 18px; top: -15px; padding: 0 9px 1px; font-size: 19px; line-height: 1.35; white-space: nowrap; color: var(--ink); background: var(--c); border: 2px solid var(--ink); --c: var(--paper); }
+.eva-pin b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.eva-pin[data-kind='ship'] :is(i, span) { --c: var(--gold); }
+.eva-pin[data-kind='prize'] :is(i, span) { --c: var(--ice); }
+/* left of its mark, so it never covers the job next to it */
+.eva-pin[data-kind='prize']:not([data-off]) span { left: auto; right: 18px; }
+.eva-pin[data-kind='job'] span { font-size: 23px; top: -18px; }
+.eva-pin[data-kind='mate'] { z-index: 2; }
+.eva-pin[data-kind='mate'] i { --c: var(--loss); }
+.eva-pin[data-kind='mate'] span { color: #fff; font-size: 25px; top: -20px; --c: #c42a20; }
+.eva-pin[data-near] i { background: var(--c); }
+.eva-pin[data-off] i { left: -13px; top: -15px; width: 26px; height: 30px; font-size: 26px; line-height: 30px; font-style: normal; text-align: center; color: var(--c); border: 0; box-shadow: none; text-shadow: 0 0 4px var(--ink), 0 0 4px var(--ink); }
+.eva-pin[data-off] span { left: 0; top: 16px; transform: translateX(-50%); }
+/* the round mark flies where you fly: put it on what you want to reach */
+.eva-way { --c: #8dffa9; }
+.eva-way[data-fast] { --c: var(--loss); }
+.eva-way i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border: 3px solid var(--c); border-radius: 50%; box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink); }
+.eva-way i::after { content: ''; position: absolute; left: 11px; top: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.eva-way span { position: absolute; right: 24px; top: -13px; font-size: 19px; font-weight: 500; white-space: nowrap; color: var(--c); text-shadow: 0 0 4px var(--ink), 0 0 4px var(--ink), 0 0 2px var(--ink); font-variant-numeric: tabular-nums; }
+.eva-way[data-off] { opacity: 0.55; }
+.eva .lift-dash .moon-fuel { width: 176px; }
+.eva-sun i { background: linear-gradient(90deg, var(--rust), #ffe08a); }
+.eva-line i { background: #f2b134; }
+.eva-line[data-low] span { color: #ff9d92; }
+.eva .moon-bet b { font-size: 26px; }
+.eva .moon-bet[data-on] b { font-size: 46px; }
+.eva-cold { border-color: var(--ice); }
+.eva-cold u { background: linear-gradient(90deg, #5a8cff, var(--ice)); }
+.moon-canvas[data-hit='spring'] { animation: moon-hit 0.45s 2; }
+.moon-canvas[data-hit='inside'] { filter: brightness(1.7) sepia(0.5); opacity: 0; transition: filter 1s, opacity 1.1s ease-in; }
+@media (pointer: coarse) {
+  .eva-pin span { font-size: 15px; }
+  .eva-pin:is([data-kind='job'], [data-kind='mate']) span { font-size: 17px; }
+  .eva .lift-dash .moon-fuel { width: 112px; }
+  .eva .lift-dash .moon-fuel span { font-size: 13px; }
+  .eva .moon-bet[data-on] b { font-size: 26px; }
+  .eva .moon-bet b { font-size: 18px; }
+  .eva .moon-bet em { font-size: 15px; }
+}
+@media (max-height: 560px) { .eva .lift-dash .moon-fuel { width: 112px; } }

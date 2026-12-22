@@ -15,9 +15,9 @@ siguiente, **«Paulet: A 130-Year Promise»**.
 
 ## Siguiente paso exacto
 1. `promesa-130` ya está en el PR #3 hacia `cloud/fase-1`: falta que el dueño decida unirlo.
-2. **Misiones con tripulación, en primera persona** (decisión del dueño, 2026-12-22): «Vuelo 4» (despegue en cabina) y «La
-   sombra» (Luna) ya se juegan seguidas en la rama local `prototipo-luna`, sin subir. Falta que el dueño las pruebe; las
-   misiones que siguen están en la tabla de decisiones del menor abierto.
+2. **Misiones con tripulación, en primera persona** (decisión del dueño, 2026-12-22): «Vuelo 4» (despegue en cabina), «La
+   sombra» (Luna) y «El hilo» (caminata espacial) se juegan en la rama `prototipo-luna`, subida a GitHub y sin PR. Falta que
+   el dueño las pruebe. Sigue el acople a mano a una estación a oscuras (tabla de decisiones del menor abierto).
 3. Después, **un video animado por rol, presentado por Kuntur** (PLAYBOOK §6c; detalle en `CLOUD_NEXT.md`, punto 5):
    HyperFrames en local, sin costo; voz solo con el costo aprobado. Antes, revisar qué cubren ya las 16 películas.
 
@@ -35,7 +35,7 @@ siguiente, **«Paulet: A 130-Year Promise»**.
 | Tareas que necesitan al dueño o su PC | `LOCAL_TODO.md` |
 | Medios (intro, tráiler, música) | `C:\Paulet\{intro-a,trailer-final,trailer-test,soundtrack,media_raw,tools}` |
 | Servidor de desarrollo | configuración `paulet-dev` en `C:\Paulet\.claude\launch.json` (puerto 5173) |
-| Pruebas | `npm test` dentro de `PP.game` (262 en verde en `promesa-130` y 287 en `prototipo-luna`, al 2026-12-22) |
+| Pruebas | `npm test` dentro de `PP.game` (262 en verde en `promesa-130` y 299 en `prototipo-luna`, al 2026-12-22) |
 
 ## Reglas vigentes
 - Explicaciones al dueño en español; código, documentos técnicos y textos del juego en inglés. El juego se elige en
@@ -68,7 +68,7 @@ siguiente, **«Paulet: A 130-Year Promise»**.
 | 2026-11-14 | Robot guía, entrega 1: tres aspectos para elegir (Kuntur, Inti, Chaska), con cinco caras y frases de ejemplo en inglés y español |
 | 2026-11-14 | Robot guía, entrega 2: el dueño eligió **Kuntur**. Da pistas en el diseño, explica el resultado de cada misión y guía la primera misión con un tutorial; se apaga o se repite en Ajustes |
 | 2026-12-22 | Traspaso del juego del concurso: salas en línea, votación por roles, control de vuelo, películas, modo móvil, valores de Goicochea y datos de NASA |
-| 2026-12-22 | Prototipo con tripulación (rama `prototipo-luna`): «Vuelo 4» y «La sombra», modelos hechos en Blender por código (`art/blender/`) |
+| 2026-12-22 | Prototipo con tripulación (rama `prototipo-luna`): «Vuelo 4», «La sombra» y «El hilo», modelos hechos en Blender por código (`art/blender/`) |
 
 ## Pendiente (en orden)
 1. **Un video animado por rol** (Director de misión, Ingeniero de la nave, Astrofísico, Astrobiólogo e Ingeniero de
