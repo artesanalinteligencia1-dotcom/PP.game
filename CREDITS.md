@@ -23,8 +23,6 @@
 - Licence/terms of the owner's ElevenLabs plan to be confirmed before any commercial use.
 
 ## Video
-- "Watch intro" (style A "Painted cinema", 31 s, `src/assets/video/intro.mp4`): illustrations, narration (take B) and music
-  generated with ElevenLabs for this project; animated with HyperFrames; English captions burned in.
 - Films in `public/videos/` (prologue, acts 1–4, one per mission): animated with HyperFrames; illustrations and clips
   AI-generated (Google Gemini, Veo) and marked "AI-generated"; real archive images are public domain (credited in each
   film); voices AI (Kokoro, run locally); music: the ACE-Step songs above. Subtitles in English and Spanish.
