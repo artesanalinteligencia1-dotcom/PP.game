@@ -153,3 +153,12 @@
   tutorial and once per flight on the results: a guide that talks unasked becomes noise.
 - **Screens publish what Kuntur says** (`useGuideContent`), so new screens can use it without touching the dock; the
   lines come from the review codes and mission causes that already exist, so they stay correct when the engine changes.
+
+## Crewed missions join the career (2026-12-22)
+- **Each one grows out of a contract the player already flew** (the satellite with a jammed wing is theirs), instead of a
+  separate list of missions: a story you caused weighs more.
+- **Permanent loss, no second try, and closing the game counts as leaving.** Alternative: let the player repeat. Without
+  something to lose there is no pressure, which is what the owner asked for. Practice without stakes stays in the main menu.
+- **People pay in prestige and trust, things pay in money.** Saving Nina and Tito barely covers the ship; leaving them
+  behind for the station's light earns four times more, once. The choice has to hurt.
+- **Losing everyone does not end the career**: only the crewed contracts close.

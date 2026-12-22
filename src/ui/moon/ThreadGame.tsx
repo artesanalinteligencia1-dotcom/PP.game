@@ -27,6 +27,7 @@ import {
 } from '../../engine/thread'
 import { useT, type StringKey } from '../../i18n'
 import { useReducedMotion } from '../../store/settings'
+import { Leave, useCareer, useSeed } from './career'
 import { Act, EndPage, Quipu, Radio, Taut, dread } from './quipu'
 import { CrewPick, Touch, clamp, heart, useModels, usePrompt } from './shared'
 import { createThreadScene, type Pin, type ThreadScene } from './threadScene'
@@ -41,35 +42,34 @@ export default function SpacewalkMission({ onExit }: { onExit: () => void }) {
   const [crew, setCrew] = useState<[CrewId, CrewId] | null>(null)
   const [run, setRun] = useState(0)
   const [end, setEnd] = useState<ThreadResult | null>(null)
-  // every walk is different; ?seed=… repeats one
-  const seed = useMemo(() => {
-    const fixed = new URLSearchParams(window.location.search).get('seed')
-    return fixed ? Number(fixed) || 1 : 1 + Math.floor(Math.random() * 1e6 + run)
-  }, [run])
+  const seed = useSeed(run)
+  const trip = useCareer()
   const again = (change: boolean) => {
     setEnd(null)
     setRun(run + 1)
     if (change) setCrew(null)
+  }
+  const finish = (r: ThreadResult) => {
+    trip?.report(r)
+    setEnd(r)
   }
   return (
     <div className="moon">
       {!crew ? (
         <CrewPick title={t('thread.title')} brief={t('thread.brief')} skill="thread.skill" go={t('thread.go')} onGo={setCrew} />
       ) : end ? (
-        <Ending r={end} mate={crew[1]} again={again} />
+        <Ending r={end} mate={crew[1]} again={again} onBack={onExit} />
       ) : models ? (
-        <Play key={run} models={models} seed={seed} crew={crew} onEnd={setEnd} />
+        <Play key={run} models={models} seed={seed} crew={crew} onEnd={finish} />
       ) : (
         <p className="moon-wait">{t(broken ? 'moon.load.fail' : 'moon.load')}</p>
       )}
-      <button type="button" className="moon-exit" data-sound="back" onClick={onExit}>
-        {t('moon.exit')}
-      </button>
+      <Leave flying={!!crew && !end} onExit={onExit} />
     </div>
   )
 }
 
-function Ending({ r, mate, again }: { r: ThreadResult; mate: CrewId; again: (change: boolean) => void }) {
+function Ending({ r, mate, again, onBack }: { r: ThreadResult; mate: CrewId; again: (change: boolean) => void; onBack: () => void }) {
   const t = useT()
   const good = !r.hurt && (r.ending === 'triumph' || r.ending === 'human')
   useMusic(good ? 'results' : 'failure')
@@ -78,6 +78,7 @@ function Ending({ r, mate, again }: { r: ThreadResult; mate: CrewId; again: (cha
   const real: StringKey = r.ending === 'adrift' ? 'thread.end.real.free' : good ? 'thread.end.real.skylab' : 'thread.end.real.hubble'
   return (
     <EndPage
+      onBack={onBack}
       ending={r.ending}
       art={good ? win : rain}
       fallen={r.hurt}

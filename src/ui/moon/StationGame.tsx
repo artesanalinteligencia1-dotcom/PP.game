@@ -28,6 +28,7 @@ import {
 } from '../../engine/station'
 import { useT, type StringKey } from '../../i18n'
 import { useReducedMotion } from '../../store/settings'
+import { Leave, useCareer, useSeed } from './career'
 import { Act, EndPage, Quipu, Radio, dread, type Strand } from './quipu'
 import { CrewPick, Touch, clamp, heart, useModels, usePrompt } from './shared'
 import { createStationScene, type StationScene } from './stationScene'
@@ -43,35 +44,35 @@ export default function StationMission({ onExit }: { onExit: () => void }) {
   const [crew, setCrew] = useState<[CrewId, CrewId] | null>(null)
   const [run, setRun] = useState(0)
   const [end, setEnd] = useState<StationResult | null>(null)
-  // every station turns its own way; ?seed=… repeats one
-  const seed = useMemo(() => {
-    const fixed = new URLSearchParams(window.location.search).get('seed')
-    return fixed ? Number(fixed) || 1 : 1 + Math.floor(Math.random() * 1e6 + run)
-  }, [run])
+  const seed = useSeed(run)
+  const trip = useCareer()
   const again = (change: boolean) => {
     setEnd(null)
     setRun(run + 1)
     if (change) setCrew(null)
+  }
+  const finish = (r: StationResult) => {
+    // with the ship lost, another one brings them all: nobody owes you that
+    trip?.report({ ...r, rescued: r.stars > 0 ? (['nina', 'tito'] as const).filter((p) => !r.missing.includes(p)) : [] })
+    setEnd(r)
   }
   return (
     <div className="moon">
       {!crew ? (
         <CrewPick title={t('station.title')} brief={t('station.brief')} skill="station.skill" go={t('station.go')} onGo={setCrew} />
       ) : end ? (
-        <Ending r={end} mate={crew[1]} again={again} />
+        <Ending r={end} mate={crew[1]} again={again} onBack={onExit} />
       ) : models ? (
-        <Play key={run} models={models} seed={seed} crew={crew} onEnd={setEnd} />
+        <Play key={run} models={models} seed={seed} crew={crew} onEnd={finish} />
       ) : (
         <p className="moon-wait">{t(broken ? 'moon.load.fail' : 'moon.load')}</p>
       )}
-      <button type="button" className="moon-exit" data-sound="back" onClick={onExit}>
-        {t('moon.exit')}
-      </button>
+      <Leave flying={!!crew && !end} onExit={onExit} />
     </div>
   )
 }
 
-function Ending({ r, mate, again }: { r: StationResult; mate: CrewId; again: (change: boolean) => void }) {
+function Ending({ r, mate, again, onBack }: { r: StationResult; mate: CrewId; again: (change: boolean) => void; onBack: () => void }) {
   const t = useT()
   const good = !r.hurt && (r.ending === 'all' || r.ending === 'people')
   useMusic(good ? 'results' : 'failure')
@@ -81,6 +82,7 @@ function Ending({ r, mate, again }: { r: StationResult; mate: CrewId; again: (ch
   const real: StringKey = r.ending === 'crash' ? 'station.end.real.progress' : good || r.ending === 'light' ? 'station.end.real.salyut' : 'station.end.real.cold'
   return (
     <EndPage
+      onBack={onBack}
       ending={r.ending}
       art={good ? win : rain}
       fallen={r.hurt}

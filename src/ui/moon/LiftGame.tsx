@@ -7,6 +7,7 @@ import { useT, type StringKey } from '../../i18n'
 import { useReducedMotion } from '../../store/settings'
 import { createLiftScene } from './liftScene'
 import MoonGame from './MoonGame'
+import { Leave, useCareer, useSeed } from './career'
 import { Act, EndPage, Quipu, Radio, Taut, dread } from './quipu'
 import { CrewPick, Marker, Touch, clamp, heart, useModels } from './shared'
 import win from '../../assets/story/win.webp'
@@ -25,16 +26,17 @@ export default function CrewedMission({ onExit }: { onExit: () => void }) {
   const [run, setRun] = useState(0)
   const [end, setEnd] = useState<{ r: LiftResult; speed: number; bolt: boolean } | null>(null)
   const [moon, setMoon] = useState(false)
-  // every flight is different; ?seed=… repeats one
-  const seed = useMemo(() => {
-    const fixed = new URLSearchParams(window.location.search).get('seed')
-    return fixed ? Number(fixed) || 1 : 1 + Math.floor(Math.random() * 1e6 + run)
-  }, [run])
+  const seed = useSeed(run)
+  const trip = useCareer()
   if (moon && crew && end) return <MoonGame onExit={onExit} arrive={{ crew, spare: end.r.spare }} />
   const again = (change: boolean) => {
     setEnd(null)
     setRun(run + 1)
     if (change) setCrew(null)
+  }
+  const finish = (e: NonNullable<typeof end>) => {
+    trip?.report(e.r)
+    setEnd(e)
   }
   return (
     <div className="moon">
@@ -64,27 +66,28 @@ export default function CrewedMission({ onExit }: { onExit: () => void }) {
           name={end.r.hurt ? t(`moon.crew.${end.r.hurt}`) : ''}
           onMoon={() => setMoon(true)}
           again={again}
+          onBack={onExit}
         />
       ) : models ? (
-        <Play key={run} models={models} seed={seed} crew={crew} cargo={cargo!} onEnd={setEnd} />
+        <Play key={run} models={models} seed={seed} crew={crew} cargo={cargo!} onEnd={finish} />
       ) : (
         <p className="moon-wait">{t(broken ? 'moon.load.fail' : 'moon.load')}</p>
       )}
-      <button type="button" className="moon-exit" data-sound="back" onClick={onExit}>
-        {t('moon.exit')}
-      </button>
+      <Leave flying={!!crew && !end} onExit={onExit} />
     </div>
   )
 }
 
-function Ending({ end, name, onMoon, again }: { end: { r: LiftResult; speed: number; bolt: boolean }; name: string; onMoon: () => void; again: (change: boolean) => void }) {
+function Ending({ end, name, onMoon, again, onBack }: { end: { r: LiftResult; speed: number; bolt: boolean }; name: string; onMoon: () => void; again: (change: boolean) => void; onBack: () => void }) {
   const t = useT()
   const { r } = end
   const good = r.ending === 'orbit'
+  // in the career the fuel you saved does not go on to the Moon: the ship comes back
+  const career = !!useCareer() && good
   useMusic(good ? 'results' : 'failure')
   const real: StringKey = good ? 'lift.end.real.orbit' : r.ending === 'short' && end.bolt ? 'lift.end.real.bolt' : 'lift.end.real.escape'
   return (
-    <EndPage ending={r.ending} art={good ? win : rain} fallen={r.hurt} stars={r.stars} title={t(`lift.end.${r.ending}`)} text={t(`lift.end.${r.ending}.text`, { v: r.valueM, name, s: end.speed.toFixed(1) })} real={real} heard="lift.end.heard">
+    <EndPage onBack={onBack} ending={r.ending} art={good ? win : rain} fallen={r.hurt} stars={r.stars} title={t(`lift.end.${r.ending}`)} text={t(career ? 'lift.end.orbit.career' : `lift.end.${r.ending}.text`, { v: r.valueM, name, s: end.speed.toFixed(1) })} real={real} heard="lift.end.heard">
       {good && (
         <button type="button" className="moon-go" onClick={onMoon}>
           {t('lift.end.moon')}

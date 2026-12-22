@@ -10,6 +10,7 @@ import { ResultsScreen } from './ResultsScreen'
 import { ScenarioSelect } from './ScenarioSelect'
 import { SoundToggle } from './SoundToggle'
 import { CampaignScreen } from './hub/CampaignScreen'
+import { CrewedScreen } from './hub/CrewedScreen'
 import { FirstLightScreen } from './hub/FirstLightScreen'
 import { HomeScreen, MenuBackdrop } from './hub/HomeScreen'
 import { IntroScreen } from './hub/IntroScreen'
@@ -76,13 +77,15 @@ export function App() {
       if (e.key === 'F11') {
         e.preventDefault()
         void toggleFullscreen()
-      } else if (e.key === 'Escape' && booted && !document.querySelector('[role="dialog"]:not(#settings-dialog)')) {
+      } else if (e.key === 'Escape' && booted && useGame.getState().screen !== 'crewed' && !document.querySelector('[role="dialog"]:not(#settings-dialog)')) {
         openSettings(!useGame.getState().settingsOpen)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [booted, openSettings])
+
+  if (screen === 'crewed') return <CrewedScreen />
 
   if (MOCK) {
     return (

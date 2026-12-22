@@ -4,16 +4,13 @@ import { audio, useMusic } from '../../audio/audio'
 import { CREW_IDS, type CrewId } from '../../engine/moon'
 import { useT } from '../../i18n'
 import { loadMoonModels } from './moonModels'
+import { useCareer } from './career'
+import { FACE } from './faces'
 import { Ink, useDread } from './quipu'
-import goicochea from '../../assets/story/goicochea.webp'
-import chicho from '../../assets/story/chicho.webp'
-import roberto from '../../assets/story/roberto.webp'
-import franchesca from '../../assets/story/franchesca.webp'
 import roof from '../../assets/story/roof.webp'
 
 // What the crewed, first-person scenes share: who goes, where to look, touch controls, the heart you hear.
 
-export const FACE: Record<CrewId, string> = { goicochea, chicho, roberto, franchesca }
 export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
 /** Who will not fly again: the lamp is out, and the thread to you is cut. */
@@ -107,6 +104,7 @@ function Tie({ from, to }: { from: number; to: number }) {
 /** Who goes. `extra` = one more decision before leaving; the button waits until it is made. */
 export function CrewPick({ title, brief, skill, go, extra, ready = true, onGo }: { title: string; brief: string; skill: 'moon.skill' | 'lift.skill' | 'thread.skill' | 'station.skill'; go: string; extra?: ReactNode; ready?: boolean; onGo: (c: [CrewId, CrewId]) => void }) {
   const t = useT()
+  const trip = useCareer()
   useMusic('none')
   useDread(1)
   const [you, setYou] = useState<CrewId | null>(null)
@@ -129,28 +127,36 @@ export function CrewPick({ title, brief, skill, go, extra, ready = true, onGo }:
       <h2>{t(you ? 'moon.pick.mate' : 'moon.pick.you')}</h2>
       <div className="moon-cards">
         {CREW_IDS.map((id) => (
-          <button key={id} type="button" className="moon-card" data-on={id === you ? 'you' : id === mate ? 'mate' : undefined} aria-pressed={id === you || id === mate} onClick={() => pick(id)}>
+          <button key={id} type="button" className="moon-card" disabled={!!trip?.out[id]} data-on={id === you ? 'you' : id === mate ? 'mate' : undefined} aria-pressed={id === you || id === mate} onClick={() => pick(id)}>
             <figure>
               <img src={FACE[id]} alt="" />
             </figure>
             {(id === you || id === mate) && <em>{t(id === you ? 'moon.pick.you.tag' : 'moon.pick.mate.tag')}</em>}
             <strong>{t(`moon.crew.${id}`)}</strong>
-            <span>{t(`${skill}.${id}`)}</span>
-            <small>{t(`moon.carry.${id}`)}</small>
+            {trip?.out[id] ? (
+              <span className="moon-out">{t('career.pick.out')}</span>
+            ) : (
+              <>
+                <span>{t(`${skill}.${id}`)}</span>
+                <small>{t(`moon.carry.${id}`)}</small>
+              </>
+            )}
           </button>
         ))}
         {you && mate && <Tie from={CREW_IDS.indexOf(you)} to={CREW_IDS.indexOf(mate)} />}
       </div>
       {extra}
       <footer>
-        <p aria-live="polite">{mate ? t('moon.pick.warn', { name: t(`moon.crew.${mate}`) }) : '\u00a0'}</p>
+        <p aria-live="polite">{!mate ? '\u00a0' : trip ? t('career.pick.pay', { cost: trip.costM, name: t(`moon.crew.${mate}`) }) : t('moon.pick.warn', { name: t(`moon.crew.${mate}`) })}</p>
         <button
           type="button"
           className="moon-go"
           disabled={!you || !mate || !ready}
           onClick={() => {
             audio.unlock()
-            if (you && mate) onGo([you, mate])
+            if (!you || !mate) return
+            trip?.depart([you, mate])
+            onGo([you, mate])
           }}
         >
           {go}

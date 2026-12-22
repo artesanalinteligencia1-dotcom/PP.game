@@ -368,6 +368,32 @@
   .eva-pin span { font-size: 16px; }
   .eva-pin:is([data-kind='job'], [data-kind='mate']) span { font-size: 19px; }
 }
+/* ---------- Inside the career (career.tsx) ---------- */
+/* the seat is empty: the lamp stays out, and there is nobody to point at */
+.moon-card:disabled { --lamp: 0.16; color: var(--ash); cursor: not-allowed; }
+.moon-card:disabled figure { filter: brightness(var(--lamp)) grayscale(1); }
+.moon-card .moon-out { color: var(--red); }
+.career-bill { display: flex; flex-wrap: wrap; gap: 2px 26px; font-size: clamp(17px, 2.5vh, 22px); line-height: 1.35; color: var(--cotton); text-shadow: var(--soot); }
+.career-bill b { font-weight: 600; font-size: 1.22em; color: #ff8a96; }
+.career-bill [data-good] b { color: var(--gold); }
+@media (max-height: 560px) {
+  /* the account needs the height: the way back goes to the corner */
+  .moon-end[data-bill] > div:not(.moon-fallen) { max-width: none; gap: 6px; justify-content: safe center; overflow-y: auto; padding: 8px 44vw 8px 5vw; }
+  .moon-end[data-bill] :is(h1, .moon-knots) { flex: none; }
+  .moon-end[data-bill] h1 { font-size: 36px; }
+  .moon-end[data-bill] p { font-size: 17px; line-height: 1.25; }
+  .moon-end[data-bill] small { font-size: 14px; line-height: 1.25; }
+  .career-bill { font-size: 16px; gap: 0 18px; line-height: 1.25; }
+  .moon-end[data-bill] nav { position: absolute; right: 34px; bottom: 14px; margin: 0; }
+  .moon-end[data-bill] .moon-fallen { top: 40%; }
+  .moon-end[data-bill] .moon-fallen figure { height: 44vh; }
+  .moon-end[data-bill] .moon-fallen strong { font-size: 25px; white-space: nowrap; }
+  .moon-end[data-bill] .moon-fallen figcaption { font-size: 16px; }
+}
+.moon-leave { position: absolute; z-index: 12; top: 0; right: 0; display: grid; grid-template-columns: auto auto; align-items: center; justify-content: end; gap: 6px 30px; width: min(560px, 74vw); padding: 22px 34px 60px 90px; background: radial-gradient(ellipse 96% 96% at 100% 0, rgb(7 5 11 / 0.97) 58%, transparent); text-shadow: var(--soot); }
+.moon-leave p { grid-column: 1 / -1; font-size: clamp(17px, 2.6vh, 22px); line-height: 1.3; color: #ff9ba5; text-align: right; }
+.moon-leave .moon-go { padding: 9px 30px 11px; font-size: 22px; }
+
 @media (prefers-reduced-motion: reduce) { .moon *, .moon *::before, .moon *::after, .moon-end { animation: none !important; transition: none !important; } }
 .reduce-motion .moon :is(.quipu-cord, .ember, .radio figure, .lift-warn, .eva-pin i), .moon-calm :is(.quipu-cord, .ember, .radio figure, .lift-warn, .eva-pin i, .taut i, .moon-canvas) { animation: none !important; }
 

@@ -25,6 +25,7 @@ import { useT, type StringKey } from '../../i18n'
 import { useReducedMotion } from '../../store/settings'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { createMoonScene } from './moonScene'
+import { Leave, useCareer } from './career'
 import { Act, EndPage, Quipu, Radio, dread } from './quipu'
 import { CrewPick, Marker, Touch, clamp, heart, useModels } from './shared'
 import win from '../../assets/story/win.webp'
@@ -73,6 +74,11 @@ export default function MoonGame({ onExit, arrive }: { onExit: () => void; arriv
   const [run, setRun] = useState(0)
   const [end, setEnd] = useState<MoonEnd | null>(null)
   const { models, broken } = useModels()
+  const trip = useCareer()
+  const finish = (r: MoonEnd) => {
+    trip?.report(r)
+    setEnd(r)
+  }
   const name = (id: CrewId) => t(`moon.crew.${id}`)
   return (
     <div className="moon">
@@ -82,6 +88,7 @@ export default function MoonGame({ onExit, arrive }: { onExit: () => void; arriv
         <Ending
           r={end}
           name={name}
+          onBack={onExit}
           again={() => {
             setEnd(null)
             setRun(run + 1)
@@ -93,13 +100,11 @@ export default function MoonGame({ onExit, arrive }: { onExit: () => void; arriv
           }}
         />
       ) : models ? (
-        <Play key={run} models={models} seed={1969 + run * 7} crew={crew} spare={arrive?.spare ?? 0} onEnd={setEnd} />
+        <Play key={run} models={models} seed={trip?.seed ?? 1969 + run * 7} crew={crew} spare={arrive?.spare ?? 0} onEnd={finish} />
       ) : (
         <p className="moon-wait">{t(broken ? 'moon.load.fail' : 'moon.load')}</p>
       )}
-      <button type="button" className="moon-exit" data-sound="back" onClick={onExit}>
-        {t('moon.exit')}
-      </button>
+      <Leave flying={!!crew && !end} onExit={onExit} />
     </div>
   )
 }
@@ -396,12 +401,12 @@ function Dial({ label, value, unit, tone }: { label: string; value: string; unit
   )
 }
 
-function Ending({ r, name, again, change }: { r: MoonEnd; name: (id: CrewId) => string; again: () => void; change: () => void }) {
+function Ending({ r, name, again, change, onBack }: { r: MoonEnd; name: (id: CrewId) => string; again: () => void; change: () => void; onBack: () => void }) {
   const t = useT()
   useMusic(r.ending === 'triumph' ? 'results' : 'failure')
   const art = r.ending === 'triumph' ? win : r.ending === 'empty' ? landerArt : rain
   return (
-    <EndPage ending={r.ending} art={art} fallen={art === rain ? r.hurt : null} stars={r.stars} title={t(`moon.end.${r.ending}`)} text={t(`moon.end.${r.ending}.text`, { v: r.valueM, name: r.hurt ? name(r.hurt) : '' })} real={r.ending === 'crash' ? 'moon.end.real.land' : 'moon.end.real.ice'} heard={r.counted ? 'moon.end.heard' : undefined}>
+    <EndPage onBack={onBack} ending={r.ending} art={art} fallen={art === rain ? r.hurt : null} stars={r.stars} title={t(`moon.end.${r.ending}`)} text={t(`moon.end.${r.ending}.text`, { v: r.valueM, name: r.hurt ? name(r.hurt) : '' })} real={r.ending === 'crash' ? 'moon.end.real.land' : 'moon.end.real.ice'} heard={r.counted ? 'moon.end.heard' : undefined}>
       <button type="button" className="moon-go" onClick={again}>
         {t('moon.end.again')}
       </button>

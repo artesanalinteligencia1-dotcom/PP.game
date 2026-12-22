@@ -2,7 +2,9 @@ import { useEffect, type ReactNode } from 'react'
 import { audio } from '../../audio/audio'
 import { useT, type StringKey } from '../../i18n'
 import type { CrewId } from '../../engine/moon'
-import { FACE, Fallen, TOUCH, clamp } from './shared'
+import { Bill, useCareer } from './career'
+import { FACE } from './faces'
+import { Fallen, TOUCH, clamp } from './shared'
 
 /**
  * The interface of the crewed scenes speaks in quipu, the knotted cords of the Andes that nobody can fully read any more:
@@ -143,10 +145,11 @@ export function Radio({ who, stranger, borrowed, place, voice, children }: { who
   )
 }
 
-export function EndPage({ ending, art, fallen, stars, title, text, real, heard, children }: { ending: string; art: string; fallen: CrewId | null; stars: number; title: string; text: string; real: StringKey; heard?: StringKey; children: ReactNode }) {
+export function EndPage({ onBack, ending, art, fallen, stars, title, text, real, heard, children }: { onBack: () => void; ending: string; art: string; fallen: CrewId | null; stars: number; title: string; text: string; real: StringKey; heard?: StringKey; children: ReactNode }) {
   const t = useT()
+  const trip = useCareer()
   return (
-    <section className="moon-end" data-ending={ending} data-fallen={!!fallen || undefined} style={{ backgroundImage: `url(${art})` }}>
+    <section className="moon-end" data-ending={ending} data-fallen={!!fallen || undefined} data-bill={!!trip || undefined} style={{ backgroundImage: `url(${art})` }}>
       <Ink />
       {fallen && <Fallen id={fallen} />}
       <div>
@@ -161,7 +164,17 @@ export function EndPage({ ending, art, fallen, stars, title, text, real, heard, 
         <p>{text}</p>
         <small>{t(real)}</small>
         {heard && <small className="moon-heard">{t(heard)}</small>}
-        <nav>{children}</nav>
+        {trip?.bill && <Bill bill={trip.bill} />}
+        {trip ? (
+          // no second try in the career
+          <nav>
+            <button type="button" className="moon-go" onClick={onBack}>
+              {t('career.back')}
+            </button>
+          </nav>
+        ) : (
+          <nav>{children}</nav>
+        )}
       </div>
     </section>
   )

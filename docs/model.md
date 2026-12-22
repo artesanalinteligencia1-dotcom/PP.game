@@ -421,3 +421,22 @@ Up to four players; each of the four roles is held by a player or by Kuntur. Thr
 - Without Firebase configuration (or with `?roomBackend=local`) rooms live in the browser and are shared between its
   tabs (localStorage + BroadcastChannel), which is how the flow is tested without an account.
 - Rules (`database.rules.json`): read and write only under `rooms/<6-character code>`. Rooms hold first names only.
+
+## 27. Crewed missions in the career (`src/engine/crewed.ts`)
+Four contracts are flown in first person by two of the four people of the institute.
+
+| Contract | Needs | Ship | Brings up to | Client |
+|---|---|---|---|---|
+| Flight 4 (`crew_launch`) | Earth Watch | $15 M | $45 M | commercial |
+| The Thread (`crew_thread`) | Flight 4, Earth Watch | $8 M | $25 M | agency |
+| Three Knocks (`crew_station`) | Flight 4, Station Resupply | $10 M | $40 M | foundation |
+| The Shadow (`crew_moon`) | Flight 4, Lunar Pathfinder | $15 M | $94 M | agency |
+
+- The ship is paid when the hatch closes. Pay = value brought × trust multiplier (§17) × 0.5 if an earlier flight of that
+  contract already brought something.
+- Prestige by stars 0 / 10 / 50 / 80; a later flight adds only the difference with the best one. Two stars complete it.
+- Client trust +8 with two stars or more, −8 with none. Each stranger saved for the first time: foundation +5.
+- Someone lost: −30 prestige, agency −10, foundation −6, and that person is out for the rest of the career. With fewer
+  than two people left the crewed contracts close; the rest of the career goes on.
+- Leaving in the middle of a flight, or closing the game, loses the ship, 10 prestige and 8 of the client's trust; both
+  people come home.

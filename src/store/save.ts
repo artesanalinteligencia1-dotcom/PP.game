@@ -1,7 +1,8 @@
 // Save file format (versioned). The campaign lives in localStorage; players can also export it to a file and
 // import it back (offline backups, moving between the web and desktop builds). Pure: no DOM, testable.
 import { t } from '../i18n'
-import { CONTRACTS, type CampaignState } from '../engine/campaign'
+import { CONTRACTS, newRoster, type CampaignState, type CrewRoster } from '../engine/campaign'
+import { CREW_IDS, type CrewId } from '../engine/moon'
 import { GAME_NAME } from '../brand'
 
 export const SAVE_FORMAT = 'ppgame-save'
@@ -26,6 +27,22 @@ export function saveFileName(c: CampaignState, now = new Date()) {
 const RANKS = ['Fail', 'Partial', 'Success', 'Outstanding']
 const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
 const KNOWN_CONTRACTS = new Set(CONTRACTS.map((c) => c.id))
+
+/** Careers saved before the crewed missions have no roster: everyone can fly. */
+function readRoster(raw: unknown): CrewRoster {
+  const out = newRoster()
+  const r = raw as Partial<CrewRoster> | undefined
+  if (!r || typeof r !== 'object') return out
+  for (const id of CREW_IDS) {
+    if (num(r.flights?.[id])) out.flights[id] = r.flights![id]
+    if (typeof r.out?.[id] === 'string') out.out[id] = r.out[id]
+  }
+  if (Array.isArray(r.rescued)) out.rescued = r.rescued.filter((x) => x === 'nina' || x === 'tito')
+  const f = r.flying
+  const crewed = f && CONTRACTS.some((c) => c.id === f.contractId && c.kind === 'crewed')
+  if (f && crewed && Array.isArray(f.crew) && f.crew.length === 2 && f.crew.every((id) => CREW_IDS.includes(id))) out.flying = { contractId: f.contractId, crew: [f.crew[0], f.crew[1]] as [CrewId, CrewId] }
+  return out
+}
 
 /** Validates (and migrates, when the format grows) a campaign. Throws an Error with a player-readable message. */
 export function validateCampaign(raw: unknown): CampaignState {
@@ -56,6 +73,7 @@ export function validateCampaign(raw: unknown): CampaignState {
     completed,
     unlocked: c.unlocked,
     boostersLanded: c.boostersLanded,
+    crew: readRoster(c.crew),
     history: c.history,
   }
 }

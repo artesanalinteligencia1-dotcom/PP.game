@@ -12,6 +12,8 @@ import {
   type Profile,
   type Reward,
 } from '../engine/campaign'
+import { abandonCrewed, applyCrewedResult, canDepart, departCrewed, type CrewedOutcome, type CrewedReward } from '../engine/crewed'
+import type { CrewId } from '../engine/moon'
 import { getInstrument, getOrbit, getBand, getScenario, launchers } from '../engine/catalog'
 import { CUSTOM_LAUNCHER_ID } from '../engine/rocket'
 import { scoreMission } from '../engine/score'
@@ -23,7 +25,7 @@ import { validateCampaign } from './save'
 import { readChallengeFromHash, readShareFromHash, type Challenge } from './share'
 
 export type TabId = 'mission' | 'payload' | 'spacecraft' | 'orbit' | 'comms' | 'review'
-export type Screen = 'home' | 'campaign' | 'free' | 'intro' | 'learn' | 'firstlight' | 'rocket' | 'astro' | 'design' | 'launch' | 'flight' | 'results'
+export type Screen = 'home' | 'campaign' | 'free' | 'intro' | 'learn' | 'firstlight' | 'crewed' | 'rocket' | 'astro' | 'design' | 'launch' | 'flight' | 'results'
 
 const CAMPAIGN_KEY = 'ppgame.campaign.v1'
 function loadCampaign(): CampaignState | null {
@@ -41,6 +43,15 @@ function saveCampaign(c: CampaignState | null) {
   } catch {
     /* storage unavailable: progress lasts for this visit only */
   }
+}
+const titleOf = (id: string) => CONTRACTS.find((k) => k.id === id)?.title ?? id
+/** The game was closed in the middle of a crewed flight: it counts as walking out of it. */
+function openCareer(c: CampaignState | null) {
+  if (!c?.crew.flying) return { campaign: c, lastReward: null }
+  const id = c.crew.flying.contractId
+  const { state, reward } = abandonCrewed(c)
+  saveCampaign(state)
+  return { campaign: state, lastReward: { ...reward, contractId: id, contractTitle: titleOf(id) } }
 }
 const shared = readShareFromHash()
 // a challenge link opens its scenario with the challenger's seed and a fresh design
@@ -85,6 +96,10 @@ interface GameState {
   setProfile: (profile: Profile) => void
   startContract: (contractId: string) => void
   finishSounding: (result: SoundingResult, seed: number) => void
+  /** crewed missions: pay for the ship and leave; what came of it; walk out */
+  departCrew: (crew: [CrewId, CrewId]) => void
+  finishCrew: (o: CrewedOutcome) => CrewedReward | null
+  abandonCrew: () => void
   collectReward: () => void
   buyTech: (techId: string) => void
   launcherAllowed: (launcherId: string) => boolean
@@ -118,8 +133,7 @@ interface GameState {
 export const useGame = create<GameState>((set, get) => ({
   mode: 'free',
   contractId: null,
-  campaign: loadCampaign(),
-  lastReward: null,
+  ...openCareer(loadCampaign()),
   rewardCollected: false,
   learnTab: 'orbit',
   scenarioId: shared ? shared.design.scenarioId : (challenged?.scenarioId ?? null),
@@ -144,8 +158,9 @@ export const useGame = create<GameState>((set, get) => ({
     set({ campaign: c, screen: 'campaign', mode: 'campaign', lastReward: null })
   },
   loadCampaignState: (c) => {
-    saveCampaign(c)
-    set({ campaign: c, screen: 'campaign', mode: 'campaign', lastReward: null })
+    const open = openCareer(c)
+    saveCampaign(open.campaign)
+    set({ ...open, screen: 'campaign', mode: 'campaign' })
   },
   resetCampaign: () => {
     saveCampaign(null)
@@ -162,6 +177,10 @@ export const useGame = create<GameState>((set, get) => ({
     const k = CONTRACTS.find((c) => c.id === contractId)
     if (!k) return
     if (k.kind === 'sounding') return set({ mode: 'campaign', contractId, screen: 'firstlight' })
+    if (k.kind === 'crewed') {
+      const c = get().campaign
+      return c && canDepart(c, k).ok ? set({ mode: 'campaign', contractId, seed: randomSeed(), screen: 'crewed', lastReward: null }) : undefined
+    }
     const sc = getScenario(k.scenarioId!)
     const allowed = get().campaign ? availableLaunchers(get().campaign!) : launchers.map((l) => l.id)
     const base = structuredClone(sc.baseDesign)
@@ -174,6 +193,28 @@ export const useGame = create<GameState>((set, get) => ({
     const { state, reward } = applySoundingResult(c, result, seed)
     saveCampaign(state)
     set({ campaign: state, lastReward: { ...reward, contractId: 'first_light', contractTitle: CONTRACTS.find((k) => k.id === 'first_light')!.title }, screen: 'campaign' })
+  },
+  departCrew: (crew) => {
+    const { campaign, contractId } = get()
+    if (!campaign || !contractId) return
+    const next = departCrewed(campaign, contractId, crew)
+    saveCampaign(next)
+    set({ campaign: next })
+  },
+  finishCrew: (o) => {
+    const { campaign, contractId } = get()
+    if (!campaign?.crew.flying || !contractId) return null
+    const { state, reward } = applyCrewedResult(campaign, o)
+    saveCampaign(state)
+    set({ campaign: state, lastReward: { ...reward, contractId, contractTitle: titleOf(contractId) } })
+    return reward
+  },
+  abandonCrew: () => {
+    const { campaign, contractId } = get()
+    if (!campaign?.crew.flying || !contractId) return
+    const { state, reward } = abandonCrewed(campaign)
+    saveCampaign(state)
+    set({ campaign: state, lastReward: { ...reward, contractId, contractTitle: titleOf(contractId) } })
   },
   collectReward: () => {
     const { campaign, contractId, mission, rewardCollected } = get()

@@ -17,8 +17,8 @@ siguiente, **«Paulet: A 130-Year Promise»**.
 1. `promesa-130` ya está en el PR #3 hacia `cloud/fase-1`: falta que el dueño decida unirlo.
 2. **Misiones con tripulación, en primera persona** (decisión del dueño, 2026-12-22): «Vuelo 4» (despegue), «El hilo»
    (caminata espacial), «Tres golpes» (acople a una estación muerta) y «La sombra» (Luna) se juegan en la rama
-   `prototipo-luna`, sin PR. Todo el juego ya usa la interfaz de quipu y el tono de misterio que pidió el dueño. **Falta que el
-   dueño las pruebe** y decida: si alguien puede morir en pantalla (hoy nadie muere) y si se unen a la carrera.
+   `prototipo-luna`, sin PR. Ya están **unidas a la carrera**: la nave se paga al salir y quien se pierde no vuelve a volar.
+   **Falta que el dueño juegue una carrera** para afinar precios y pagos, y decida si alguien puede morir en pantalla (hoy no).
    Ideas para la siguiente: Apolo 13 / Observatorio Lagrange, Varado en Marte, Respirar en Marte.
 3. Después, **un video animado por rol, presentado por Kuntur** (PLAYBOOK §6c; detalle en `CLOUD_NEXT.md`, punto 5):
    HyperFrames en local, sin costo; voz solo con el costo aprobado. Antes, revisar qué cubren ya las 16 películas.
@@ -37,7 +37,7 @@ siguiente, **«Paulet: A 130-Year Promise»**.
 | Tareas que necesitan al dueño o su PC | `LOCAL_TODO.md` |
 | Medios (intro, tráiler, música) | `C:\Paulet\{intro-a,trailer-final,trailer-test,soundtrack,media_raw,tools}` |
 | Servidor de desarrollo | configuración `paulet-dev` en `C:\Paulet\.claude\launch.json` (puerto 5173) |
-| Pruebas | `npm test` dentro de `PP.game` (262 en verde en `promesa-130` y 307 en `prototipo-luna`, al 2026-12-22) |
+| Pruebas | `npm test` dentro de `PP.game` (262 en verde en `promesa-130` y 317 en `prototipo-luna`, al 2026-12-22) |
 
 ## Reglas vigentes
 - Explicaciones al dueño en español; código, documentos técnicos y textos del juego en inglés. El juego se elige en
@@ -49,6 +49,7 @@ siguiente, **«Paulet: A 130-Year Promise»**.
   cohetes y misiones reales se pueden nombrar como dato histórico.
 - Interfaz: nada de cuadros estándar; cuerdas, lazos y nudos (quipu). **Regla del miedo:** todo susto sale de un hecho real
   que se cuenta al final; solo sugerencia, sin sangre; respeta el movimiento reducido.
+- Misiones con tripulación: en la carrera todo tiene consecuencia (sin segundo intento); en el menú principal se practica sin perder nada.
 - Antes de cada tarea grande: estimar el consumo y proponerla en entregas.
 - `git push` solo desde la terminal del dueño, tras `git rebase origin/cloud/fase-1`. Nunca `--force`.
 - Verificar en un navegador real (sin errores de consola, flujo completo) antes de dar algo por hecho.
@@ -73,6 +74,7 @@ siguiente, **«Paulet: A 130-Year Promise»**.
 | 2026-11-14 | Robot guía, entrega 2: el dueño eligió **Kuntur**. Da pistas en el diseño, explica el resultado de cada misión y guía la primera misión con un tutorial; se apaga o se repite en Ajustes |
 | 2026-12-22 | Traspaso del juego del concurso: salas en línea, votación por roles, control de vuelo, películas, modo móvil, valores de Goicochea y datos de NASA |
 | 2026-12-22 | Prototipo con tripulación (rama `prototipo-luna`): «Vuelo 4», «La sombra», «El hilo» y «Tres golpes», interfaz de quipu y terror, modelos hechos en Blender por código (`art/blender/`) |
+| 2026-12-22 | Las cuatro misiones, unidas a la carrera: nave pagada al salir, pérdida permanente, prestigio por las personas (`src/engine/crewed.ts`) |
 
 ## Pendiente (en orden)
 1. **Un video animado por rol** (Director de misión, Ingeniero de la nave, Astrofísico, Astrobiólogo e Ingeniero de

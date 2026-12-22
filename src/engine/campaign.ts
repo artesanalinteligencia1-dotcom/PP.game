@@ -1,6 +1,7 @@
 // Campaign ("career"): contracts, investors, Funds + Prestige, technology unlocks. Pure functions over a serialisable state.
 import { M, type Msg } from './text'
 import { getLauncher } from './catalog/components'
+import { CREW_IDS, type CrewId } from './moon'
 import type { RocketDesign } from './rocket'
 import type { MissionScore, Rank } from './score'
 import type { MissionState } from './simulate'
@@ -21,10 +22,13 @@ export interface ContractDef {
   id: string
   act: 0 | 1 | 2 | 3 | 4
   title: string
-  kind: 'sounding' | 'orbital' | 'preview'
+  kind: 'sounding' | 'orbital' | 'crewed' | 'preview'
   scenarioId?: string
   client: InvestorId | 'self'
+  /** crewed missions: the most you can bring back */
   paymentM: number
+  /** crewed missions: the ship, paid when you leave (rules in crewed.ts) */
+  costM?: number
   blurb: string
   requires: { contracts?: string[]; prestige?: number; act1Completed?: number }
   /** Short honest note for speculative/far-future content. */
@@ -93,6 +97,39 @@ export const CONTRACTS: ContractDef[] = [
     requires: { contracts: ['earth_watch'], prestige: 60 },
   },
   {
+    id: 'crew_launch',
+    act: 1,
+    title: 'Flight 4',
+    kind: 'crewed',
+    client: 'commercial',
+    paymentM: 45,
+    costM: 15,
+    blurb: 'Your satellite works. Now two of you climb into the capsule: the first time the institute risks people.',
+    requires: { contracts: ['earth_watch'] },
+  },
+  {
+    id: 'crew_thread',
+    act: 1,
+    title: 'The Thread',
+    kind: 'crewed',
+    client: 'agency',
+    paymentM: 25,
+    costM: 8,
+    blurb: 'The Earth Watch satellite you launched has a jammed wing and is losing power. Someone has to go out and free it.',
+    requires: { contracts: ['crew_launch', 'earth_watch'] },
+  },
+  {
+    id: 'crew_station',
+    act: 1,
+    title: 'Three Knocks',
+    kind: 'crewed',
+    client: 'foundation',
+    paymentM: 40,
+    costM: 10,
+    blurb: 'The station you resupplied has been silent for nine days. Two people were aboard.',
+    requires: { contracts: ['crew_launch', 'station_resupply'] },
+  },
+  {
     id: 'lunar_pathfinder',
     act: 2,
     title: 'Lunar Pathfinder',
@@ -102,6 +139,17 @@ export const CONTRACTS: ContractDef[] = [
     paymentM: 120,
     blurb: 'Act 2 begins: hunt for water ice at the lunar poles.',
     requires: { prestige: 150, act1Completed: 3 },
+  },
+  {
+    id: 'crew_moon',
+    act: 2,
+    title: 'The Shadow',
+    kind: 'crewed',
+    client: 'agency',
+    paymentM: 94,
+    costM: 15,
+    blurb: 'Your pathfinder found ice in a crater where the Sun never rises. Someone has to go down and bring it back.',
+    requires: { contracts: ['crew_launch', 'lunar_pathfinder'] },
   },
   {
     id: 'lagrange_observatory',
@@ -190,6 +238,19 @@ export interface ContractRecord {
   runs: number
 }
 
+/** The four who fly, in this career. */
+export interface CrewRoster {
+  /** times each one came back */
+  flights: Partial<Record<CrewId, number>>
+  /** who never flies again, and the contract where it happened */
+  out: Partial<Record<CrewId, string>>
+  /** strangers alive because you went for them */
+  rescued: string[]
+  /** a flight in progress: the ship is already paid */
+  flying: { contractId: string; crew: [CrewId, CrewId] } | null
+}
+export const newRoster = (): CrewRoster => ({ flights: {}, out: {}, rescued: [], flying: null })
+
 export interface CampaignState {
   version: 1
   profile: Profile
@@ -199,6 +260,7 @@ export interface CampaignState {
   completed: Record<string, ContractRecord>
   unlocked: string[]
   boostersLanded: number
+  crew: CrewRoster
   history: { contractId: string; score: number; rank: Rank; fundsM: number; prestige: number }[]
 }
 
@@ -212,6 +274,7 @@ export function newCampaign(profile: Profile): CampaignState {
     completed: {},
     unlocked: ['paulet'],
     boostersLanded: 0,
+    crew: newRoster(),
     history: [],
   }
 }
@@ -250,13 +313,21 @@ export function customRocketAllowed(state: CampaignState): boolean {
   return state.unlocked.includes('commercial_launchers')
 }
 
-const isSuccess = (r?: Rank) => r === 'Success' || r === 'Outstanding'
+export const isSuccess = (r?: Rank) => r === 'Success' || r === 'Outstanding'
+
+/** Who can still fly. */
+export const flyers = (state: CampaignState): CrewId[] => CREW_IDS.filter((id) => !state.crew.out[id])
+
+/** The contracts still missing before this one opens. */
+export function pendingContracts(state: CampaignState, c: ContractDef): ContractDef[] {
+  return (c.requires.contracts ?? []).filter((id) => !(isSuccess(state.completed[id]?.rank) || (id === 'first_light' && state.completed[id]))).map((id) => CONTRACTS.find((k) => k.id === id)!)
+}
 
 export function contractStatus(state: CampaignState, c: ContractDef): 'locked' | 'available' | 'completed' {
   if (state.completed[c.id] && (isSuccess(state.completed[c.id].rank) || c.kind === 'sounding')) return 'completed'
   if (c.kind === 'preview') return 'locked'
   const req = c.requires
-  if (req.contracts?.some((id) => !(state.completed[id] && (isSuccess(state.completed[id].rank) || id === 'first_light')))) return 'locked'
+  if (pendingContracts(state, c).length) return 'locked'
   if (req.prestige !== undefined && state.prestige < req.prestige) return 'locked'
   if (req.act1Completed !== undefined) {
     const n = CONTRACTS.filter((k) => k.act === 1 && isSuccess(state.completed[k.id]?.rank)).length
@@ -278,7 +349,7 @@ export interface Reward {
   notes: Msg[]
 }
 
-function clampTrust(x: number) {
+export function clampTrust(x: number) {
   return Math.max(0, Math.min(100, Math.round(x)))
 }
 

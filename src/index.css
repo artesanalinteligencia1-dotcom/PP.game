@@ -202,6 +202,28 @@ body {
 .hud { scrollbar-color: var(--c-line) transparent; }
 .hud ::selection { background: #9c1b2a; color: #fff; }
 
+/* the four who fly (src/ui/hub/CrewCord.tsx): lamps on one cord; the lost one hangs from a cut thread, in the dark */
+.crew-cord { margin-top: 22px; }
+.crew-cord ul { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 18px; margin-top: 6px; padding-top: 14px; }
+.crew-cord ul::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: url(assets/ui/cord-cotton.svg) 0 0 / 57px 100% repeat-x; }
+.crew-cord li { position: relative; display: flex; align-items: center; gap: 4px; padding-top: 14px; }
+.crew-line { position: absolute; left: 50px; top: -3px; width: 5px; height: 38px; background: repeating-linear-gradient(160deg, #e0596a 0 2px, #a51d2d 2px 5px); border-radius: 3px; box-shadow: 0 0 0 2px var(--c-bg); }
+.crew-cord figure { flex: none; width: 104px; height: 112px; margin: 0; overflow: hidden; isolation: isolate; background: radial-gradient(ellipse 62% 66% at 50% 60%, #e2b06c 0, #7c4a26 44%, #1c0f14 76%, #07050b 100%); mask-image: radial-gradient(ellipse 54% 56% at 50% 50%, #000 58%, transparent 100%); }
+.crew-cord figure img { width: 100%; height: 100%; object-fit: cover; object-position: top; mix-blend-mode: multiply; }
+.crew-cord li > div { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.crew-cord strong { font-size: 22px; font-weight: 600; color: var(--c-cream); }
+.crew-cord span { font-size: 17px; color: var(--c-dim); }
+.crew-knots { display: flex; margin-top: 4px; }
+.crew-knots i { width: 20px; height: 27px; background: url(assets/ui/knot-gold.svg) center / contain no-repeat; }
+.crew-cord li[data-out] .crew-line { height: 17px; transform: rotate(7deg); transform-origin: top; border-radius: 3px 3px 60% 20%; }
+.crew-cord li[data-out] .crew-line::after { content: ''; position: absolute; left: -5px; top: 15px; width: 13px; height: 9px; background: conic-gradient(from 140deg at 50% 0, transparent 0 12deg, #a51d2d 12deg 20deg, transparent 20deg 34deg, #e0596a 34deg 40deg, transparent 40deg 58deg, #a51d2d 58deg 66deg, transparent 66deg); }
+.crew-cord li[data-out] figure { transform: translateY(5px) rotate(-3deg); filter: grayscale(1) brightness(0.42); }
+.crew-cord li[data-out] strong { color: var(--c-dim); }
+.crew-cord em { font-size: 17px; font-style: normal; color: var(--c-pink); }
+.crew-cord em small { display: block; font-size: 15px; color: var(--c-dim); }
+.crew-cord p { margin-top: 8px; font-size: 17px; color: var(--c-dim); }
+.crew-cord p b { font-weight: 600; color: var(--c-gold); }
+
 /* "Show me": the section that fixes the problem pulses in gold */
 .focus-pulse { animation: focus-pulse 0.95s ease-in-out 3; }
 @keyframes focus-pulse { 50% { box-shadow: 0 0 0 2px var(--c-gold), 0 0 30px rgb(224 169 58 / 0.45); } }
