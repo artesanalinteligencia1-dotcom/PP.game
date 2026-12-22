@@ -29,9 +29,12 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,mp4,vtt,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2,mp3,mp4,vtt,webmanifest}'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
+        // The demo deck (public/deck) is a separate online page: not precached, not served as the game.
+        globIgnores: ['deck/**', 'videos/**'],
+        navigateFallbackDenylist: [/^\/deck/],
       },
     }),
   ],

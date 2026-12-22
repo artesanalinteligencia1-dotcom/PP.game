@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import { toggleFullscreen } from '../platform/desktop'
 import { useGame } from '../store/game'
 import { useReducedMotion } from '../store/settings'
@@ -14,6 +15,9 @@ import { HomeScreen, MenuBackdrop } from './hub/HomeScreen'
 import { IntroScreen } from './hub/IntroScreen'
 import { LearnScreen } from './hub/LearnScreen'
 import { GuideDock } from './guide/GuideDock'
+import { JoinRoom } from './online/OnlinePanel'
+import { NextProposal } from './online/NextProposal'
+import { startOnlinePush } from '../store/online'
 import { MockScreen, mockFromUrl } from './mock/MockScreen'
 import { useT } from '../i18n'
 import { RocketScreen } from './rocket/RocketScreen'
@@ -65,6 +69,8 @@ export function App() {
   const [booted, setBooted] = useState(false)
   const start = useCallback(() => setBooted(true), [])
 
+  useEffect(() => startOnlinePush(), [])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'F11') {
@@ -91,21 +97,33 @@ export function App() {
       <div className={`hud relative h-full ${reduce ? 'reduce-motion' : ''}`}>
         {/* The launch site, blurred and darkened, sits behind every screen except the menu (which shows it sharp). */}
         {booted && screen !== 'home' && (
-          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
             <div className="absolute inset-0 scale-110 blur-md">
               <MenuBackdrop />
             </div>
-            <div className="absolute inset-0 bg-slate-950/80" />
+            <div className="mc-grid absolute inset-0 opacity-[0.93]" />
           </div>
         )}
         {!booted ? (
           <BootScreen onStart={start} />
         ) : (
           <>
-            <div key={screen} className="stage-scroll screen-in relative h-full overflow-y-auto">
-              <CurrentScreen />
-            </div>
-            <div className="absolute bottom-4 right-4 z-40 flex gap-2">
+            {/* screen changes: the old view blurs away, the new one comes into focus, a scan line sweeps the frame */}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={screen}
+                className="stage-scroll relative h-full overflow-y-auto"
+                initial={reduce ? false : { opacity: 0, y: 12, filter: 'blur(8px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] }, transitionEnd: { filter: 'none', transform: 'none' } }}
+                exit={reduce ? undefined : { opacity: 0, scale: 0.985, filter: 'blur(6px)', transition: { duration: 0.2, ease: 'easeIn' } }}
+              >
+                <CurrentScreen />
+              </motion.div>
+            </AnimatePresence>
+            {!reduce && <div key={`wipe-${screen}`} className="screen-wipe pointer-events-none absolute inset-x-0 top-0 z-30 h-[2px]" aria-hidden="true" />}
+            {/* sound and settings: in a corner, except on the flight deck, which has them in its header */}
+            {screen !== 'launch' && (
+            <div data-box="corner-buttons" className="absolute bottom-4 right-4 z-40 flex gap-2">
               <SoundToggle />
               <button
                 type="button"
@@ -117,7 +135,10 @@ export function App() {
                 ⚙
               </button>
             </div>
+            )}
             <GuideDock />
+            <JoinRoom />
+            <NextProposal />
             {settingsOpen && <SettingsPanel onClose={() => openSettings(false)} />}
           </>
         )}
