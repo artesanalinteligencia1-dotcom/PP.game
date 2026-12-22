@@ -384,8 +384,11 @@ export function createMoonScene(el: HTMLElement, w: MoonWorld, mateId: CrewId, c
       }
       if (mateState === 'ok') {
         const mr = Math.hypot(mp.x, mp.z)
-        const back = { x: s.x + Math.sin(look.yaw + 0.8) * 3.4, z: s.z + Math.cos(look.yaw + 0.8) * 3.4 }
-        if (Math.hypot(back.x, back.z) > 101 || mr > 106) goTo(back.x, back.z, 5.2, dt)
+        // a few steps ahead, at the edge of your view: you walk together, so losing them matters
+        const side = look.yaw + Math.PI + 0.52
+        const back = { x: s.x + Math.sin(side) * 5.4, z: s.z + Math.cos(side) * 5.4 }
+        if (Math.hypot(back.x, back.z) > 101 && Math.hypot(back.x - mp.x, back.z - mp.z) > 1.2) goTo(back.x, back.z, 5.6, dt)
+        else if (mr > 106 && Math.hypot(s.x, s.z) < 101) goTo((mp.x / mr) * 103, (mp.z / mr) * 103, 5.2, dt)
         else {
           pose(0)
           body.rotation.y = Math.atan2(s.x - mp.x, s.z - mp.z)

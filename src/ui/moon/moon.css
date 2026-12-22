@@ -120,7 +120,7 @@
 }
 /* short windows (phones in landscape, small panes) */
 @media (max-height: 560px) {
-  .moon-card img { height: 22vh; }
+  .moon-card img { height: 22vh; object-position: 50% 14%; }
   .moon-cards { gap: 14px; }
   .moon-card { padding-bottom: 6px; }
   .moon-card strong { padding-top: 4px; }
