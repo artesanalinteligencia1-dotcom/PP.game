@@ -45,7 +45,9 @@
 @keyframes moon-hit { 0%, 100% { transform: none; } 15% { transform: translate(-14px, 20px) rotate(-1.2deg); } 40% { transform: translate(12px, -10px) rotate(0.9deg); } 70% { transform: translate(-6px, 5px); } }
 /* helmet edge */
 .moon-visor { position: absolute; inset: -6%; pointer-events: none; border-radius: 46% 46% 40% 40% / 58% 58% 44% 44%; box-shadow: inset 0 0 0 3px rgb(242 177 52 / 0.35), inset 0 0 90px 20px rgb(0 0 0 / 0.75), 0 0 0 40vw var(--ink); }
-.moon-play[data-phase='land'] .moon-visor { inset: 0 0 13vh; border-radius: 4px 4px 60px 60px; box-shadow: inset 0 0 0 7px var(--ink), inset 0 0 70px rgb(0 0 0 / 0.65), 0 0 0 40vw #1c1922; }
+/* landing: the cockpit is a real model, so only a soft shade is left */
+.moon-play[data-phase='land'] .moon-visor { inset: 0; border-radius: 0; box-shadow: inset 0 0 90px rgb(0 0 0 / 0.6); }
+.moon-wait { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; }
 /* the less air, the more the visor freezes and closes in */
 .moon-frost { position: absolute; inset: 0; pointer-events: none; opacity: calc((0.42 - var(--air)) * 2.8); background: radial-gradient(ellipse at center, transparent 34%, rgb(190 225 255 / 0.28) 62%, rgb(255 75 62 / 0.5) 100%); }
 
@@ -110,7 +112,6 @@
   .moon-buttons .big { width: 104px; height: 104px; font-size: 21px; color: var(--ink); background: var(--gold); border-color: var(--ink); }
   .moon-radio, .moon-play[data-phase='land'] .moon-radio { left: 168px; bottom: 10px; max-width: min(46vw, calc(100vw - 500px)); }
   .moon-play[data-phase='land'] .moon-radio { max-width: calc(100vw - 310px); }
-  .moon-play[data-phase='land'] .moon-visor { inset: 0; border-radius: 4px; }
   .moon-dash { top: 8px; bottom: auto; }
   .moon-exit { top: 8px; right: 10px; padding: 4px 12px; font-size: 16px; }
   .moon-bet { top: 52px; }

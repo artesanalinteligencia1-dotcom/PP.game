@@ -23,6 +23,8 @@ import {
 } from '../../engine/moon'
 import { useT, type StringKey } from '../../i18n'
 import { useReducedMotion } from '../../store/settings'
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { loadMoonModels } from './moonModels'
 import { createMoonScene } from './moonScene'
 import goicochea from '../../assets/story/goicochea.webp'
 import chicho from '../../assets/story/chicho.webp'
@@ -71,6 +73,12 @@ export default function MoonGame({ onExit }: { onExit: () => void }) {
   const [crew, setCrew] = useState<[CrewId, CrewId] | null>(null)
   const [run, setRun] = useState(0)
   const [end, setEnd] = useState<MoonResult | null>(null)
+  const [models, setModels] = useState<GLTF | null>(null)
+  const [broken, setBroken] = useState(false)
+  // the models load while you choose who goes
+  useEffect(() => {
+    loadMoonModels().then(setModels, () => setBroken(true))
+  }, [])
   const name = (id: CrewId) => t(`moon.crew.${id}`)
   return (
     <div className="moon">
@@ -90,8 +98,10 @@ export default function MoonGame({ onExit }: { onExit: () => void }) {
             setCrew(null)
           }}
         />
+      ) : models ? (
+        <Play key={run} models={models} seed={1969 + run * 7} crew={crew} onEnd={setEnd} />
       ) : (
-        <Play key={run} seed={1969 + run * 7} crew={crew} onEnd={setEnd} />
+        <p className="moon-wait">{t(broken ? 'moon.load.fail' : 'moon.load')}</p>
       )}
       <button type="button" className="moon-exit" data-sound="back" onClick={onExit}>
         {t('moon.exit')}
@@ -151,7 +161,7 @@ function CrewPick({ onGo }: { onGo: (c: [CrewId, CrewId]) => void }) {
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
-function Play({ seed, crew, onEnd }: { seed: number; crew: [CrewId, CrewId]; onEnd: (r: MoonResult) => void }) {
+function Play({ models, seed, crew, onEnd }: { models: GLTF; seed: number; crew: [CrewId, CrewId]; onEnd: (r: MoonResult) => void }) {
   const t = useT()
   const calm = useReducedMotion()
   const host = useRef<HTMLDivElement>(null)
@@ -169,7 +179,7 @@ function Play({ seed, crew, onEnd }: { seed: number; crew: [CrewId, CrewId]; onE
 
   useEffect(() => {
     const el = host.current!
-    const scene = createMoonScene(el, world, crew[1], calm)
+    const scene = createMoonScene(el, world, models, crew, calm)
     const l: Lander = startLander(world, skills)
     let s: Walker | null = null
     let home = { x: 0, z: 0 }
@@ -367,7 +377,7 @@ function Play({ seed, crew, onEnd }: { seed: number; crew: [CrewId, CrewId]; onE
       void ctx?.close()
       scene.dispose()
     }
-  }, [world, skills, crew, calm])
+  }, [world, skills, crew, calm, models])
 
   const who = say ? (say.voice === 'mate' ? crew[1] : say.voice === 'base' ? base : orbit) : null
   const actText = (h: Hud) => {

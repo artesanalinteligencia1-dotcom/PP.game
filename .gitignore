@@ -169,3 +169,6 @@ credentials/
 
 # Mission and act videos shipped with the game (lazy-loaded, not precached)
 !public/videos/*.mp4
+
+# Python (art/blender)
+__pycache__/

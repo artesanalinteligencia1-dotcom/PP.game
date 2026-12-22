@@ -2,13 +2,12 @@ import * as THREE from 'three'
 import { mulberry32 } from '../../engine/rng'
 import { ICE_VALUE, siteQuality, slopeAt, type CrewId, type Lander, type MoonWorld, type Walker } from '../../engine/moon'
 import { softTexture } from '../launch/three/common'
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { CREW_COLOR, inkMaterial, makeDresser } from './moonModels'
 import earthUrl from '../../assets/textures/earth-day-1k.jpg'
 
 // The Moon of "The Shadow", drawn like the project's illustrations: stepped (toon) light, ink outlines, a Sun that only
 // skims the ground and a crater that is truly dark. It draws the engine's state (`src/engine/moon.ts`); no rules here.
-
-const INK = 0x0c0a10
-export const CREW_COLOR: Record<CrewId, number> = { goicochea: 0xe8e0cc, chicho: 0x7f8f5a, roberto: 0x5d7fa8, franchesca: 0xe0702f }
 
 export interface MoonScene {
   /** one frame of the descent; the camera is at the pilot's eyes */
@@ -21,7 +20,8 @@ export interface MoonScene {
   dispose: () => void
 }
 
-export function createMoonScene(el: HTMLElement, w: MoonWorld, mateId: CrewId, calm: boolean): MoonScene {
+export function createMoonScene(el: HTMLElement, w: MoonWorld, models: GLTF, crew: [CrewId, CrewId], calm: boolean): MoonScene {
+  const [youId, mateId] = crew
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio))
   renderer.shadowMap.enabled = true
@@ -43,22 +43,6 @@ export function createMoonScene(el: HTMLElement, w: MoonWorld, mateId: CrewId, c
   steps.minFilter = steps.magFilter = THREE.NearestFilter
   steps.needsUpdate = true
   const toon = (color: number, extra: THREE.MeshToonMaterialParameters = {}) => new THREE.MeshToonMaterial({ color, gradientMap: steps, ...extra })
-  const ink = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide })
-  const add = (parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0, line = 0.05) => {
-    const m = new THREE.Mesh(geo, mat)
-    m.position.set(x, y, z)
-    m.castShadow = m.receiveShadow = true
-    parent.add(m)
-    if (line > 0) {
-      // inverted hull: a slightly bigger black copy seen from inside
-      geo.computeBoundingSphere()
-      const o = new THREE.Mesh(geo, ink)
-      o.scale.setScalar(1 + line / (geo.boundingSphere?.radius || 1))
-      m.add(o)
-    }
-    return m
-  }
-
   // ---- light
   const sun = new THREE.DirectionalLight(0xffedd2, 3.1)
   const sunDir = new THREE.Vector3(-1, 0.17, 0.42).normalize()
@@ -67,9 +51,10 @@ export function createMoonScene(el: HTMLElement, w: MoonWorld, mateId: CrewId, c
   sun.shadow.mapSize.set(4096, 4096)
   Object.assign(sun.shadow.camera, { left: -300, right: 300, top: 120, bottom: -120, near: 100, far: 1700 })
   sun.shadow.normalBias = 0.9
+  const kit = makeDresser(models, steps, sunDir)
   const fill = new THREE.HemisphereLight(0x4a4f86, 0x1a1420, 0.5)
   scene.add(sun, sun.target, fill)
-  const lamp = new THREE.SpotLight(0xfff1d6, 0, 70, 0.62, 0.7, 0.75)
+  const lamp = new THREE.SpotLight(0xfff1d6, 0, 80, 0.62, 0.75, 0.55)
   lamp.position.set(0.18, 0.12, 0)
   lamp.target.position.set(0, -0.12, -1)
   camera.add(lamp, lamp.target)
@@ -144,45 +129,36 @@ export function createMoonScene(el: HTMLElement, w: MoonWorld, mateId: CrewId, c
   const farTint = new THREE.Color(0xa7a7b0).lerp(new THREE.Color(0x7d7c8c), 0.3)
   scene.add(new THREE.Mesh(far, toon(farTint.getHex())))
 
-  // ---- boulders
-  const rockGeo = new THREE.IcosahedronGeometry(1, 1)
-  const rp = rockGeo.attributes.position as THREE.BufferAttribute
-  for (let i = 0; i < rp.count; i++) {
-    const v = new THREE.Vector3().fromBufferAttribute(rp, i)
-    const k = 0.82 + 0.32 * Math.abs(Math.sin(v.x * 5.1 + v.y * 3.7 + v.z * 7.3))
-    rp.setXYZ(i, v.x * k, v.y * k * 0.8, v.z * k)
-  }
-  rockGeo.computeVertexNormals()
-  const rocks = new THREE.InstancedMesh(rockGeo, toon(0x9695a0), w.rocks.length)
-  const rockInk = new THREE.InstancedMesh(rockGeo, ink, w.rocks.length)
+  // ---- boulders: five shapes, many sizes
   const d = new THREE.Object3D()
-  w.rocks.forEach((r, i) => {
-    d.position.set(r.x, w.height(r.x, r.z) + r.s * 0.25, r.z)
-    d.rotation.set(rnd() * 0.6, rnd() * 6.28, rnd() * 0.6)
-    d.scale.setScalar(r.s)
-    d.updateMatrix()
-    rocks.setMatrixAt(i, d.matrix)
-    d.scale.setScalar(r.s + 0.045 + r.s * 0.02)
-    d.updateMatrix()
-    rockInk.setMatrixAt(i, d.matrix)
-  })
-  rocks.castShadow = rocks.receiveShadow = true
-  scene.add(rocks, rockInk)
+  const rockInk = inkMaterial(0.02)
+  for (let kind = 0; kind < 5; kind++) {
+    const list = w.rocks.filter((_, i) => i % 5 === kind)
+    const src = kit.dress(kit.part(`Rock${kind}`), { ink: 0.02 })
+    const mesh = (src as THREE.Mesh).isMesh ? (src as THREE.Mesh) : (src.children[0] as THREE.Mesh)
+    const body = new THREE.InstancedMesh(mesh.geometry, mesh.material, list.length)
+    const line = new THREE.InstancedMesh(mesh.geometry, rockInk, list.length)
+    list.forEach((r, i) => {
+      d.position.set(r.x, w.height(r.x, r.z) + r.s * 0.22, r.z)
+      d.rotation.set((rnd() - 0.5) * 0.7, rnd() * 6.28, (rnd() - 0.5) * 0.7)
+      d.scale.setScalar(r.s)
+      d.updateMatrix()
+      body.setMatrixAt(i, d.matrix)
+      line.setMatrixAt(i, d.matrix)
+    })
+    body.castShadow = body.receiveShadow = true
+    scene.add(body, line)
+  }
 
   // ---- ice: crystals that answer the lamp
   const glow = softTexture('150,215,255')
-  const ICE_LOOK = { frost: { color: 0xd6efff, h: 0.45, n: 4, glow: 0.8 }, ice: { color: 0x86d6ff, h: 0.85, n: 6, glow: 1.5 }, blue: { color: 0x2f74ff, h: 1.7, n: 9, glow: 4.2 } }
+  const ICE_LOOK = { frost: { color: 0xd6efff, h: 0.4, glow: 0.8, lit: 0.12 }, ice: { color: 0x86d6ff, h: 0.8, glow: 1.6, lit: 0.18 }, blue: { color: 0x2560f5, h: 1.6, glow: 4.4, lit: 0.34 } }
   const crystals = w.ice.map((i) => {
     const look = ICE_LOOK[i.kind]
     const grp = new THREE.Group()
-    const m = toon(look.color, { emissive: look.color, emissiveIntensity: i.kind === 'blue' ? 0.5 : 0.16 })
-    for (let k = 0; k < look.n; k++) {
-      const a = rnd() * 6.28
-      const r = (k === 0 ? 0 : 0.25 + rnd() * 0.55) * (look.h + 0.3)
-      const h = look.h * (k === 0 ? 1.25 : 0.5 + rnd() * 0.6)
-      const s = add(grp, new THREE.CylinderGeometry(0, h * 0.2 + 0.05, h, 5), m, Math.cos(a) * r, h * 0.42, Math.sin(a) * r, 0.02)
-      s.rotation.set((rnd() - 0.5) * 0.8, rnd() * 3, (rnd() - 0.5) * 0.8)
-    }
+    const m = kit.dress(kit.part(`Ice_${i.kind}`), { ink: 0.008, ice: { color: look.color, glow: look.lit } })
+    m.rotation.y = rnd() * 6.28
+    grp.add(m)
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.25 }))
     halo.scale.setScalar(look.glow)
     halo.position.y = look.h * 0.5
@@ -197,58 +173,69 @@ export function createMoonScene(el: HTMLElement, w: MoonWorld, mateId: CrewId, c
     scene.add(p)
   }
 
-  // ---- the ship
+  // ---- the ship: its hatch and ladder look at the crater
   const ship = new THREE.Group()
-  const gold = toon(0xe0a63a)
-  const pale = toon(0xe8e0cc)
-  const dark = toon(0x3a3640)
-  add(ship, new THREE.CylinderGeometry(2.1, 2.3, 1.5, 8), gold, 0, 2.1, 0, 0.07)
-  add(ship, new THREE.CylinderGeometry(1.2, 1.7, 1.9, 8), pale, 0, 3.8, 0, 0.07)
-  add(ship, new THREE.SphereGeometry(0.55, 12, 8), dark, 0.9, 4, 1.1, 0.04)
-  add(ship, new THREE.CylinderGeometry(0.4, 0.85, 0.9, 12), dark, 0, 0.95, 0, 0.05)
-  add(ship, new THREE.CylinderGeometry(0.9, 0.12, 0.35, 14), pale, -0.7, 5.3, 0, 0.04)
-  for (let i = 0; i < 4; i++) {
-    const a = Math.PI / 4 + (i * Math.PI) / 2
-    const leg = add(ship, new THREE.CylinderGeometry(0.09, 0.09, 3.1, 6), dark, Math.cos(a) * 2.6, 1.25, Math.sin(a) * 2.6, 0.04)
-    leg.rotation.set(-Math.sin(a) * 0.62, 0, Math.cos(a) * 0.62, 'YXZ')
-    add(ship, new THREE.CylinderGeometry(0.5, 0.6, 0.14, 12), gold, Math.cos(a) * 3.4, 0.08, Math.sin(a) * 3.4, 0.04)
-  }
-  for (let i = 0; i < 6; i++) add(ship, new THREE.BoxGeometry(0.9, 0.07, 0.1), pale, 0, 0.35 + i * 0.4, -2.55 + i * 0.06, 0.02)
+  const hull = kit.dress(kit.part('Lander'), { mark: 0xe0602b, ink: 0.016 })
+  hull.rotation.y = Math.PI
+  ship.add(hull)
   // the beacon is what you look for from inside the dark
   const beacon = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTexture('255,190,90'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }))
-  beacon.position.y = 6.4
-  const door = new THREE.PointLight(0xffb657, 30, 26, 1.3)
-  door.position.set(0, 3.4, -3.4)
+  beacon.position.y = 6.7
+  const door = new THREE.PointLight(0xffb657, 26, 24, 1.3)
+  door.position.set(0, 4.4, -4.6)
   ship.add(beacon, door)
   ship.visible = false
   scene.add(ship)
 
-  // ---- the companion
-  const suit = toon(0xf1ece0)
-  const mark = toon(CREW_COLOR[mateId])
-  const mate = new THREE.Group()
-  const body = new THREE.Group()
-  add(body, new THREE.CapsuleGeometry(0.34, 0.5, 4, 10), suit, 0, 1.12, 0)
-  add(body, new THREE.SphereGeometry(0.31, 16, 12), suit, 0, 1.78, 0)
-  add(body, new THREE.SphereGeometry(0.25, 16, 12), toon(0xf0a840, { emissive: 0x5a3000, emissiveIntensity: 0.6 }), 0, 1.79, 0.1, 0.02)
-  add(body, new THREE.BoxGeometry(0.52, 0.74, 0.28), mark, 0, 1.28, -0.38)
-  add(body, new THREE.TorusGeometry(0.27, 0.06, 6, 16).rotateX(Math.PI / 2), mark, 0, 1.52, 0, 0.02)
-  const limbs = [-1, 1].flatMap((s) => {
-    const arm = new THREE.Group()
-    arm.position.set(s * 0.42, 1.42, 0)
-    add(arm, new THREE.CapsuleGeometry(0.12, 0.48, 3, 8), suit, 0, -0.3, 0, 0.035)
-    const leg = new THREE.Group()
-    leg.position.set(s * 0.17, 0.8, 0)
-    add(leg, new THREE.CapsuleGeometry(0.15, 0.46, 3, 8), suit, 0, -0.36, 0, 0.035)
-    add(leg, new THREE.BoxGeometry(0.24, 0.16, 0.36), mark, 0, -0.72, 0.05, 0.03)
-    body.add(arm, leg)
-    return [{ o: arm, k: s }, { o: leg, k: -s }]
-  })
+  // ---- the crew: your companion, and you (only your shadow and your hands)
+  const mate = kit.person(mateId, true)
+  const you = kit.person(youId, false)
+  you.shadowOnly()
   const help = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTexture('255,70,60'), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }))
-  help.position.y = 1.4
-  mate.add(body, help)
-  mate.visible = false
-  scene.add(mate)
+  help.position.y = 2.1
+  mate.root.add(help)
+  mate.root.visible = you.root.visible = false
+  scene.add(mate.root, you.root)
+  // the soft dark patch that puts a body on the ground, in light or in darkness
+  const patch = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: softTexture('6,5,14'), transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2.5, polygonOffsetUnits: -2.5 }))
+  patch.visible = false
+  scene.add(patch)
+  const hands = (['hand_R', 'hand_L'] as const).map((n, i) => {
+    const pivot = new THREE.Group()
+    const h = kit.dress(kit.part(n), { mark: CREW_COLOR[youId], ink: 0.0035, shadows: false })
+    h.rotation.y = Math.PI
+    pivot.add(h)
+    pivot.visible = false
+    camera.add(pivot)
+    return { pivot, side: i === 0 ? 1 : -1 }
+  })
+  // inside the ship while you land
+  const cabin = new THREE.Group()
+  cabin.add(kit.dress(kit.part('Cockpit'), { ink: 0.003, shadows: false }))
+  const charm = kit.dress(kit.part('Charm'), { ink: 0.0016, shadows: false })
+  charm.position.set(0.3, 0.55, -0.74)
+  cabin.add(charm)
+  camera.add(cabin)
+
+  // ---- footprints that stay
+  const boot = document.createElement('canvas')
+  boot.width = 64
+  boot.height = 128
+  const bg = boot.getContext('2d')!
+  bg.fillStyle = '#fff'
+  bg.beginPath()
+  bg.ellipse(32, 40, 22, 36, 0, 0, 7)
+  bg.ellipse(32, 98, 17, 24, 0, 0, 7)
+  bg.fill()
+  bg.globalCompositeOperation = 'destination-out'
+  for (let y = 8; y < 124; y += 11) bg.fillRect(0, y, 64, 4)
+  const bootTex = new THREE.CanvasTexture(boot)
+  const PRINTS = 420
+  const prints = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.26, 0.52).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: bootTex, color: 0x25222c, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), PRINTS)
+  prints.frustumCulled = false
+  prints.count = 0
+  scene.add(prints)
+  let printAt = 0
 
   // ---- sky
   const starPos: number[] = []
@@ -307,20 +294,59 @@ export function createMoonScene(el: HTMLElement, w: MoonWorld, mateId: CrewId, c
   let step = 0
   let home = { x: 0, z: 0 }
   let mateState: Walker['mate']['state'] = 'ok'
+  let reach = 0
   const mp = new THREE.Vector3()
   const UP = new THREE.Vector3(0, 1, 0)
   const normal = new THREE.Vector3()
-  const pose = (swing: number) => limbs.forEach(({ o, k }) => (o.rotation.x = Math.sin(swing) * 0.6 * k))
+  const quat = new THREE.Quaternion()
+  const turn = new THREE.Quaternion()
+  const at = new THREE.Vector3()
+  let mateYaw = Math.PI
+  let rising = 0
+  /** is the Sun hidden here by the rim or a hill? */
+  const inShade = (x: number, z: number) => {
+    const y = w.height(x, z) + 0.9
+    for (let k = 3; k < 190; k += 5) if (w.height(x + sunDir.x * k, z + sunDir.z * k) > y + sunDir.y * k) return true
+    return false
+  }
+  const normalAt = (x: number, z: number) => {
+    const g = slopeAt(w, x, z, 0.8)
+    return normal.set(-g.dx, 1, -g.dz).normalize()
+  }
+  /** each walker leaves prints, left and right */
+  const track = { you: { x: 0, z: 0, foot: 1 }, mate: { x: 0, z: 0, foot: 1 } }
+  const stamp = (who: 'you' | 'mate', x: number, z: number) => {
+    const q = track[who]
+    const dx = x - q.x
+    const dz = z - q.z
+    const r = Math.hypot(dx, dz)
+    if (r < 0.95) return
+    if (r < 4) {
+      const px = x - (dz / r) * 0.17 * q.foot
+      const pz = z + (dx / r) * 0.17 * q.foot
+      quat.setFromUnitVectors(UP, normalAt(px, pz)).multiply(turn.setFromAxisAngle(UP, Math.atan2(-dx, -dz)))
+      d.position.set(px, w.height(px, pz) + 0.05, pz)
+      d.quaternion.copy(quat)
+      d.scale.setScalar(1)
+      d.updateMatrix()
+      prints.setMatrixAt(printAt % PRINTS, d.matrix)
+      prints.count = Math.min(PRINTS, ++printAt)
+      prints.instanceMatrix.needsUpdate = true
+      q.foot *= -1
+    }
+    q.x = x
+    q.z = z
+  }
   const goTo = (x: number, z: number, speed: number, dt: number) => {
     const dx = x - mp.x
     const dz = z - mp.z
     const r = Math.hypot(dx, dz)
-    if (r < 0.3) return pose(0)
+    if (r < 0.3) return mate.play('Idle')
     const k = Math.min(r, speed * dt) / r
     mp.x += dx * k
     mp.z += dz * k
-    body.rotation.y = Math.atan2(dx, dz)
-    pose(time * 7)
+    mateYaw = Math.atan2(dx, dz)
+    mate.play('Walk', (r > 2 ? 1 : 0.8) * (speed / 5.2))
   }
   const twinkle = () => {
     beacon.scale.setScalar(5 + 3 * Math.max(0, Math.sin(time * 3)))
@@ -337,6 +363,17 @@ export function createMoonScene(el: HTMLElement, w: MoonWorld, mateId: CrewId, c
       const auto = -0.42 - 0.86 * Math.max(0, 1 - alt / 130) ** 0.8
       camera.rotation.set(auto + look.pitch, look.yaw, calm ? 0 : -l.vx * 0.006)
       lamp.intensity = alt < 40 ? 7 * (1 - alt / 40) : 0
+      // the cabin hangs back a little when the ship moves, and the charm swings
+      cabin.rotation.set(-look.pitch * 0.55, -look.yaw * 0.7, 0)
+      cabin.position.set(-l.vx * 0.0012, calm ? 0 : Math.sin(time * 47) * l.throttle * 0.0022, 0)
+      const push = calm ? 0 : 1
+      charm.rotation.z += ((l.vx * 0.03 + Math.sin(time * 2.1) * 0.05) * push - charm.rotation.z) * Math.min(1, dt * 3)
+      charm.rotation.x = -(auto + look.pitch) * 0.85 + Math.sin(time * 1.7) * 0.04 * push
+      hands.forEach(({ pivot, side }) => {
+        pivot.visible = true
+        pivot.position.set(side * 0.63 - l.vx * 0.0012, -0.375, -0.55)
+        pivot.rotation.set(0.25 - (side > 0 ? l.throttle * 0.12 : 0), -side * 0.28, -side * 0.35)
+      })
       const lead = Math.min(2.2, alt / 14)
       const rx = l.x + l.vx * lead
       const rz = l.z + l.vz * lead
@@ -361,9 +398,12 @@ export function createMoonScene(el: HTMLElement, w: MoonWorld, mateId: CrewId, c
     startWalk(h) {
       home = h
       ship.position.set(h.x, w.height(h.x, h.z), h.z)
-      ship.visible = mate.visible = true
+      ship.visible = mate.root.visible = you.root.visible = true
+      cabin.visible = false
       ring.visible = puff.visible = false
       mp.set(h.x - 2.6, 0, h.z - 9)
+      Object.assign(track.mate, { x: mp.x, z: mp.z })
+      Object.assign(track.you, { x: h.x, z: h.z - 5.2 })
       camera.fov = 72
       camera.updateProjectionMatrix()
       renderer.shadowMap.needsUpdate = true
@@ -375,7 +415,11 @@ export function createMoonScene(el: HTMLElement, w: MoonWorld, mateId: CrewId, c
       camera.position.set(s.x, w.height(s.x, s.z) + 1.72 + s.up + bob, s.z)
       camera.rotation.set(look.pitch, look.yaw, calm ? 0 : Math.sin(step) * 0.007 * moving)
       const r = Math.hypot(s.x, s.z)
-      lamp.intensity += ((r < 100 ? 20 : 0) - lamp.intensity) * Math.min(1, dt * 2)
+      // the lamp dims when something is close, like eyes getting used to it: ice stays blue, faces keep their lines
+      let near = Math.hypot(mp.x - s.x, mp.z - s.z)
+      for (const i of w.ice) if (!s.bag.some((b) => b.id === i.id)) near = Math.min(near, Math.hypot(i.x - s.x, i.z - s.z))
+      const glare = 0.2 + 0.8 * Math.min(1, Math.max(0, (near - 2) / 13))
+      lamp.intensity += ((r < 100 ? 12.5 * glare : 0) - lamp.intensity) * Math.min(1, dt * 2.5)
       crystals.forEach((x) => (x.grp.visible = !s.bag.some((b) => b.id === x.id)))
       // companion: walks with you to the rim, falls, is patched up and goes home
       if (s.mate.state !== mateState) {
@@ -390,20 +434,50 @@ export function createMoonScene(el: HTMLElement, w: MoonWorld, mateId: CrewId, c
         if (Math.hypot(back.x, back.z) > 101 && Math.hypot(back.x - mp.x, back.z - mp.z) > 1.2) goTo(back.x, back.z, 5.6, dt)
         else if (mr > 106 && Math.hypot(s.x, s.z) < 101) goTo((mp.x / mr) * 103, (mp.z / mr) * 103, 5.2, dt)
         else {
-          pose(0)
-          body.rotation.y = Math.atan2(s.x - mp.x, s.z - mp.z)
+          mate.play('Idle')
+          mateYaw = Math.atan2(s.x - mp.x, s.z - mp.z)
         }
-      } else if (mateState === 'saved') goTo(home.x + 3, home.z - 4.5, 4.4, dt)
+      } else if (mateState === 'saved') {
+        if (rising < mate.length('Rise')) {
+          rising += dt
+          mate.play('Rise')
+        } else goTo(home.x + 3, home.z - 4.5, 4.4, dt)
+      }
       const down = mateState === 'hurt' || mateState === 'lost'
-      body.rotation.x = down ? -1.35 : 0
-      body.position.y = down ? 0.2 : 0
+      if (down) mate.play(mateState === 'hurt' ? 'Hurt' : 'Still')
+      // hurt, they look for you and hold out a hand
+      if (mateState === 'hurt') mateYaw = Math.atan2(s.x - mp.x, s.z - mp.z)
       // lying on the slope, not floating over it
-      const g = slopeAt(w, mp.x, mp.z)
-      mate.quaternion.setFromUnitVectors(UP, down ? normal.set(-g.dx, 1, -g.dz).normalize() : UP)
-      if (down) pose(mateState === 'hurt' ? Math.sin(time * 1.6) : 0)
+      const n = normalAt(mp.x, mp.z)
+      quat.setFromUnitVectors(UP, down || (mateState === 'saved' && rising < 1) ? n : UP)
+      mate.root.quaternion.slerp(quat.multiply(turn.setFromAxisAngle(UP, mateYaw)), Math.min(1, dt * 9))
       help.visible = mateState === 'hurt'
-      help.scale.setScalar(1.5 + 2.6 * Math.max(0, Math.sin(time * 5)))
-      mate.position.set(mp.x, w.height(mp.x, mp.z), mp.z)
+      help.scale.setScalar(1 + 1.7 * Math.max(0, Math.sin(time * 5)))
+      mate.root.position.set(mp.x, w.height(mp.x, mp.z), mp.z)
+      mate.update(dt)
+      mate.ground(mate.root.position, n, !inShade(mp.x, mp.z))
+      patch.visible = true
+      patch.position.copy(mate.root.position).addScaledVector(n, 0.06)
+      patch.quaternion.setFromUnitVectors(UP, n).multiply(turn.setFromAxisAngle(UP, mateYaw))
+      patch.scale.set(down ? 2.1 : 1.25, 1, down ? 3 : 1.25)
+      if (!down) stamp('mate', mp.x, mp.z)
+      // your own body: a long shadow ahead or behind, prints, and two hands
+      at.set(s.x, w.height(s.x, s.z), s.z)
+      you.root.position.copy(at)
+      you.root.position.y += s.up
+      you.root.rotation.y = look.yaw + Math.PI
+      you.play(moving > 0.1 ? 'Walk' : 'Idle', moving)
+      you.update(dt)
+      you.ground(at, normalAt(s.x, s.z), !inShade(s.x, s.z))
+      if (s.up === 0) stamp('you', s.x, s.z)
+      const busy = s.work > 0 ? 1 : 0
+      reach += (busy - reach) * Math.min(1, dt * 7)
+      hands.forEach(({ pivot, side }) => {
+        const swing = calm ? 0 : Math.sin(step + (side > 0 ? 0 : Math.PI)) * moving
+        const tug = busy * Math.sin(time * 9 + side) * 0.012
+        pivot.position.set(side * (0.33 - reach * 0.17), -0.375 + swing * 0.045 + reach * 0.135 + tug, -0.4 - swing * 0.05 - reach * 0.12)
+        pivot.rotation.set(0.3 + swing * 0.18 + reach * 0.1, side * (0.12 + reach * 0.24), side * (0.25 + reach * 0.35))
+      })
       twinkle()
       renderer.render(scene, camera)
     },
@@ -416,7 +490,8 @@ export function createMoonScene(el: HTMLElement, w: MoonWorld, mateId: CrewId, c
         const mat = m.material as THREE.Material | undefined
         mat?.dispose?.()
       })
-      for (const t of [steps, dust, glow, earthTex]) t.dispose()
+      for (const t of [steps, dust, glow, earthTex, bootTex, rockInk]) t.dispose()
+      kit.dispose()
       renderer.dispose()
       renderer.domElement.remove()
     },

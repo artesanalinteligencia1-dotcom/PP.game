@@ -2084,6 +2084,8 @@
   "moon.pick.go": "Bajar",
   "moon.pick.you.tag": "Tú",
   "moon.pick.mate.tag": "Contigo",
+  "moon.load": "Preparando la nave…",
+  "moon.load.fail": "No se pudieron cargar los modelos. Revisa tu conexión y vuelve a entrar.",
   "moon.exit": "Salir",
   "moon.crew.goicochea": "Pedro Goicochea",
   "moon.crew.chicho": "Chicho",

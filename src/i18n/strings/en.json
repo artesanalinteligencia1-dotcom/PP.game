@@ -2084,6 +2084,8 @@
   "moon.pick.go": "Go down",
   "moon.pick.you.tag": "You",
   "moon.pick.mate.tag": "With you",
+  "moon.load": "Getting the ship ready…",
+  "moon.load.fail": "The models could not be loaded. Check your connection and come back in.",
   "moon.exit": "Leave",
   "moon.crew.goicochea": "Pedro Goicochea",
   "moon.crew.chicho": "Chicho",
