@@ -13,42 +13,76 @@ import { spacecraftVisual } from '../spacecraft/visual'
 import { ProfileDialog } from './ProfileDialog'
 import { PauletLogo } from '../brand/PauletLogo'
 import { OnlineLobby } from '../online/OnlinePanel'
+import { Ink } from '../moon/quipu'
+import './home.css'
 import { RealStoryPlayer, TEASER } from '../video/RealStory'
 
+/** The pad on a night with fog. Someone may be standing under the lamp. */
 export function MenuBackdrop() {
   const v = useMemo(() => spacecraftVisual(getScenario('earth_watch').baseDesign), [])
   const T = useMemo(() => makeTimeline(10), [])
   return (
-    <svg viewBox="0 0 800 480" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <SceneryLight style="dawn">
-        <SkyBackdrop space={0} />
-        <Stars space={0.25} />
-        <AndesBackdrop />
-        <g transform="translate(140 0)">
-          <LaunchPad towerHeight={170} />
+    <>
+      <svg viewBox="0 0 800 480" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <SceneryLight style="night">
+          <SkyBackdrop space={0} />
+          <Stars space={0.25} />
+          <AndesBackdrop />
+          <g transform="translate(140 0)">
+            <LaunchPad towerHeight={170} />
+          </g>
+        </SceneryLight>
+        {/* the night here is brown and violet, not blue */}
+        <rect width="800" height="480" fill="#3a2430" style={{ mixBlendMode: 'color' }} opacity="0.62" />
+        <rect width="800" height="480" fill="#07050b" opacity="0.16" />
+        <g transform="translate(540 430)">
+          <Rocket launcherId="light" t={0} failAt={null} v={v} T={T} />
         </g>
-      </SceneryLight>
-      <g transform="translate(540 430)">
-        <Rocket launcherId="light" t={0} failAt={null} v={v} T={T} />
-      </g>
-    </svg>
+        <rect width="800" height="480" fill="#07050b" opacity="0.18" />
+        <g className="home-lamp">
+          <radialGradient id="lamp-pool">
+            <stop offset="0" stopColor="#ffd9a0" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#ffb060" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="lamp-cone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#ffe2b0" stopOpacity="0.5" />
+            <stop offset="1" stopColor="#ffb060" stopOpacity="0.04" />
+          </linearGradient>
+          <path d="M489 330v100" stroke="#0a0810" strokeWidth="2" />
+          <path d="M478 331h12" stroke="#0a0810" strokeWidth="2" />
+          <path d="M476 333 L436 431 L520 431 L483 333Z" fill="url(#lamp-cone)" />
+          <ellipse cx="478" cy="430" rx="52" ry="9" fill="url(#lamp-pool)" />
+          <circle cx="479" cy="333" r="2.6" fill="#fff0cf" />
+        </g>
+        <g className="home-figure" transform="translate(468 431) scale(0.92)">
+          <path d="M-3 0 L-2.6 -9 L-4.4 -9.5 L-4 -17 Q-3.6 -20 -1.4 -20.6 Q-2.6 -22 -2.3 -23.9 Q-1.9 -26 0 -26 Q1.9 -26 2.3 -23.9 Q2.6 -22 1.4 -20.6 Q3.6 -20 4 -17 L4.4 -9.5 L2.6 -9 L3 0 L0.7 0 L0 -8 L-0.7 0Z" fill="#050308" />
+        </g>
+      </svg>
+      <div className="home-fog" />
+      <div className="home-fog" />
+    </>
   )
 }
 
-function MenuItem({ n, label, hint, onClick, primary }: { n: number; label: string; hint?: string; onClick: () => void; primary?: boolean }) {
+function MenuItem({ label, hint, onClick, primary }: { label: string; hint?: string; onClick: () => void; primary?: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  // the red thread is as long as the word
+  useEffect(() => ref.current?.parentElement?.style.setProperty('--w', `${ref.current.offsetWidth + 4}px`), [label])
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group flex w-full items-center gap-6 border-b border-white/15 py-3 text-left text-white/75 transition hover:text-white focus:outline-none focus-visible:text-white"
-    >
-      <span className="w-6 font-mono text-xs text-sky-300/80">{String(n).padStart(2, '0')}</span>
-      <span className={`font-display text-2xl transition group-hover:translate-x-1 group-focus-visible:translate-x-1 ${primary ? 'font-semibold text-white' : 'font-light'}`}>{label}</span>
-      {hint && <span className="ml-auto text-xs text-white/45 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">{hint}</span>}
-      {primary && <span className="h-1.5 w-1.5 rounded-full bg-orange-400 shadow-[0_0_10px_#fb923c]" />}
+    <button type="button" onClick={onClick} className="home-knot" data-primary={primary || undefined}>
+      <i />
+      <span ref={ref}>{label}</span>
+      {hint && <small>{hint}</small>}
     </button>
   )
 }
+
+const CREWED = [
+  ['lift', 'despegue'],
+  ['thread', 'hilo'],
+  ['station', 'estacion'],
+  ['moon', 'luna'],
+] as const
 
 export function HomeScreen() {
   const campaign = useGame((s) => s.campaign)
@@ -58,7 +92,7 @@ export function HomeScreen() {
   const startScenario = useGame((s) => s.startScenario)
   const openSettings = useGame((s) => s.openSettings)
   const [newCareer, setNewCareer] = useState(false)
-  const [extras, setExtras] = useState(false)
+  const [menu, setMenu] = useState<'main' | 'crew' | 'extras'>('main')
   const [online, setOnline] = useState(false)
   const [teaser, setTeaser] = useState(false)
   const navRef = useRef<HTMLElement>(null)
@@ -68,7 +102,7 @@ export function HomeScreen() {
 
   useEffect(() => {
     navRef.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })
-  }, [extras])
+  }, [menu])
 
   // Up/down arrows move between menu items (keyboard and gamepad-mapped keys).
   const onKey = (e: KeyboardEvent) => {
@@ -80,74 +114,73 @@ export function HomeScreen() {
     e.preventDefault()
   }
 
-  let n = 0
-  const item = (label: string, onClick: () => void, hint?: string, primary?: boolean) => <MenuItem key={label} n={++n} label={label} hint={hint} onClick={onClick} primary={primary} />
+  const rows = menu === 'crew' ? CREWED.length + 1 : menu === 'extras' ? 8 : 7 + (campaign ? 1 : 0) + (canQuit ? 1 : 0)
+  const item = (label: string, onClick: () => void, hint?: string, primary?: boolean) => <MenuItem key={label} label={label} hint={hint} onClick={onClick} primary={primary} />
 
   return (
-    <main className="relative h-full overflow-hidden text-white">
+    <main className="home">
       <MenuBackdrop />
-      <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/40 to-transparent" />
-      <div className="absolute inset-x-12 top-8 flex items-center justify-between text-[11px] uppercase tracking-[0.3em] text-white/60">
-        <span>{GAME_NAME} · {t('home.directorate')}</span>
-        <span>{t('home.site')}</span>
-      </div>
-      <div className="absolute left-16 top-[130px] w-[520px]">
-        <p className="hud-label text-sm">{t('home.tagline')}</p>
-        <h1 className="mt-4" aria-label={GAME_NAME}>
-          <PauletLogo height={76} />
+      <div className="home-shade" />
+      <Ink />
+      <header className="home-name">
+        <h1 aria-label={GAME_NAME}>
+          <PauletLogo height={86} />
         </h1>
-        <p className="mt-2 text-2xl uppercase tracking-[0.35em] text-orange-400">{GAME_SUBTITLE}</p>
-        <nav ref={navRef} onKeyDown={onKey} className={`border-t border-white/15 ${extras ? 'mt-6 [&>button]:py-1.5' : 'mt-10'}`} aria-label={t('home.menuLabel')}>
-          {!extras ? (
+        <p>{GAME_SUBTITLE}</p>
+      </header>
+      {/* the cord ends below the last knot */}
+      <div className="home-cord" style={{ height: 262 + (menu === 'crew' ? 88 : 0) + rows * (menu === 'main' ? 50 : 54) }} />
+      <nav ref={navRef} onKeyDown={onKey} className="home-nav" data-many={menu === 'main' || undefined} aria-label={t('home.menuLabel')}>
+        {menu === 'crew' && <h2>{t('home.crew')}</h2>}
+          {menu === 'main' ? (
             <>
               {campaign ? item(t('home.continue'), () => go('campaign'), `${campaign.profile.title} ${campaign.profile.name}`, true) : item(t('home.newCareer'), () => setNewCareer(true), t('home.newCareer.first'), true)}
               {campaign && item(t('home.newCareer'), () => setNewCareer(true), t('home.newCareer.replace'))}
+              {item(t('home.crew'), () => setMenu('crew'), t('home.crew.hint'))}
               {item(t('home.free'), () => go('free'), t('home.free.hint'))}
               {item(t('home.online'), () => setOnline(true), t('home.online.hint'))}
               {item(t('home.learn'), () => openLearn('orbit'), t('home.learn.hint'))}
-              {item(t('home.nasa'), () => openLearn('nasa'), t('home.nasa.hint'))}
-              {item(t('home.extras'), () => setExtras(true), t('home.extras.hint'))}
+              {item(t('home.extras'), () => setMenu('extras'), t('home.extras.hint'))}
               {item(t('home.settings'), () => openSettings(true), t('home.settings.hint'))}
               {canQuit && item(t('home.quit'), () => void quitGame())}
+            </>
+          ) : menu === 'crew' ? (
+            <>
+              {CREWED.map(([id, proto]) => item(t(`home.${id}`), () => window.location.assign(`?proto=${proto}`), t(`home.${id}.hint`)))}
+              {item(t('home.back'), () => setMenu('main'))}
             </>
           ) : (
             <>
               {item(t('home.rocket'), () => go('rocket'), t('home.rocket.hint'))}
               {item(t('home.astro'), () => go('astro'), t('home.astro.hint'))}
               {item(t('home.intro'), () => go('intro'), t('home.intro.hint'))}
-              {item(t('home.lift'), () => window.location.assign('?proto=despegue'), t('home.lift.hint'))}
-              {item(t('home.thread'), () => window.location.assign('?proto=hilo'), t('home.thread.hint'))}
-              {item(t('home.moon'), () => window.location.assign('?proto=luna'), t('home.moon.hint'))}
               {item(t('home.teaser'), () => setTeaser(true), t('home.teaser.hint'))}
+              {item(t('home.nasa'), () => openLearn('nasa'), t('home.nasa.hint'))}
               {item(t('home.legacy'), () => openLearn('paulet'), t('home.legacy.hint'))}
               {item(t('home.sandbox'), () => startScenario('sandbox'), t('home.sandbox.hint'))}
-              {item(t('home.back'), () => setExtras(false))}
+              {item(t('home.back'), () => setMenu('main'))}
             </>
           )}
         </nav>
-      </div>
-      <div className="hud-panel absolute bottom-20 right-12 w-[420px] p-5">
-        <p className="hud-label mb-3">{campaign ? t('home.status') : t('home.yourProgram')}</p>
-        {campaign ? (
-          <div className="grid grid-cols-3 gap-4">
+      <aside className="home-program">
+        {campaign && (
+          <dl>
             {[
               [t('home.funds'), `$${campaign.fundsM} M`],
               [t('home.prestige'), String(campaign.prestige)],
               [t('home.contracts'), String(Object.keys(campaign.completed).length)],
             ].map(([k, v]) => (
               <div key={k}>
-                <p className="text-[11px] uppercase tracking-widest text-white/50">{k}</p>
-                <p className="font-display text-2xl tabular-nums">{v}</p>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
               </div>
             ))}
-          </div>
-        ) : (
-          <p className="text-sm text-white/75">{t('home.pitch')}</p>
+          </dl>
         )}
-        <p className="mt-4 text-xs text-white/60">{who} · {t('home.director')}</p>
-        <p className="mt-1 text-[11px] text-white/40">{t('home.fictional')}</p>
-      </div>
-      <p className="absolute bottom-6 left-16 text-[11px] text-white/40">{t('home.disclaimer')}</p>
+        <p>{campaign ? `${who}, ${t('home.director')}` : t('home.pitch')}</p>
+        <p>{t('home.fictional')}</p>
+      </aside>
+      <p className="home-note">{t('home.disclaimer')}</p>
       {online && <OnlineLobby onClose={() => setOnline(false)} />}
       {teaser && <RealStoryPlayer id={TEASER} onClose={() => setTeaser(false)} />}
       {newCareer && (

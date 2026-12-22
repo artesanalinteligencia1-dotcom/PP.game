@@ -25,7 +25,7 @@ import { useT, type StringKey } from '../../i18n'
 import { useReducedMotion } from '../../store/settings'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { createMoonScene } from './moonScene'
-import { Act, EndPage, Quipu, Radio } from './quipu'
+import { Act, EndPage, Quipu, Radio, dread } from './quipu'
 import { CrewPick, Marker, Touch, clamp, heart, useModels } from './shared'
 import win from '../../assets/story/win.webp'
 import rain from '../../assets/story/rain.webp'
@@ -63,12 +63,15 @@ interface Hud {
   help: boolean
 }
 
+/** `counted` = the fourth walker showed up */
+type MoonEnd = MoonResult & { counted: boolean }
+
 /** `arrive` = coming down from the launch with that crew, and the fuel that was left */
 export default function MoonGame({ onExit, arrive }: { onExit: () => void; arrive?: { crew: [CrewId, CrewId]; spare: number } }) {
   const t = useT()
   const [crew, setCrew] = useState<[CrewId, CrewId] | null>(arrive?.crew ?? null)
   const [run, setRun] = useState(0)
-  const [end, setEnd] = useState<MoonResult | null>(null)
+  const [end, setEnd] = useState<MoonEnd | null>(null)
   const { models, broken } = useModels()
   const name = (id: CrewId) => t(`moon.crew.${id}`)
   return (
@@ -101,7 +104,7 @@ export default function MoonGame({ onExit, arrive }: { onExit: () => void; arriv
   )
 }
 
-function Play({ models, seed, crew, spare, onEnd }: { models: GLTF; seed: number; crew: [CrewId, CrewId]; spare: number; onEnd: (r: MoonResult) => void }) {
+function Play({ models, seed, crew, spare, onEnd }: { models: GLTF; seed: number; crew: [CrewId, CrewId]; spare: number; onEnd: (r: MoonEnd) => void }) {
   const t = useT()
   const calm = useReducedMotion()
   const host = useRef<HTMLDivElement>(null)
@@ -141,6 +144,9 @@ function Play({ models, seed, crew, spare, onEnd }: { models: GLTF; seed: number
       setSay(current)
     }
     const pulse = heart()
+    const fear5 = dread()
+    let fourth: ReturnType<typeof scene.fourth> = 'none'
+    let night = 0
     const K = input.current
     /** automated checks play faster; always 1 for people */
     const dev = { speed: 1 }
@@ -173,7 +179,7 @@ function Play({ models, seed, crew, spare, onEnd }: { models: GLTF; seed: number
             if (l.down !== 'crash') speak(l.down === 'soft' ? 'base' : 'mate', l.down === 'soft' ? 'moon.say.soft' : 'moon.say.hard', 6)
             el.dataset.hit = l.down
           } else if (clock > ending) {
-            if (l.down === 'crash') return done.current(settleMoon(l, null, crew))
+            if (l.down === 'crash') return done.current({ ...settleMoon(l, null, crew), counted: false })
             s = startWalk(l, skills)
             home = { x: l.x, z: l.z }
             scene.startWalk(home)
@@ -199,6 +205,16 @@ function Play({ models, seed, crew, spare, onEnd }: { models: GLTF; seed: number
         const o2 = s.o2 / s.o2Max
         if (r < 1.12) speak('base', 'moon.say.rim', 5)
         if (r < 0.92) speak('orbit', 'moon.say.dark', 5.5)
+        // once the radio is lost and your eyes settle, there is one more of you
+        if (r < 0.8) night += dt * dev.speed
+        fear5.hum(r < 0.92 && !s.over ? 0.8 : 0)
+        if (fourth !== 'none' || (night > 3 && s.mate.state === 'ok' && s.work === 0 && !current)) {
+          const was = fourth
+          fourth = scene.fourth(s, look.current, dt)
+          if (was !== fourth && fourth === 'here') fear5.crackle(0.8)
+          if (was !== fourth && fourth === 'seen') speak('mate', 'moon.echo.count', 4.5)
+          if (was !== fourth && fourth === 'gone') pulse.beat(0.9)
+        }
         if (s.bag.length > before.bag) {
           audio.play('success')
           speak('mate', s.bag[s.bag.length - 1].kind === 'blue' ? 'moon.say.blue' : 'moon.say.first', 4.5)
@@ -229,7 +245,7 @@ function Play({ models, seed, crew, spare, onEnd }: { models: GLTF; seed: number
             ending = clock + (s.over === 'home' ? 0.8 : 2.6)
             el.dataset.hit = s.over
             audio.play(s.over === 'home' ? 'liftoff' : 'failure')
-          } else if (clock > ending) return done.current(settleMoon(l, s, crew))
+          } else if (clock > ending) return done.current({ ...settleMoon(l, s, crew), counted: fourth !== 'none' })
         }
       }
       if (now - hudAt > 80) {
@@ -259,7 +275,7 @@ function Play({ models, seed, crew, spare, onEnd }: { models: GLTF; seed: number
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
-    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__moon = { world, lander: l, walker: () => s, look: look.current, input: K, dev }
+    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__moon = { world, lander: l, walker: () => s, fourth: () => fourth, look: look.current, input: K, dev }
 
     const canvas = el.querySelector('canvas')!
     const down = (e: KeyboardEvent) => {
@@ -297,6 +313,7 @@ function Play({ models, seed, crew, spare, onEnd }: { models: GLTF; seed: number
       window.removeEventListener('pointerup', lift)
       if (document.pointerLockElement === canvas) document.exitPointerLock()
       pulse.stop()
+      fear5.stop()
       scene.dispose()
     }
   }, [world, skills, crew, calm, models])
@@ -379,12 +396,12 @@ function Dial({ label, value, unit, tone }: { label: string; value: string; unit
   )
 }
 
-function Ending({ r, name, again, change }: { r: MoonResult; name: (id: CrewId) => string; again: () => void; change: () => void }) {
+function Ending({ r, name, again, change }: { r: MoonEnd; name: (id: CrewId) => string; again: () => void; change: () => void }) {
   const t = useT()
   useMusic(r.ending === 'triumph' ? 'results' : 'failure')
   const art = r.ending === 'triumph' ? win : r.ending === 'empty' ? landerArt : rain
   return (
-    <EndPage ending={r.ending} art={art} fallen={art === rain ? r.hurt : null} stars={r.stars} title={t(`moon.end.${r.ending}`)} text={t(`moon.end.${r.ending}.text`, { v: r.valueM, name: r.hurt ? name(r.hurt) : '' })} real={r.ending === 'crash' ? 'moon.end.real.land' : 'moon.end.real.ice'}>
+    <EndPage ending={r.ending} art={art} fallen={art === rain ? r.hurt : null} stars={r.stars} title={t(`moon.end.${r.ending}`)} text={t(`moon.end.${r.ending}.text`, { v: r.valueM, name: r.hurt ? name(r.hurt) : '' })} real={r.ending === 'crash' ? 'moon.end.real.land' : 'moon.end.real.ice'} heard={r.counted ? 'moon.end.heard' : undefined}>
       <button type="button" className="moon-go" onClick={again}>
         {t('moon.end.again')}
       </button>

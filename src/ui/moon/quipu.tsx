@@ -164,9 +164,9 @@ export function Ink() {
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
       <filter id="ink" x="-4%" y="-8%" width="108%" height="116%">
         <feTurbulence type="fractalNoise" baseFrequency="0.035 0.06" numOctaves="3" seed="4" result="wave" />
-        <feDisplacementMap in="SourceGraphic" in2="wave" scale="5" xChannelSelector="R" yChannelSelector="G" result="bent" />
+        <feDisplacementMap in="SourceGraphic" in2="wave" scale="4" xChannelSelector="R" yChannelSelector="G" result="bent" />
         <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="9" result="grain" />
-        <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7 4.7" result="holes" />
+        <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7 5.25" result="holes" />
         <feComposite in="bent" in2="holes" operator="in" />
       </filter>
     </svg>

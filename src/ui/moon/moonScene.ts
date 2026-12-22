@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mulberry32 } from '../../engine/rng'
-import { ICE_VALUE, siteQuality, slopeAt, type CrewId, type Lander, type MoonWorld, type Walker } from '../../engine/moon'
+import { CRATER_R, ICE_VALUE, siteQuality, slopeAt, type CrewId, type Lander, type MoonWorld, type Walker } from '../../engine/moon'
 import { softTexture } from '../launch/three/common'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { CREW_COLOR, inkMaterial, makeDresser } from './moonModels'
@@ -17,6 +17,9 @@ export interface MoonScene {
   startWalk: (home: { x: number; z: number }) => void
   /** is this point inside the radio shadow of the rim? */
   mateAt: () => THREE.Vector3
+  /** the one nobody brought: stands at the edge of your lamp, and is not there when you arrive.
+   *  Call it every frame while it may appear; says 'seen' once you have had time to look at it, then 'gone' */
+  fourth: (s: Walker, look: { yaw: number }, dt: number) => 'none' | 'here' | 'seen' | 'gone'
   dispose: () => void
 }
 
@@ -196,6 +199,16 @@ export function createMoonScene(el: HTMLElement, w: MoonWorld, models: GLTF, cre
   mate.root.add(help)
   mate.root.visible = you.root.visible = false
   scene.add(mate.root, you.root)
+  // the fourth walker: your own suit, standing still
+  const other = kit.person(youId, false)
+  other.root.visible = false
+  // nothing is reflected in that visor
+  const blind = new THREE.MeshBasicMaterial({ color: 0x050308 })
+  other.root.traverse((o) => (o as THREE.Mesh).material instanceof THREE.MeshMatcapMaterial && ((o as THREE.Mesh).material = blind))
+  other.play('Idle', 0)
+  other.update(0.4)
+  scene.add(other.root)
+  const watch = { state: 'none' as 'none' | 'here' | 'seen' | 'gone', x: 0, z: 0, seen: 0, away: 0 }
   // the soft dark patch that puts a body on the ground, in light or in darkness
   const patch = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: softTexture('6,5,14'), transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2.5, polygonOffsetUnits: -2.5 }))
   patch.visible = false
@@ -482,6 +495,51 @@ export function createMoonScene(el: HTMLElement, w: MoonWorld, models: GLTF, cre
       renderer.render(scene, camera)
     },
     mateAt: () => mp,
+    fourth(s, look, dt) {
+      if (watch.state === 'gone') return 'gone'
+      if (watch.state === 'none') {
+        // just inside the light, off to the side you are not walking to
+        for (const off of [0.4, -0.4, 0.3, -0.3]) {
+          const a = look.yaw + off
+          const x = s.x - Math.sin(a) * 18
+          const z = s.z - Math.cos(a) * 18
+          const clear = (o: { x: number; z: number }, m: number) => Math.hypot(o.x - x, o.z - z) > m
+          if (Math.hypot(x, z) > CRATER_R * 0.8 || !clear(mp, 9) || !w.ice.every((i) => clear(i, 6)) || !w.rocks.every((r) => clear(r, r.s + 1))) continue
+          Object.assign(watch, { state: 'here', x, z })
+          other.root.position.set(x, w.height(x, z), z)
+          other.root.rotation.y = Math.atan2(s.x - x, s.z - z)
+          other.ground(other.root.position, normalAt(x, z), false)
+          other.root.visible = true
+          break
+        }
+        return watch.state
+      }
+      const dx = watch.x - s.x
+      const dz = watch.z - s.z
+      const off = Math.atan2(-dx, -dz) - look.yaw
+      const looking = Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < 0.72
+      if (looking) watch.seen += dt
+      watch.away = looking ? 0 : watch.away + dt
+      if (watch.seen > 1.1) watch.state = 'seen'
+      // come closer, or look away for a moment: nobody. Two footprints, and no trail that leads to them
+      if (Math.hypot(dx, dz) < 11 || (watch.state === 'seen' && watch.away > 0.5)) {
+        watch.state = 'gone'
+        other.root.visible = false
+        for (const foot of [-1, 1]) {
+          const yaw = other.root.rotation.y
+          const px = watch.x + Math.cos(yaw) * 0.2 * foot
+          const pz = watch.z - Math.sin(yaw) * 0.2 * foot
+          d.position.set(px, w.height(px, pz) + 0.05, pz)
+          d.quaternion.setFromUnitVectors(UP, normalAt(px, pz)).multiply(turn.setFromAxisAngle(UP, yaw + Math.PI))
+          d.scale.setScalar(1)
+          d.updateMatrix()
+          prints.setMatrixAt(printAt % PRINTS, d.matrix)
+          prints.count = Math.min(PRINTS, ++printAt)
+          prints.instanceMatrix.needsUpdate = true
+        }
+      }
+      return watch.state
+    },
     dispose() {
       ro.disconnect()
       scene.traverse((o) => {

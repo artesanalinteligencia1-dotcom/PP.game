@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { MenuBackdrop } from '../hub/HomeScreen'
 import { GAME_NAME, GAME_SUBTITLE } from '../../brand'
+import { Ink } from '../moon/quipu'
+import '../hub/home.css'
 import { PauletLogo } from '../brand/PauletLogo'
 import { LANGUAGES, translate, useT, type Lang } from '../../i18n'
 import { useSettings } from '../../store/settings'
@@ -80,32 +82,30 @@ export function BootScreen({ onStart }: { onStart: () => void }) {
     if (!byKeyboard) onStart()
   }
   return (
-    <main className="relative h-full overflow-hidden">
-      <div className="absolute inset-0 opacity-60 blur-[2px]">
+    <main className="boot">
+      <div className="absolute inset-0">
         <MenuBackdrop />
       </div>
-      <div className="absolute inset-0 bg-slate-950/50" />
-      <div className="relative grid h-full place-items-center text-center">
-        <div>
-          <p className="text-xs uppercase tracking-[0.4em] text-sky-300">{t('boot.tagline')}</p>
-          <h1 className="mt-4 flex justify-center" aria-label={GAME_NAME}>
-            <PauletLogo height={72} />
+      <div className="home-shade" />
+      <Ink />
+      <div>
+          <h1 aria-label={GAME_NAME}>
+            <PauletLogo height={104} />
           </h1>
-          <p className="mt-3 text-xl uppercase tracking-[0.4em] text-orange-400">{GAME_SUBTITLE}</p>
+          <p className="boot-name">{GAME_SUBTITLE}</p>
           {ready && !languageChosen ? (
             <LanguagePicker onPick={pick} />
           ) : (
             <>
-              <div className="mx-auto mt-10 h-1 w-64 overflow-hidden rounded bg-slate-800">
-                <div className={`h-full bg-orange-500 transition-all duration-700 ${ready ? 'w-full' : 'w-1/3'}`} />
+              <div className="boot-fuse">
+                <i style={{ width: ready ? '100%' : '33%' }} />
               </div>
-              <p className={`mt-6 font-display text-lg tracking-wide ${ready ? 'boot-pulse text-slate-100' : 'text-slate-500'}`} aria-live="polite">
+              <p className={`boot-go ${ready ? 'boot-pulse' : ''}`} aria-live="polite">
                 {ready ? t(window.matchMedia('(pointer: coarse)').matches ? 'boot.tapToStart' : 'boot.pressKey') : t('boot.loading')}
               </p>
             </>
           )}
-          <p className="mt-16 text-[11px] text-slate-500">{t('boot.disclaimer')}</p>
-        </div>
+          <p className="boot-small">{t('boot.disclaimer')}</p>
       </div>
     </main>
   )

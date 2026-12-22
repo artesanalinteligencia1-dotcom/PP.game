@@ -19,7 +19,7 @@ h1, h2, h3, .font-display {
 }
 
 body {
-  background: #020617;
+  background: #07050b;
   color: #e2e8f0;
   /* phones and tablets: no double-tap zoom, no pull-to-refresh or bounce while playing */
   touch-action: manipulation;
@@ -59,184 +59,166 @@ body {
 
 /* ---------- Game shell ---------- */
 .stage { contain: layout paint; }
-.stage-scroll { scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+.stage-scroll { scrollbar-width: thin; scrollbar-color: #473c31 transparent; }
 @keyframes screen-in { from { opacity: 0; transform: translateY(10px) scale(0.995); } to { opacity: 1; transform: none; } }
 .screen-in { animation: screen-in 0.32s ease-out both; }
 @keyframes boot-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 .boot-pulse { animation: boot-pulse 1.6s ease-in-out infinite; }
 .reduce-motion .screen-in, .reduce-motion .boot-pulse { animation: none; }
-/* a gold scan line sweeping the frame on every screen change */
-.screen-wipe { background: linear-gradient(90deg, transparent, #d9b46a 20%, #f1d9a6 50%, #d9b46a 80%, transparent); box-shadow: 0 0 18px 3px rgb(217 180 106 / 0.55); animation: screen-wipe 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
+/* a red thread drawn down the frame on every screen change */
+.screen-wipe { background: linear-gradient(90deg, transparent, #9c1b2a 12%, #d6404c 50%, #9c1b2a 88%, transparent); box-shadow: 0 0 18px 3px rgb(156 27 42 / 0.55); animation: screen-wipe 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
 @keyframes screen-wipe { from { transform: translateY(0); opacity: 1; } 85% { opacity: 0.9; } to { transform: translateY(810px); opacity: 0; } }
 
 /* =====================================================================================
- * Art direction (owner's reference image, 2026-11-14): a mission-control console. Graphite panels with a header strip,
- * cream condensed lettering, gold for what is active, orange for paths and calls to action, magenta only for alarms.
- * The `.hud` class on the stage switches it on over every screen; the flight deck (`.deck`) is its fullest form.
- * Story moments (tutorial, briefing, intro, letter) use `.log-card`: a transmission from the archive, same family.
+ * Art direction (owner, 2026-12-22): "boxes and buttons look too standard; give it mystery, even terror".
+ * The whole game speaks in quipu, like its crewed missions (src/ui/moon/moon.css): night, soot, and cords dyed with
+ * q'olle flower (what you can do, what you win), cochineal (danger) and indigo (cold, information).
+ * A panel is sticks lashed at the corners; a button is a loop that tightens; a choice is a hand-cut scrap.
+ * The cords are drawn by art/ui/cords.py. `.hud` on the stage switches it on over every screen.
  * ===================================================================================== */
 :root {
-  --c-bg: #0b0d10;
-  --c-panel: rgb(22 25 30 / 0.9);
-  --c-head: #252a31;
-  --c-line: #3a3f47;
-  --c-cream: #e8e0cc;
-  --c-gold: #d9b46a;
-  --c-orange: #f08a3c;
-  --c-dim: #8a8f98;
-  --c-pink: #ff3d7f;
-  --c-cyan: #36d1ff;
+  --c-bg: #0a0810;
+  --c-panel: rgb(13 10 18 / 0.93);
+  --c-head: rgb(224 169 58 / 0.07);
+  --c-line: #473c31;
+  --c-cream: #efe4cc;
+  --c-gold: #e0a93a;
+  --c-orange: #f0853a;
+  --c-dim: #a0937c;
+  --c-pink: #f0485c;
+  --c-cyan: #8fc4ee;
+  --soot: 0 0 2px #07050b, 0 0 4px #07050b, 0 0 9px #07050b, 0 0 18px #07050b, 0 0 30px rgb(7 5 11 / 0.8);
+  --cut: 3px 11px 4px 9px / 9px 3px 11px 4px;
+}
+/* the grey-blue family of every screen, dyed: cotton for letters, soot for grounds */
+.hud {
+  --color-slate-50: #f9f2e3; --color-slate-100: #efe4cc; --color-slate-200: #ddd0b4; --color-slate-300: #c9bb9c; --color-slate-400: #a99c85; --color-slate-500: #877b6c;
+  --color-slate-600: #5d5347; --color-slate-700: #473c31; --color-slate-800: #2a221f; --color-slate-900: #15101a; --color-slate-950: #0a0810;
+  --color-sky-200: #cfe4f8; --color-sky-300: #a9d0f2; --color-sky-400: #8fc4ee; --color-sky-500: #3f6da3; --color-sky-600: #2f5583;
+  --color-rose-300: #ff9ba5; --color-rose-400: #ff7887; --color-rose-500: #d9384a;
+  /* one voice for everything, the same as the crewed missions; condensed letters need to be larger */
+  --font-sans: "Barlow Condensed", "Inter Variable", ui-sans-serif, sans-serif;
+  --text-xs: 15px; --text-sm: 17px; --text-base: 19px; --text-lg: 21px; --text-xl: 24px; --text-2xl: 29px; --text-3xl: 36px;
+  font-family: var(--font-sans);
+  --color-amber-200: #f6dca0; --color-amber-300: #f3cc78; --color-amber-400: #e8b04a; --color-amber-500: #c98f22;
 }
 @layer components {
-  .hud-panel {
+  .hud-panel, .mc-card, .log-card {
     position: relative;
-    border: 1px solid var(--c-line);
-    background-color: var(--c-panel);
-    backdrop-filter: blur(8px);
-    border-radius: 4px;
+    border: 15px solid transparent;
+    border-image: url(assets/ui/frame-cotton.svg) 30 / 24px / 5px round;
+    background: var(--c-panel) padding-box;
+    background-clip: padding-box;
+    color: var(--c-cream);
   }
   .hud-label {
     font-family: var(--font-hud);
-    font-size: 13px;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: var(--c-gold);
-  }
-  .btn-primary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    background: var(--c-gold);
-    color: #14171c;
-    font-family: var(--font-hud);
+    font-size: 18px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    border-radius: 3px;
-    transition: background-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    line-height: 1.15;
+    color: var(--c-gold);
   }
-  .btn-primary:hover:not(:disabled) { background: #ecca82; box-shadow: 0 0 24px rgb(217 180 106 / 0.35); transform: translateY(-1px); }
-  .btn-primary:active:not(:disabled) { transform: translateY(0) scale(0.98); }
-  .btn-primary:disabled { background: #252a31; color: #6b7079; cursor: not-allowed; }
-  .btn-secondary {
+  .mc-card { padding: 8px 10px 10px; }
+  .mc-card > .hud-label:first-child { display: block; font-size: 23px; }
+
+  /* a word with a loop around it: slack until you reach for it, then it tightens */
+  .btn-primary, .btn-secondary {
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border: 1px solid var(--c-line);
-    background: #1b1e23;
-    color: var(--c-cream);
-    border-radius: 3px;
-    transition: border-color 0.15s, background-color 0.15s;
-  }
-  .btn-secondary:hover:not(:disabled) { border-color: var(--c-gold); background: #23272e; }
-  .btn-primary:focus-visible, .btn-secondary:focus-visible { outline: 2px solid var(--c-gold); outline-offset: 2px; }
-
-  /* A section of a tab: a console panel whose title sits in a header strip */
-  .mc-card {
-    border: 1px solid var(--c-line);
-    background: var(--c-panel);
-    border-radius: 4px;
-    padding: 18px 20px;
-  }
-  .mc-card > .hud-label:first-child {
-    display: block;
-    margin: -18px -20px 14px;
-    padding: 8px 20px;
-    background: var(--c-head);
-    border-bottom: 1px solid var(--c-line);
-    color: var(--c-cream);
-    font-size: 15px;
-    letter-spacing: 0.1em;
-  }
-  .mc-grid {
-    background-color: var(--c-bg);
-    background-image: linear-gradient(rgb(255 255 255 / 0.028) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.028) 1px, transparent 1px);
-    background-size: 48px 48px;
-  }
-
-  /* Story moments: a transmission from the archive (replaces the paper sheets the owner rejected) */
-  .log-card {
-    position: relative;
-    color: var(--c-cream);
-    background: linear-gradient(180deg, rgb(37 42 49 / 0.97) 0 40px, rgb(18 21 25 / 0.95) 40px);
-    border: 1px solid var(--c-line);
-    border-radius: 4px;
-    box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.04);
-    overflow: hidden;
-  }
-  .log-card::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 40px;
-    height: 1px;
-    background: linear-gradient(90deg, var(--c-gold), rgb(217 180 106 / 0.15) 60%, transparent);
-  }
-  .log-card::after {
-    content: '';
-    position: absolute;
-    inset: 41px 0 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(transparent 0 3px, rgb(255 255 255 / 0.018) 3px 4px);
-  }
-  .log-head {
-    height: 40px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 18px;
+    background: none;
+    border: 0;
     font-family: var(--font-hud);
-    font-size: 13px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--c-gold);
+    color: var(--c-cream);
+    transition: color 0.15s;
   }
-  .log-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c-orange); box-shadow: 0 0 10px var(--c-orange); }
-  .log-title { font-family: var(--font-hud); font-weight: 500; font-size: 28px; line-height: 1.15; letter-spacing: 0.02em; color: var(--c-cream); }
-  .log-quote { font-family: var(--font-hud); font-style: italic; color: #f1d9a6; letter-spacing: 0.02em; }
-  .log-card .btn-secondary { background: transparent; }
-  .log-card .text-slate-400, .log-card .text-slate-500 { color: var(--c-dim); }
+  .btn-primary, .btn-secondary { margin: 3px 6px; }
+  .btn-primary { font-weight: 600; font-size: 19px; }
+  .btn-secondary { font-weight: 500; font-size: 17px; }
+  .btn-primary::before, .btn-secondary::before {
+    content: '';
+    position: absolute;
+    inset: -4px -6px;
+    z-index: -1;
+    background: url(assets/ui/loop-gold.svg) center / 100% 100% no-repeat;
+    transition: transform 0.2s cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+  .btn-secondary::before { background-image: url(assets/ui/loop-cotton.svg); opacity: 0.62; }
+  .btn-primary::after, .btn-secondary::after { content: ''; position: absolute; inset: 5px 4px; z-index: -2; background: rgb(10 8 16 / 0.72); border-radius: 45% / 50%; box-shadow: 0 0 10px 6px rgb(10 8 16 / 0.72); }
+  .btn-primary:hover:not(:disabled), .btn-secondary:hover:not(:disabled), .btn-secondary[aria-pressed='true'] { color: #fff; }
+  .btn-primary:hover:not(:disabled)::before { background-image: url(assets/ui/loop-red-tight.svg); transform: scale(0.98, 0.94); }
+  .btn-secondary:hover:not(:disabled)::before, .btn-secondary[aria-pressed='true']::before { background-image: url(assets/ui/loop-gold-tight.svg); opacity: 1; transform: scale(0.98, 0.94); }
+  .btn-primary:active:not(:disabled)::before, .btn-secondary:active:not(:disabled)::before { transform: scale(0.93, 0.84); }
+  .btn-primary:disabled, .btn-secondary:disabled { color: var(--color-slate-500); cursor: not-allowed; }
+  .btn-primary:disabled::before { background-image: url(assets/ui/loop-cotton.svg); opacity: 0.35; }
+  .btn-primary:focus-visible, .btn-secondary:focus-visible { outline: 2px dashed var(--c-cyan); outline-offset: 7px; }
+  .reduce-motion :is(.btn-primary, .btn-secondary)::before { transition: none; }
+
+  /* behind every screen: the pad at night, almost swallowed */
+  .mc-grid { background: radial-gradient(ellipse 80% 70% at 60% 35%, rgb(26 17 30 / 0.95), var(--c-bg)); }
+
+  /* Story moments: someone speaks from the archive, from inside the dark */
+  .log-card { border-image-source: url(assets/ui/frame-gold.svg); background: radial-gradient(ellipse 90% 90% at 40% 30%, #1d1420, #0a0810) padding-box; background-clip: padding-box; box-shadow: 0 0 90px 30px rgb(7 5 11 / 0.85); }
+  .log-head { height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-family: var(--font-hud); font-size: 18px; font-weight: 500; color: var(--c-gold); }
+  .log-dot { width: 7px; height: 7px; border-radius: 50%; background: #ffd28a; box-shadow: 0 0 0 2px #ff7a28, 0 0 14px 4px rgb(255 122 40 / 0.6); }
+  .log-title { font-family: var(--font-hud); font-weight: 600; font-size: 30px; line-height: 1.12; color: var(--c-cream); }
+  .log-quote { font-family: var(--font-hud); font-style: italic; color: #f6dca0; }
 }
 
 /* Theme layer over the existing screens (unlayered, so it wins over the Tailwind palette it restyles). */
-.hud h1, .hud h2 { font-weight: 500; letter-spacing: 0.02em; }
-.hud h1 b, .hud h2 b { font-weight: 700; }
-.hud .rounded-xl, .hud .rounded-2xl, .hud .rounded-lg { border-radius: 4px; }
-.hud .rounded-md, .hud .rounded { border-radius: 3px; }
-.hud .bg-slate-900\/70, .hud .bg-slate-900\/60, .hud .bg-slate-950\/60, .hud .bg-slate-900\/80 { background-color: rgb(22 25 30 / 0.85); }
-.hud .bg-slate-900, .hud .bg-slate-950 { background-color: rgb(16 18 22 / 0.94); }
-.hud .bg-slate-800 { background-color: #252a31; }
-.hud .border-slate-800:not(:hover):not(:focus-visible) { border-color: #2f343b; }
-.hud .border-slate-700:not(:hover):not(:focus-visible) { border-color: var(--c-line); }
-.hud .bg-slate-950\/95 { background-color: rgb(16 18 22 / 0.97); }
+.hud h1, .hud h2 { font-weight: 600; letter-spacing: 0; }
+.hud h1 b, .hud h2 b { font-weight: 600; }
+/* no two corners alike: scraps cut by hand */
+.hud .rounded-xl, .hud .rounded-2xl, .hud .rounded-lg, .hud .rounded-md, .hud .rounded { border-radius: var(--cut); }
+/* a card is a patch sewn on by hand; the thread takes the colour of what it says */
+.hud .border:is(.rounded-xl, .rounded-2xl, .rounded-lg):not(input, select, textarea) { border-image: url(assets/ui/stitch-cotton.svg) 16 / 13px / 6px round; }
+.hud .border:is(.rounded-xl, .rounded-2xl, .rounded-lg):is(.border-sky-400, .border-emerald-500, .border-emerald-500\/40, .border-amber-400, .border-amber-400\/50), .hud button.border:is(.rounded-xl, .rounded-lg):hover:not(:disabled) { border-image-source: url(assets/ui/stitch-gold.svg); }
+.hud .border:is(.rounded-xl, .rounded-2xl, .rounded-lg):is(.border-rose-500, .border-rose-500\/40, .border-rose-500\/60) { border-image-source: url(assets/ui/stitch-red.svg); }
+.hud .border:is(.rounded-xl, .rounded-2xl, .rounded-lg):is(.border-sky-500\/30, .border-sky-500\/40) { border-image-source: url(assets/ui/stitch-blue.svg); }
+.hud .text-\[10px\] { font-size: 14px; line-height: 1.25; }
+.hud .text-\[11px\] { font-size: 15px; line-height: 1.3; }
+.hud .text-\[12px\], .hud .text-\[13px\] { font-size: 16px; line-height: 1.3; }
+/* a switch: the side with the lamp on */
+.hud button:is(.bg-sky-500, .bg-sky-600) { background: radial-gradient(ellipse at 50% 60%, rgb(224 169 58 / 0.5), rgb(224 169 58 / 0.14)); color: #fff; }
+.hud .bg-slate-900\/70, .hud .bg-slate-900\/60, .hud .bg-slate-950\/60, .hud .bg-slate-900\/80 { background-color: rgb(24 18 26 / 0.8); }
+.hud .bg-slate-950\/95 { background-color: rgb(10 8 16 / 0.97); }
 .hud .text-sky-400, .hud .text-sky-300 { color: var(--c-gold); }
-.hud .tabular, .hud .font-mono { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+/* the scrap you chose has a warm light on it */
+.hud button[aria-pressed='true'].border-sky-400 { border-color: var(--c-gold); background: radial-gradient(ellipse at 30% 40%, rgb(224 169 58 / 0.24), rgb(224 169 58 / 0.05)); }
+.hud button.border:hover:not(:disabled):not(.border-sky-400) { border-color: var(--c-gold); }
+.hud .uppercase { letter-spacing: 0.03em; text-transform: none; }
+.hud .tabular, .hud .font-mono { font-variant-numeric: tabular-nums; font-family: var(--font-hud); }
 /* Larger body text in the workshop: small grey text is what made it look dated */
-.hud .design-body .text-xs { font-size: 13px; line-height: 1.5; }
-.hud .design-body .text-sm { font-size: 15px; line-height: 1.55; }
-.hud .design-body input[type='range'] { accent-color: var(--c-gold); }
+.hud .design-body .text-xs { font-size: 16px; line-height: 1.35; }
+.hud .design-body .text-sm { font-size: 18px; line-height: 1.4; }
+/* a slider is a bead on a cord */
+.hud input[type='range'] { appearance: none; height: 22px; background: url(assets/ui/cord-cotton.svg) center / 57px 14px repeat-x; cursor: grab; }
+.hud input[type='range']::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f6dca0, #c98f22 55%, #7a4f10); border: 2px solid #08060c; }
+.hud input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #c98f22; border: 2px solid #08060c; }
+.hud input[type='range']:focus-visible { outline: 2px dashed var(--c-cyan); outline-offset: 4px; }
+.hud { scrollbar-color: var(--c-line) transparent; }
+.hud ::selection { background: #9c1b2a; color: #fff; }
 
 /* "Show me": the section that fixes the problem pulses in gold */
 .focus-pulse { animation: focus-pulse 0.95s ease-in-out 3; }
-@keyframes focus-pulse { 50% { box-shadow: 0 0 0 2px var(--c-gold), 0 0 30px rgb(217 180 106 / 0.45); } }
+@keyframes focus-pulse { 50% { box-shadow: 0 0 0 2px var(--c-gold), 0 0 30px rgb(224 169 58 / 0.45); } }
 .reduce-motion .focus-pulse { animation: none; box-shadow: 0 0 0 2px var(--c-gold); }
 
 /* ---------- Flight deck (src/ui/flight) ---------- */
 .deck-font { font-family: var(--font-hud); }
-.deck-bar { background: rgb(14 16 19 / 0.94); border-bottom: 1px solid var(--c-line); }
-.deck-panel { border: 1px solid var(--c-line); background: var(--c-panel); backdrop-filter: blur(6px); border-radius: 3px; pointer-events: auto; }
-.deck-head { display: flex; align-items: center; justify-content: space-between; padding: 5px 12px; background: var(--c-head); border-bottom: 1px solid var(--c-line); }
-.deck-head h2 { font-family: var(--font-hud); font-size: 15px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; color: var(--c-cream); }
-.deck-btn { font-family: var(--font-hud); font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; padding: 5px 10px; border: 1px solid var(--c-line); background: #1b1e23; color: var(--c-cream); border-radius: 2px; transition: border-color 0.15s, background-color 0.15s; }
-.deck-btn:hover:not(:disabled) { border-color: var(--c-gold); }
-.deck-btn[aria-pressed='true'] { background: var(--c-gold); border-color: var(--c-gold); color: #14171c; }
+.deck-bar { background: linear-gradient(rgb(7 5 11 / 0.96), rgb(7 5 11 / 0.82)); border-bottom: 1px solid var(--c-line); }
+.deck-panel { border: 11px solid transparent; border-image: url(assets/ui/frame-cotton.svg) 30 / 18px / 4px round; background: rgb(13 10 18 / 0.86) padding-box; background-clip: padding-box; pointer-events: auto; }
+.deck-head { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 4px; }
+.deck-head h2 { font-family: var(--font-hud); font-size: 20px; font-weight: 600; color: var(--c-gold); }
+.deck-btn { font-family: var(--font-hud); font-size: 17px; font-weight: 500; padding: 4px 11px 5px; border: 1px solid var(--c-line); background: rgb(24 18 26 / 0.85); color: var(--c-cream); border-radius: var(--cut); transition: border-color 0.15s, color 0.15s; }
+.deck-btn:hover:not(:disabled) { border-color: var(--c-gold); color: #fff; }
+.deck-btn[aria-pressed='true'] { background: rgb(224 169 58 / 0.2); border-color: var(--c-gold); color: #fff; }
 .deck-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .deck-heat { background: linear-gradient(90deg, #36d1ff, #f0b26a 55%, #f06a3c 80%, #ff3d7f); box-shadow: 0 0 12px rgb(240 106 60 / 0.45); transition: width 0.12s linear; }
-.deck-chip { display: inline-block; padding: 2px 8px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-gold); background: rgb(11 13 16 / 0.8); border: 1px solid rgb(217 180 106 / 0.5); }
+.deck-chip { display: inline-block; padding: 2px 8px; font-size: 16px; color: var(--c-gold); text-shadow: var(--soot); background: radial-gradient(ellipse closest-side, rgb(7 5 11 / 0.8), transparent); }
 .deck-pip { border: 2px solid var(--c-gold); box-shadow: 0 0 0 1px #000, 0 10px 30px rgb(0 0 0 / 0.5); }
 .deck-count { font-family: var(--font-hud); font-weight: 600; color: var(--c-cream); text-shadow: 0 0 30px rgb(0 0 0 / 0.8), 0 0 2px #000; }
 .deck-noise {
@@ -253,8 +235,8 @@ body {
 .deck-tone-alarm { border-color: var(--c-pink); color: var(--c-pink); }
 .deck-warn { background: var(--c-pink); color: #14171c; animation: deck-blink 0.9s steps(2) infinite; }
 @keyframes deck-blink { 50% { opacity: 0.35; } }
-.deck[data-alarm] .deck-panel { border-color: rgb(255 61 127 / 0.7); animation: deck-alarm 1.2s ease-in-out infinite; }
-@keyframes deck-alarm { 50% { box-shadow: 0 0 0 1px rgb(255 61 127 / 0.6), 0 0 26px rgb(255 61 127 / 0.25); } }
+.deck[data-alarm] .deck-panel { border-color: rgb(217 56 74 / 0.7); animation: deck-alarm 1.2s ease-in-out infinite; }
+@keyframes deck-alarm { 50% { box-shadow: 0 0 0 1px rgb(217 56 74 / 0.6), 0 0 26px rgb(217 56 74 / 0.25); } }
 .deck-ping { animation: deck-ping 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes deck-ping { from { transform: scale(0.6); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
 .deck-orbit-flow { animation: deck-flow 3s linear infinite; }

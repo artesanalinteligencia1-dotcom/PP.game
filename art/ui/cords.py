@@ -105,6 +105,7 @@ def main():
         svg(f'ring-{dye}.svg', 120, 120, cord([(60 + (50 + 1.4 * math.sin(3 * t)) * math.cos(t), 58 + (49 + 1.6 * math.sin(2 * t + 1)) * math.sin(t)) for t in (1.7 + i / 120 * math.tau for i in range(121))], 6, dye, 9, 0.7) + knot(60, 106, 0.6, 4, dye, tails=False))
         # one tile of straight cord, for anything long
         svg(f'cord-{dye}.svg', 57, 14, cord([(i, 7) for i in range(-6, 64)], 6, dye, 2, 0))
+        svg(f'rope-{dye}.svg', 14, 57, cord([(7, i) for i in range(-6, 64)], 6, dye, 2, 0))
         # a frame lashed at the corners, like sticks tied by hand: nine-slice, 30 px corners
         S, c = 117, 15
         body = ''
@@ -117,6 +118,20 @@ def main():
             for y in (c, S - c):
                 for k in (-1, 1):
                     body += cord(bez((x - 6, y - 6 * k), (x - 2, y - 1 * k), (x + 2, y + 1 * k), (x + 6, y + 6 * k), 8), 3, dye, 7, 0)
+        # a patch sewn by hand: running stitches, no two alike (nine-slice, 16 px corners)
+        q = random.Random(21)
+        base, light, _ = {**DYE, 'cotton': ('#6f6250', '#8f8069', '')}[dye]
+        sewn = ''
+        for k in range(5):
+            u = 8 + k * 16
+            for x, y, vert in ((u, 6, 0), (u, 74, 0), (6, u, 1), (74, u, 1)):
+                l, j, w = q.uniform(8, 11), q.uniform(-1.3, 1.3), q.uniform(1.7, 2.5)
+                dx, dy = (j, l / 2) if vert else (l / 2, j)
+                if k in (0, 4):
+                    dx, dy = dx * 0.7, dy * 0.7
+                a, b = (x - dx, y - dy), (x + dx, y + dy)
+                sewn += f'<path d="{path([a, b])}" stroke="{INK}" stroke-width="{w + 2:.1f}"/><path d="{path([a, b])}" stroke="{base}" stroke-width="{w:.1f}"/><path d="M{a[0]:.1f} {a[1] - 0.5:.1f}L{x:.1f} {y - 0.5:.1f}" stroke="{light}" stroke-width="0.8"/>'
+        svg(f'stitch-{dye}.svg', 80, 80, sewn)
         if dye != 'blue':
             svg(f'frame-{dye}.svg', S, S, body)
     print(sum(f.stat().st_size for f in OUT.glob('*.svg')) // 1024, 'KB', len(list(OUT.glob('*.svg'))))
