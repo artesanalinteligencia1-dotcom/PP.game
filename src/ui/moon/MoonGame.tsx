@@ -25,7 +25,8 @@ import { useT, type StringKey } from '../../i18n'
 import { useReducedMotion } from '../../store/settings'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { createMoonScene } from './moonScene'
-import { CrewPick, FACE, Fallen, Marker, Touch, clamp, heart, useModels, usePrompt } from './shared'
+import { Act, EndPage, Quipu, Radio } from './quipu'
+import { CrewPick, Marker, Touch, clamp, heart, useModels } from './shared'
 import win from '../../assets/story/win.webp'
 import rain from '../../assets/story/rain.webp'
 import landerArt from '../../assets/story/lander.webp'
@@ -102,7 +103,6 @@ export default function MoonGame({ onExit, arrive }: { onExit: () => void; arriv
 
 function Play({ models, seed, crew, spare, onEnd }: { models: GLTF; seed: number; crew: [CrewId, CrewId]; spare: number; onEnd: (r: MoonResult) => void }) {
   const t = useT()
-  const prompt = usePrompt()
   const calm = useReducedMotion()
   const host = useRef<HTMLDivElement>(null)
   const [hud, setHud] = useState<Hud | null>(null)
@@ -304,10 +304,10 @@ function Play({ models, seed, crew, spare, onEnd }: { models: GLTF; seed: number
   const who = say ? (say.voice === 'mate' ? crew[1] : say.voice === 'base' ? base : orbit) : null
   const actText = (h: Hud) => {
     if (!h.act) return null
-    if (h.act === 'mate') return prompt('moon.act.mate')
-    if (h.act === 'home') return h.mate === 'hurt' ? prompt('moon.act.home.leave', { name: t(`moon.crew.${crew[1]}`) }) : prompt('moon.act.home')
+    if (h.act === 'mate') return t('moon.act.mate')
+    if (h.act === 'home') return h.mate === 'hurt' ? t('moon.act.home.leave', { name: t(`moon.crew.${crew[1]}`) }) : t('moon.act.home')
     const ice = world.ice.find((i) => `ice${i.id}` === h.act)
-    return ice ? prompt('moon.act.ice', { v: ICE_VALUE[ice.kind] }) : null
+    return ice ? t('moon.act.ice', { v: ICE_VALUE[ice.kind] }) : null
   }
   const act = hud ? actText(hud) : null
   return (
@@ -316,61 +316,39 @@ function Play({ models, seed, crew, spare, onEnd }: { models: GLTF; seed: number
       <div className="moon-visor" aria-hidden />
       <div className="moon-frost" aria-hidden />
       {hud?.phase === 'land' && (
-        <div className="moon-dash">
-          <Dial label={t('moon.hud.alt')} value={`${Math.max(0, Math.round(hud.alt))}`} unit="m" />
-          <Dial label={t('moon.hud.fall')} value={hud.fall.toFixed(1)} unit="m/s" tone={hud.alt < 45 && hud.fall > 5 ? 'bad' : hud.fall < 2.6 ? 'good' : undefined} />
-          <div className="moon-fuel" data-low={hud.fuel < 0.25 || undefined}>
-            <span>{t('moon.hud.fuel')}</span>
-            <i style={{ transform: `scaleX(${hud.fuel})` }} />
+        <>
+          <Quipu strands={[{ id: 'fuel', label: t('moon.hud.fuel'), value: hud.fuel, low: hud.fuel < 0.25 }]} />
+          <div className="moon-dash">
+            <Dial label={t('moon.hud.alt')} value={`${Math.max(0, Math.round(hud.alt))}`} unit="m" />
+            <Dial label={t('moon.hud.fall')} value={hud.fall.toFixed(1)} unit="m/s" tone={hud.alt < 45 && hud.fall > 5 ? 'bad' : hud.fall < 2.6 ? 'good' : undefined} />
+            <strong className="moon-site" data-q={hud.site}>
+              {t(`moon.site.${hud.site}`)}
+            </strong>
           </div>
-          <strong className="moon-site" data-q={hud.site}>
-            {t(`moon.site.${hud.site}`)}
-          </strong>
-        </div>
+        </>
       )}
       {hud?.phase === 'walk' && (
         <>
-          <div className="moon-air" data-low={hud.air < 0.3 || undefined}>
-            <svg viewBox="0 0 120 120" aria-hidden>
-              <circle cx="60" cy="60" r="50" pathLength="100" />
-              <circle cx="60" cy="60" r="50" pathLength="100" strokeDasharray={`${hud.air * 100} 100`} />
-            </svg>
-            <b>{Math.round(hud.air * 100)}</b>
-            <span>{t('moon.hud.air')}</span>
-          </div>
+          <Quipu
+            strands={[
+              { id: 'air', label: t('moon.hud.air'), value: hud.air, low: hud.air < 0.3, read: Math.round(hud.air * 100) },
+              { id: 'ice', label: t('moon.hud.detector'), value: hud.reading, dye: 'blue', grow: true },
+            ]}
+          />
           <div className="moon-bet" data-on={hud.value > 0 || undefined}>
             <span>{t('moon.hud.now')}</span>
             <b>{hud.value > 0 ? `+$${hud.value} M` : t('moon.hud.nothing')}</b>
             {hud.noReturn && <em>{t('moon.hud.noreturn')}</em>}
           </div>
-          <div className="moon-detector">
-            <span>{t('moon.hud.detector')}</span>
-            <div>
-              {Array.from({ length: 10 }, (_, i) => (
-                <i key={i} data-on={hud.reading * 10 > i || undefined} />
-              ))}
-            </div>
-          </div>
           <Marker bearing={hud.bearing} label={`${t('moon.hud.ship')} ${Math.round(hud.home)} m`} kind="ship" />
           {hud.mate === 'hurt' && <Marker bearing={hud.mateBearing} label={t('moon.hud.mate', { name: t(`moon.crew.${crew[1]}`), s: Math.ceil(hud.mateAir) })} kind="mate" />}
-          {act && (
-            <div className="moon-act" data-kind={hud.act === 'home' && hud.mate === 'hurt' ? 'leave' : undefined}>
-              <i style={{ transform: `scaleX(${hud.work})` }} />
-              <span>{act}</span>
-            </div>
-          )}
+          {act && <Act text={act} progress={hud.work} leave={hud.act === 'home' && hud.mate === 'hurt'} />}
         </>
       )}
-      {say && who && (say.voice === 'mate' || !hud?.dark || say.key === 'moon.say.dark') && (
-        <div className="moon-radio" key={say.key} data-voice={say.voice}>
-          <img src={FACE[who]} alt="" />
-          <p>
-            <small>
-              {t(`moon.crew.${who}`)} · {t(`moon.radio.${say.voice}`)}
-            </small>
-            {t(say.key)}
-          </p>
-        </div>
+      {say && (say.voice === 'mate' || !hud?.dark || say.key === 'moon.say.dark') && (
+        <Radio key={say.key} who={who} borrowed={crew[1]} voice={say.voice} place={t(`moon.radio.${say.voice}`)}>
+          {t(say.key)}
+        </Radio>
       )}
       {hud?.help && <p className="moon-help">{t(hud.phase === 'land' ? 'moon.help.land' : 'moon.help.walk')}</p>}
       <Touch
@@ -406,30 +384,13 @@ function Ending({ r, name, again, change }: { r: MoonResult; name: (id: CrewId) 
   useMusic(r.ending === 'triumph' ? 'results' : 'failure')
   const art = r.ending === 'triumph' ? win : r.ending === 'empty' ? landerArt : rain
   return (
-    <section className="moon-end" data-ending={r.ending} data-fallen={(art === rain && !!r.hurt) || undefined} style={{ backgroundImage: `url(${art})` }}>
-      {art === rain && r.hurt && <Fallen id={r.hurt} />}
-      <div>
-        {r.stars > 0 && (
-          <p className="moon-stars" aria-label={`${r.stars}/3`}>
-            {[1, 2, 3].map((n) => (
-              <i key={n} data-on={n <= r.stars || undefined}>
-                ★
-              </i>
-            ))}
-          </p>
-        )}
-        <h1>{t(`moon.end.${r.ending}`)}</h1>
-        <p>{t(`moon.end.${r.ending}.text`, { v: r.valueM, name: r.hurt ? name(r.hurt) : '' })}</p>
-        <small>{t(r.ending === 'crash' ? 'moon.end.real.land' : 'moon.end.real.ice')}</small>
-        <nav>
-          <button type="button" className="moon-go" onClick={again}>
-            {t('moon.end.again')}
-          </button>
-          <button type="button" className="moon-alt" onClick={change}>
-            {t('moon.end.crew')}
-          </button>
-        </nav>
-      </div>
-    </section>
+    <EndPage ending={r.ending} art={art} fallen={art === rain ? r.hurt : null} stars={r.stars} title={t(`moon.end.${r.ending}`)} text={t(`moon.end.${r.ending}.text`, { v: r.valueM, name: r.hurt ? name(r.hurt) : '' })} real={r.ending === 'crash' ? 'moon.end.real.land' : 'moon.end.real.ice'}>
+      <button type="button" className="moon-go" onClick={again}>
+        {t('moon.end.again')}
+      </button>
+      <button type="button" className="moon-alt" onClick={change}>
+        {t('moon.end.crew')}
+      </button>
+    </EndPage>
   )
 }

@@ -27,7 +27,8 @@ import {
 } from '../../engine/thread'
 import { useT, type StringKey } from '../../i18n'
 import { useReducedMotion } from '../../store/settings'
-import { CrewPick, FACE, Fallen, Touch, clamp, heart, useModels, usePrompt } from './shared'
+import { Act, EndPage, Quipu, Radio, Taut, dread } from './quipu'
+import { CrewPick, Touch, clamp, heart, useModels, usePrompt } from './shared'
 import { createThreadScene, type Pin, type ThreadScene } from './threadScene'
 import win from '../../assets/story/win.webp'
 import rain from '../../assets/story/rain.webp'
@@ -76,34 +77,23 @@ function Ending({ r, mate, again }: { r: ThreadResult; mate: CrewId; again: (cha
   const cold = !!r.hurt && (r.ending === 'triumph' || r.ending === 'human')
   const real: StringKey = r.ending === 'adrift' ? 'thread.end.real.free' : good ? 'thread.end.real.skylab' : 'thread.end.real.hubble'
   return (
-    <section className="moon-end" data-ending={r.ending} data-fallen={!!r.hurt || undefined} style={{ backgroundImage: `url(${good ? win : rain})` }}>
-      {r.hurt && <Fallen id={r.hurt} />}
-      <div>
-        {r.stars > 0 && (
-          <p className="moon-stars" aria-label={`${r.stars}/3`}>
-            {[1, 2, 3].map((n) => (
-              <i key={n} data-on={n <= r.stars || undefined}>
-                ★
-              </i>
-            ))}
-          </p>
-        )}
-        <h1>{t(`thread.end.${r.ending}`, { name })}</h1>
-        <p>
-          {r.valueM > 0 && `${t('thread.end.money', { v: r.valueM })} `}
-          {t(cold ? 'thread.end.cold' : `thread.end.${r.ending}.text`, { name })}
-        </p>
-        <small>{t(real)}</small>
-        <nav>
-          <button type="button" className="moon-go" onClick={() => again(false)}>
-            {t('moon.end.again')}
-          </button>
-          <button type="button" className="moon-alt" onClick={() => again(true)}>
-            {t('moon.end.crew')}
-          </button>
-        </nav>
-      </div>
-    </section>
+    <EndPage
+      ending={r.ending}
+      art={good ? win : rain}
+      fallen={r.hurt}
+      stars={r.stars}
+      title={t(`thread.end.${r.ending}`, { name })}
+      text={`${r.valueM > 0 ? `${t('thread.end.money', { v: r.valueM })} ` : ''}${t(cold ? 'thread.end.cold' : `thread.end.${r.ending}.text`, { name })}`}
+      real={real}
+      heard="thread.end.heard"
+    >
+      <button type="button" className="moon-go" onClick={() => again(false)}>
+        {t('moon.end.again')}
+      </button>
+      <button type="button" className="moon-alt" onClick={() => again(true)}>
+        {t('moon.end.crew')}
+      </button>
+    </EndPage>
   )
 }
 
@@ -134,7 +124,7 @@ function valves() {
   }
 }
 
-type Voice = 'base' | 'mate'
+type Voice = 'base' | 'mate' | 'fifth'
 interface Say {
   voice: Voice
   key: StringKey
@@ -183,6 +173,7 @@ function Play({ models, seed, crew, onEnd }: { models: GLTF; seed: number; crew:
     const look = { yaw: 0, pitch: 0 }
     const pulse = heart()
     const jets = valves()
+    const fear5 = dread()
     let raf = 0
     let prev = performance.now()
     let hudAt = 0
@@ -231,7 +222,10 @@ function Play({ models, seed, crew, onEnd }: { models: GLTF; seed: number; crew:
         jets.knock(brake ? 0.1 : 0.14, brake ? 150 : 105)
       }
       if (s.knock > was.knock + 0.2 && s.open === was.open) audio.play('staging')
-      speak('base', 'thread.say.out', 4.5)
+      speak('base', 'thread.say.out', 3.8)
+      // the fifth voice says it before it happens
+      if (s.open === null) speak('fifth', 'thread.echo.gone', 3.4)
+      if (s.open === null) speak('mate', 'thread.echo.deny', 3.2)
       speak('mate', 'thread.say.mate', 5)
       speak('base', 'thread.say.sun', 4.5)
       if (s.target === 'strap') speak('mate', 'thread.say.cut', 3, true)
@@ -287,6 +281,7 @@ function Play({ models, seed, crew, onEnd }: { models: GLTF; seed: number; crew:
       if (!current && queue.length) {
         const n = queue.shift()!
         current = { ...n, until: clock + n.until }
+        if (n.voice === 'fifth') fear5.crackle(1.6)
         setSay(current)
       } else if (!current) setSay(null)
 
@@ -365,16 +360,17 @@ function Play({ models, seed, crew, onEnd }: { models: GLTF; seed: number; crew:
       if (document.pointerLockElement === canvas) document.exitPointerLock()
       pulse.stop()
       jets.stop()
+      fear5.stop()
       scene.dispose()
     }
   }, [models, skills, crew, calm, seed])
 
   const s = hud?.s
   const on = !!s && !s.over
-  const who = say ? (say.voice === 'mate' ? crew[1] : base) : null
+  const who = !say || say.voice === 'fifth' ? null : say.voice === 'mate' ? crew[1] : base
   const lost = !!s && s.mate.state === 'drift'
   const wingLeft = on && s.open !== null && !s.latched && !s.dead ? Math.max(0, WING_S - s.open) : null
-  const act = !on || !s.target ? null : s.target === 'home' && lost ? prompt('thread.act.home.leave', { name }) : prompt(`thread.act.${s.target}`, { name, v: MEMORY_VALUE })
+  const act = !on || !s.target ? null : s.target === 'home' && lost ? t('thread.act.home.leave', { name }) : t(`thread.act.${s.target}`, { name, v: MEMORY_VALUE })
   const near = s ? dist3(s, s.mate) : 0
   const warn: StringKey | null = !on
     ? null
@@ -408,62 +404,35 @@ function Play({ models, seed, crew, onEnd }: { models: GLTF; seed: number; crew:
               </span>
             </div>
           ))}
-          <div className="lift-dash">
-            <div className="moon-fuel" data-low={s.gas / s.gasMax < 0.22 || undefined}>
-              <span>{t('thread.hud.gas')}</span>
-              <i style={{ transform: `scaleX(${s.gas / s.gasMax})` }} />
-            </div>
-            <div className="moon-fuel eva-sun" data-low={sunLeft(s) < 20 || undefined}>
-              <span>{sunLeft(s) > 0 ? t('thread.hud.sun', { s: Math.ceil(sunLeft(s)) }) : t('thread.hud.night')}</span>
-              <i style={{ transform: `scaleX(${sunLeft(s) / DAY_S})` }} />
-            </div>
-            <div className="moon-fuel eva-line" data-low={!s.clipped || s.taut || undefined}>
-              <span>{s.clipped ? t('thread.hud.line', { a: Math.min(LINE_M, dist3(s, HATCH)).toFixed(0), b: LINE_M.toFixed(0) }) : t('thread.hud.untied')}</span>
-              <i style={{ transform: `scaleX(${s.clipped ? 1 - clamp(dist3(s, HATCH) / LINE_M, 0, 1) : 0})` }} />
-            </div>
-          </div>
+          <Quipu
+            strands={[
+              { id: 'gas', label: t('thread.hud.gas'), value: s.gas / s.gasMax, low: s.gas / s.gasMax < 0.22 },
+              { id: 'sun', label: sunLeft(s) > 0 ? t('thread.hud.sun') : t('thread.hud.night'), value: sunLeft(s) / DAY_S, dye: 'gold', low: sunLeft(s) > 0 && sunLeft(s) < 20, read: sunLeft(s) > 0 ? `${Math.ceil(sunLeft(s))} s` : undefined },
+              { id: 'line', label: s.clipped ? t('thread.hud.line') : t('thread.hud.untied'), value: s.clipped ? 1 - dist3(s, HATCH) / LINE_M : 0, low: !s.clipped || s.taut, read: s.clipped ? `${Math.max(0, LINE_M - dist3(s, HATCH)).toFixed(0)} m` : undefined },
+            ]}
+          />
           <div className="moon-bet" data-on={threadValue(s) > 0 || undefined}>
             <span>{t('moon.hud.now')}</span>
             <b>{threadValue(s) > 0 ? `+$${threadValue(s)} M` : t('moon.hud.nothing')}</b>
             {lost && <em>{t('thread.hud.without', { name })}</em>}
           </div>
-          {wingLeft !== null && (
-            <div className="lift-heat" data-over={wingLeft < 8 || undefined}>
-              <span>
-                {t('thread.hud.wing')} <b>{Math.ceil(wingLeft)} s</b>
-              </span>
-              <i>
-                <u style={{ transform: `scaleX(${wingLeft / WING_S})` }} />
-              </i>
-            </div>
-          )}
-          {s.mate.cold > 0 && s.mate.state !== 'work' && wingLeft === null && (
-            <div className="lift-heat eva-cold" data-over={s.mate.cold > 0.6 || undefined}>
-              <span>{t('thread.hud.cold', { name })}</span>
-              <i>
-                <u style={{ transform: `scaleX(${1 - s.mate.cold})` }} />
-              </i>
-            </div>
-          )}
+          {wingLeft !== null && <Taut label={t('thread.hud.wing')} read={`${Math.ceil(wingLeft)} s`} value={wingLeft / WING_S} over={wingLeft < 8} />}
+          {s.mate.cold > 0 && s.mate.state !== 'work' && wingLeft === null && <Taut label={t('thread.hud.cold', { name })} value={1 - s.mate.cold} dye="blue" over={s.mate.cold > 0.6} />}
         </>
       )}
       {warn && <p className="lift-warn">{prompt(warn, {}, 'F', 'thread.btn.free')}</p>}
       {(act || (hud && hud.let > 0 && on)) && s && (
-        <div className="moon-act" data-kind={(!act || hud!.let > 0 || (s.target === 'home' && lost)) ? 'leave' : undefined}>
-          <i style={{ transform: `scaleX(${clamp(hud!.let > 0 ? hud!.let : s.work, 0, 1)})` }} />
-          <span>{hud!.let > 0 ? t('thread.act.free') : act}</span>
-        </div>
+        <Act
+          text={hud!.let > 0 ? t('thread.act.free') : act!}
+          letter={hud!.let > 0 ? 'F' : 'E'}
+          progress={hud!.let > 0 ? hud!.let : s.work}
+          leave={!act || hud!.let > 0 || (s.target === 'home' && lost)}
+        />
       )}
-      {say && who && (
-        <div className="moon-radio" key={say.key} data-voice={say.voice}>
-          <img src={FACE[who]} alt="" />
-          <p>
-            <small>
-              {t(`moon.crew.${who}`)} · {say.voice === 'base' ? t('lift.radio.base') : lost ? t('thread.radio.far', { m: Math.round(near) }) : t('thread.radio.mate')}
-            </small>
-            {t(say.key, { name })}
-          </p>
-        </div>
+      {say && (
+        <Radio key={say.key} who={who} borrowed={crew[1]} voice={say.voice} place={say.voice === 'base' ? t('lift.radio.base') : lost ? t('thread.radio.far', { m: Math.round(near) }) : t('thread.radio.mate')}>
+          {t(say.key, { name })}
+        </Radio>
       )}
       {on && s.t < 13 && s.open === null && <p className="moon-help">{t('thread.help')}</p>}
       <Touch

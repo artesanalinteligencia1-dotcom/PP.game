@@ -4,6 +4,7 @@ import { audio, useMusic } from '../../audio/audio'
 import { CREW_IDS, type CrewId } from '../../engine/moon'
 import { useT } from '../../i18n'
 import { loadMoonModels } from './moonModels'
+import { Ink, useDread } from './quipu'
 import goicochea from '../../assets/story/goicochea.webp'
 import chicho from '../../assets/story/chicho.webp'
 import roberto from '../../assets/story/roberto.webp'
@@ -15,22 +16,31 @@ import roof from '../../assets/story/roof.webp'
 export const FACE: Record<CrewId, string> = { goicochea, chicho, roberto, franchesca }
 export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
-/** Who will not fly again: their portrait, without colour, in front of the rain. */
+/** Who will not fly again: the lamp is out, and the thread to you is cut. */
 export function Fallen({ id }: { id: CrewId }) {
   const t = useT()
   return (
-    <figure className="moon-fallen">
-      <img src={FACE[id]} alt="" />
+    <div className="moon-fallen">
+      <figure>
+        <img src={FACE[id]} alt="" />
+      </figure>
       <figcaption>
         <strong>{t(`moon.crew.${id}`)}</strong>
         {t(`moon.carry.${id}`)}
       </figcaption>
-    </figure>
+      <svg viewBox="0 0 200 60" className="moon-tie" style={{ height: 'auto' }} aria-hidden>
+        <g>
+          {['edge', 'body', 'twist'].map((c) => (
+            <path key={c} className={c} d="M-40 6C10 4 40 8 66 26M66 26L78 24M66 26L76 32M66 26L70 38M118 30L106 25M118 30L105 34M118 30L112 42M118 30C140 40 170 30 196 14" />
+          ))}
+        </g>
+      </svg>
+    </div>
   )
 }
 
 /** Same test as the CSS that shows the touch buttons. */
-const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+export const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
 
 /** t() for prompts that name a control: the key on a keyboard, the button you can see on a phone. */
 export function usePrompt() {
@@ -77,10 +87,28 @@ export function heart() {
   }
 }
 
+/** The red thread between the two who go. */
+function Tie({ from, to }: { from: number; to: number }) {
+  const x = (i: number) => 125 + i * 250
+  const [a, b] = [x(from), x(to)]
+  const sag = 26 + Math.abs(to - from) * 7
+  const d = `M${a} 6C${a + (b - a) * 0.25} ${sag} ${a + (b - a) * 0.75} ${sag + 10} ${b} 6`
+  return (
+    <svg key={d} className="moon-tie" viewBox="0 0 1000 62" preserveAspectRatio="none" aria-hidden>
+      <g>
+        {['edge', 'body', 'twist'].map((c) => (
+          <path key={c} className={c} d={d} />
+        ))}
+      </g>
+    </svg>
+  )
+}
+
 /** Who goes. `extra` = one more decision before leaving; the button waits until it is made. */
 export function CrewPick({ title, brief, skill, go, extra, ready = true, onGo }: { title: string; brief: string; skill: 'moon.skill' | 'lift.skill' | 'thread.skill'; go: string; extra?: ReactNode; ready?: boolean; onGo: (c: [CrewId, CrewId]) => void }) {
   const t = useT()
-  useMusic('home')
+  useMusic('none')
+  useDread(1)
   const [you, setYou] = useState<CrewId | null>(null)
   const [mate, setMate] = useState<CrewId | null>(null)
   const pick = (id: CrewId) => {
@@ -97,17 +125,21 @@ export function CrewPick({ title, brief, skill, go, extra, ready = true, onGo }:
         <h1>{title}</h1>
         <p>{brief}</p>
       </header>
+      <Ink />
       <h2>{t(you ? 'moon.pick.mate' : 'moon.pick.you')}</h2>
       <div className="moon-cards">
         {CREW_IDS.map((id) => (
           <button key={id} type="button" className="moon-card" data-on={id === you ? 'you' : id === mate ? 'mate' : undefined} aria-pressed={id === you || id === mate} onClick={() => pick(id)}>
-            <img src={FACE[id]} alt="" />
+            <figure>
+              <img src={FACE[id]} alt="" />
+            </figure>
             {(id === you || id === mate) && <em>{t(id === you ? 'moon.pick.you.tag' : 'moon.pick.mate.tag')}</em>}
             <strong>{t(`moon.crew.${id}`)}</strong>
             <span>{t(`${skill}.${id}`)}</span>
             <small>{t(`moon.carry.${id}`)}</small>
           </button>
         ))}
+        {you && mate && <Tie from={CREW_IDS.indexOf(you)} to={CREW_IDS.indexOf(mate)} />}
       </div>
       {extra}
       <footer>
@@ -157,6 +189,7 @@ export function Touch({ stick, buttons }: { stick: (x: number, y: number) => voi
   )
   return (
     <div className="moon-touch">
+      <Ink />
       <div ref={pad} className="moon-stick" onPointerDown={(e) => move(e, true)} onPointerMove={(e) => e.buttons > 0 && move(e, true)} onPointerUp={(e) => move(e, false)} onPointerCancel={(e) => move(e, false)} />
       <div className="moon-buttons">
         {buttons.map((b) => (

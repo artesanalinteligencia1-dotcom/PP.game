@@ -17,7 +17,9 @@ siguiente, **«Paulet: A 130-Year Promise»**.
 1. `promesa-130` ya está en el PR #3 hacia `cloud/fase-1`: falta que el dueño decida unirlo.
 2. **Misiones con tripulación, en primera persona** (decisión del dueño, 2026-12-22): «Vuelo 4» (despegue en cabina), «La
    sombra» (Luna) y «El hilo» (caminata espacial) se juegan en la rama `prototipo-luna`, subida a GitHub y sin PR. Falta que
-   el dueño las pruebe. Sigue el acople a mano a una estación a oscuras (tabla de decisiones del menor abierto).
+   el dueño las pruebe.
+   **En curso** (pedido del dueño, 2026-12-22): quitar los cuadros estándar y dar misterio y terror; hecho en las tres misiones,
+   falta lo listado en la última entrada del menor abierto. Después, el acople a una estación a oscuras.
 3. Después, **un video animado por rol, presentado por Kuntur** (PLAYBOOK §6c; detalle en `CLOUD_NEXT.md`, punto 5):
    HyperFrames en local, sin costo; voz solo con el costo aprobado. Antes, revisar qué cubren ya las 16 películas.
 

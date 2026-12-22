@@ -7,7 +7,8 @@ import { useT, type StringKey } from '../../i18n'
 import { useReducedMotion } from '../../store/settings'
 import { createLiftScene } from './liftScene'
 import MoonGame from './MoonGame'
-import { CrewPick, FACE, Fallen, Marker, Touch, clamp, heart, useModels, usePrompt } from './shared'
+import { Act, EndPage, Quipu, Radio, Taut, dread } from './quipu'
+import { CrewPick, Marker, Touch, clamp, heart, useModels } from './shared'
 import win from '../../assets/story/win.webp'
 import rain from '../../assets/story/rain.webp'
 import './moon.css'
@@ -83,36 +84,19 @@ function Ending({ end, name, onMoon, again }: { end: { r: LiftResult; speed: num
   useMusic(good ? 'results' : 'failure')
   const real: StringKey = good ? 'lift.end.real.orbit' : r.ending === 'short' && end.bolt ? 'lift.end.real.bolt' : 'lift.end.real.escape'
   return (
-    <section className="moon-end" data-ending={r.ending} data-fallen={!!r.hurt || undefined} style={{ backgroundImage: `url(${good ? win : rain})` }}>
-      {r.hurt && <Fallen id={r.hurt} />}
-      <div>
-        {r.stars > 0 && (
-          <p className="moon-stars" aria-label={`${r.stars}/3`}>
-            {[1, 2, 3].map((n) => (
-              <i key={n} data-on={n <= r.stars || undefined}>
-                ★
-              </i>
-            ))}
-          </p>
-        )}
-        <h1>{t(`lift.end.${r.ending}`)}</h1>
-        <p>{t(`lift.end.${r.ending}.text`, { v: r.valueM, name, s: end.speed.toFixed(1) })}</p>
-        <small>{t(real)}</small>
-        <nav>
-          {good && (
-            <button type="button" className="moon-go" onClick={onMoon}>
-              {t('lift.end.moon')}
-            </button>
-          )}
-          <button type="button" className={good ? 'moon-alt' : 'moon-go'} onClick={() => again(false)}>
-            {t('moon.end.again')}
-          </button>
-          <button type="button" className="moon-alt" onClick={() => again(true)}>
-            {t('moon.end.crew')}
-          </button>
-        </nav>
-      </div>
-    </section>
+    <EndPage ending={r.ending} art={good ? win : rain} fallen={r.hurt} stars={r.stars} title={t(`lift.end.${r.ending}`)} text={t(`lift.end.${r.ending}.text`, { v: r.valueM, name, s: end.speed.toFixed(1) })} real={real} heard="lift.end.heard">
+      {good && (
+        <button type="button" className="moon-go" onClick={onMoon}>
+          {t('lift.end.moon')}
+        </button>
+      )}
+      <button type="button" className={good ? 'moon-alt' : 'moon-go'} onClick={() => again(false)}>
+        {t('moon.end.again')}
+      </button>
+      <button type="button" className="moon-alt" onClick={() => again(true)}>
+        {t('moon.end.crew')}
+      </button>
+    </EndPage>
   )
 }
 
@@ -153,7 +137,7 @@ function rumble() {
   }
 }
 
-type Voice = 'base' | 'mate'
+type Voice = 'base' | 'mate' | 'fifth'
 interface Say {
   voice: Voice
   key: StringKey
@@ -168,7 +152,6 @@ interface Hud {
 
 function Play({ models, seed, crew, cargo, onEnd }: { models: GLTF; seed: number; crew: [CrewId, CrewId]; cargo: Cargo; onEnd: (e: { r: LiftResult; speed: number; bolt: boolean }) => void }) {
   const t = useT()
-  const prompt = usePrompt()
   const calm = useReducedMotion()
   const host = useRef<HTMLDivElement>(null)
   const [hud, setHud] = useState<Hud | null>(null)
@@ -192,6 +175,8 @@ function Play({ models, seed, crew, cargo, onEnd }: { models: GLTF; seed: number
     const s = startLift()
     const pulse = heart()
     const engines = rumble()
+    const fear5 = dread()
+    let knocked = 0
     let raf = 0
     let prev = performance.now()
     let hudAt = 0
@@ -275,6 +260,16 @@ function Play({ models, seed, crew, cargo, onEnd }: { models: GLTF; seed: number
         if (s.sep === 'clean') speak('base', 'lift.say.clean', 3, true)
         speak('mate', 'lift.say.quiet', 4)
       }
+      // the engines are quiet now, and someone knocks on the hull: three times, from outside
+      if (s.stage === 2 && !s.over) {
+        if (!knocked) knocked = clock + 5
+        else if (clock > knocked && !said.has('lift.echo.knock')) {
+          fear5.knock()
+          el.dataset.hit = 'knock'
+          speak('mate', 'lift.echo.knock', 2.4, true)
+          speak('base', 'lift.echo.outside', 2.8)
+        }
+      }
       if (s.v > 6.9 && s.stage === 2) speak('base', 'lift.say.close', 3.5)
       if (s.stage === 2 && s.fuel < s.tank * 0.13) speak('mate', 'lift.say.thin', 3)
       const fear = Math.max(s.stress, s.hot && s.engines === 3 && s.stage === 1 ? s.heat : 0, s.dark ? 0.7 : 0)
@@ -349,16 +344,17 @@ function Play({ models, seed, crew, cargo, onEnd }: { models: GLTF; seed: number
       if (document.pointerLockElement === canvas) document.exitPointerLock()
       pulse.stop()
       engines.stop()
+      fear5.stop()
       scene.dispose()
     }
   }, [models, weather, skills, crew, cargo, calm, seed])
 
   const s = hud?.s
-  const who = say ? (say.voice === 'mate' ? crew[1] : base) : null
+  const who = !say || say.voice === 'fifth' ? null : say.voice === 'mate' ? crew[1] : base
   const off = s ? Math.hypot(s.dx, s.dy) : 0
   const flying = !!s && s.t > 0 && !s.over
   const warn: StringKey | null = !flying ? null : s.dark ? 'lift.warn.dark' : off > 0.62 ? 'lift.warn.path' : s.q * (0.55 + 0.45 * s.throttle) > 0.8 ? 'lift.warn.air' : null
-  const act = !flying ? null : s.escape > 0 ? t('lift.act.escape') : s.target ? prompt(`lift.act.${s.target}`, { n: engineNo }) : null
+  const act = !flying ? null : s.escape > 0 ? t('lift.act.escape') : s.target ? t(`lift.act.${s.target}`, { n: engineNo }) : null
   const mark = (c: LiftAction) => {
     const w = where.current?.(c)
     return w && hud ? { bearing: Math.atan2(Math.sin(w.yaw - hud.look.yaw), Math.cos(w.yaw - hud.look.yaw)), drop: w.pitch - hud.look.pitch } : null
@@ -379,34 +375,24 @@ function Play({ models, seed, crew, cargo, onEnd }: { models: GLTF; seed: number
               <b style={{ transform: `translate(${(s.dx * 46) / PATH_R}px, ${(s.dy * -46) / PATH_R}px)` }} />
             </div>
           )}
-          <div className="lift-dash">
-            <div className="lift-orbit">
-              <span>{t('lift.hud.orbit')}</span>
-              <i style={{ transform: `scaleX(${clamp(s.v / ORBIT_KMS, 0, 1)})` }} />
+          <Quipu
+            strands={[
+              { id: 'orbit', label: t('lift.hud.orbit'), value: s.v / ORBIT_KMS, dye: 'gold', grow: true, read: `${s.v.toFixed(1)} km/s` },
+              { id: 'fuel', label: t('moon.hud.fuel'), value: s.fuel / s.tank, low: s.fuel / s.tank < 0.14 },
+              { id: 'hull', label: t('lift.hud.stress'), value: 1 - s.stress, dye: 'blue', low: s.stress > 0.6 },
+            ]}
+          />
+          {s.t > 0 && (
+            <div className="moon-dash">
+              <div className="moon-dial">
+                <span>{t('lift.hud.alt')}</span>
+                <b>
+                  {Math.round(s.alt)}
+                  <small>km</small>
+                </b>
+              </div>
             </div>
-            <div className="moon-dial">
-              <span>{t('lift.hud.speed')}</span>
-              <b>
-                {s.v.toFixed(1)}
-                <small>km/s</small>
-              </b>
-            </div>
-            <div className="moon-dial">
-              <span>{t('lift.hud.alt')}</span>
-              <b>
-                {Math.round(s.alt)}
-                <small>km</small>
-              </b>
-            </div>
-            <div className="moon-fuel" data-low={s.fuel / s.tank < 0.14 || undefined}>
-              <span>{t('moon.hud.fuel')}</span>
-              <i style={{ transform: `scaleX(${s.fuel / s.tank})` }} />
-            </div>
-            <div className="moon-fuel lift-stress" data-low={s.stress > 0.6 || undefined}>
-              <span>{t('lift.hud.stress')}</span>
-              <i style={{ transform: `scaleX(${clamp(1 - s.stress, 0, 1)})` }} />
-            </div>
-          </div>
+          )}
         </>
       )}
       {flying && (
@@ -416,18 +402,7 @@ function Play({ models, seed, crew, cargo, onEnd }: { models: GLTF; seed: number
           {s.stage === 1 && <small>{t('lift.hud.lose')}</small>}
         </div>
       )}
-      {flying && call === 'engine' && (
-        <div className="lift-heat" data-over={s.heat > RISK_HEAT || undefined}>
-          <span>
-            {t('lift.hud.heat', { n: engineNo })} <b>{degrees} °C</b>
-          </span>
-          <i>
-            <u style={{ transform: `scaleX(${clamp(s.heat / MAX_HEAT, 0, 1)})` }} />
-            <s style={{ left: `${(RISK_HEAT / MAX_HEAT) * 100}%` }} />
-          </i>
-          <small>{t('lift.hud.heat.risk')}</small>
-        </div>
-      )}
+      {flying && call === 'engine' && <Taut label={t('lift.hud.heat', { n: engineNo })} read={`${degrees} °C`} value={s.heat / MAX_HEAT} risk={RISK_HEAT / MAX_HEAT} over={s.heat > RISK_HEAT} note={t('lift.hud.heat.risk')} />}
       {warn && !act && <p className="lift-warn">{t(warn)}</p>}
       {m && call && (
         <Marker
@@ -436,22 +411,11 @@ function Play({ models, seed, crew, cargo, onEnd }: { models: GLTF; seed: number
           label={`${t(`lift.mark.${call}`, { n: engineNo })}${m.drop < -0.3 ? ' ▼' : m.drop > 0.25 ? ' ▲' : ''}`}
         />
       )}
-      {act && s && (
-        <div className="moon-act" data-kind={s.escape > 0 ? 'leave' : undefined}>
-          <i style={{ transform: `scaleX(${s.escape > 0 ? s.escape : s.work})` }} />
-          <span>{act}</span>
-        </div>
-      )}
-      {say && who && (
-        <div className="moon-radio" key={say.key} data-voice={say.voice}>
-          <img src={FACE[who]} alt="" />
-          <p>
-            <small>
-              {t(`moon.crew.${who}`)} · {t(`lift.radio.${say.voice}`)}
-            </small>
-            {t(say.key, { n: engineNo })}
-          </p>
-        </div>
+      {act && s && <Act text={act} letter={s.escape > 0 ? 'F' : 'E'} progress={s.escape > 0 ? s.escape : s.work} leave={s.escape > 0} />}
+      {say && (
+        <Radio key={say.key} who={who} borrowed={crew[1]} voice={say.voice} place={t(say.voice === 'base' ? 'lift.radio.base' : 'lift.radio.mate')}>
+          {t(say.key, { n: engineNo })}
+        </Radio>
       )}
       {hud?.help && <p className="moon-help">{t('lift.help')}</p>}
       <Touch
