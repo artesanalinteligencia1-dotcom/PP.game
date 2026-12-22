@@ -18,6 +18,8 @@ export interface CrewedOutcome {
 export interface CrewedReward extends Reward {
   costM: number
   payM: number
+  /** the contract had already paid once: this flight earned half */
+  half?: boolean
 }
 
 const RANKS: Rank[] = ['Fail', 'Partial', 'Success', 'Outstanding']
@@ -87,7 +89,7 @@ export function applyCrewedResult(state: CampaignState, o: CrewedOutcome): { sta
       crew: { flights, out: o.hurt ? { ...state.crew.out, [o.hurt]: contractId } : state.crew.out, rescued: [...state.crew.rescued, ...saved], flying: null },
       history: [...state.history, { contractId, score: o.stars, rank: RANKS[o.stars], fundsM, prestige }],
     },
-    reward: { fundsM, costM: c.costM!, payM, prestige, trust, unlocked: [], notes },
+    reward: { fundsM, costM: c.costM!, payM, half: best > 0, prestige, trust, unlocked: [], notes },
   }
 }
 

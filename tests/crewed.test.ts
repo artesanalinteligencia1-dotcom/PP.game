@@ -99,6 +99,7 @@ describe('crewed missions in the career', () => {
     const two = fly({ ...one.state, trust: ready.trust }, 'crew_station', greedy)
     expect(two.reward.payM).toBeCloseTo(one.reward.payM / 2, 1)
     expect(two.reward.prestige).toBe(0)
+    expect([one.reward.half, two.reward.half]).toEqual([false, true])
     // going back for them still counts
     expect(fly(one.state, 'crew_station', { stars: 2, valueM: 10, hurt: null, rescued: ['nina', 'tito'] }).reward.prestige).toBe(40)
     // and a flight that brought nothing does not spoil the next one

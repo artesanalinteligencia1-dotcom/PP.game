@@ -40,7 +40,7 @@ export function Bill({ bill }: { bill: CrewedReward }) {
   const t = useT()
   const tx = useTx()
   const rows: [string, string, boolean][] = [[money(-bill.costM), t('career.bill.ship'), false]]
-  if (bill.payM > 0) rows.push([money(bill.payM), t('career.bill.pay'), true])
+  if (bill.payM > 0) rows.push([money(bill.payM), t(bill.half ? 'career.bill.half' : 'career.bill.pay'), true])
   if (bill.prestige) rows.push([signed(bill.prestige), t('career.bill.prestige'), bill.prestige > 0])
   for (const [id, n] of Object.entries(bill.trust) as [InvestorId, number][]) if (n) rows.push([signed(n), t('career.bill.trust', { who: tx(`investor.${id}.name`, INVESTORS[id].name) }), n > 0])
   return (

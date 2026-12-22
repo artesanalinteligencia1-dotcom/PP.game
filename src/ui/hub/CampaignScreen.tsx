@@ -121,6 +121,7 @@ export function CampaignScreen() {
                           {crewed && <Pill tone="rose">{t('campaign.contract.crewed')}</Pill>}
                           {crewed && <Pill>{t('campaign.contract.ship', { cost: k.costM! })}</Pill>}
                           {k.paymentM > 0 && <Pill>{t(crewed ? 'campaign.contract.upTo' : 'campaign.contract.pays', { payment: k.paymentM })}</Pill>}
+                          {rec && crewed && rec.best > 0 && <Pill>{t('campaign.contract.half')}</Pill>}
                           {rec && crewed && <Pill tone="emerald">{t('campaign.contract.knots', { n: rec.best })}</Pill>}
                           {rec && !crewed && <Pill tone="emerald">{t('campaign.contract.best', { best: rec.best, rank: t(`results.rank.${rec.rank}` as StringKey) })}</Pill>}
                           {status === 'locked' && (
