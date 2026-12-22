@@ -343,6 +343,10 @@ preview deployments; the public link updates when `cloud/fase-1` is merged into 
     section; a fresh tab has no console errors. Fixed on the way: React strict mode remounted the results screen and
     the bubble forgot it was open (`lastId` in the store). 229 tests pass (`tests/guide.test.ts` rewritten).
 
+## 2026-12-22 — The hackathon game becomes the base
+Branch `promesa-130`: code of `paulet-spaceapps-2026` (`ad3c152`) on top of this repo. 262 tests pass. What came in, what
+was left out and what is untested: `handoffs/2026-12-22_promesa-130.md`.
+
 ## Next exact step
 One animated video per role, hosted by Kuntur (PLAYBOOK §6c; HyperFrames, local). The general handoff (done /
 pending) is `HANDOFF.md` at the repo root. Older note, kept for history:

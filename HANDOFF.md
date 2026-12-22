@@ -4,19 +4,24 @@ Punto de entrada para cualquier sesión de Claude (o persona) que retome el proy
 cuentas que **no comparten historial**: lo único que pasa de una sesión a otra son los archivos de este repo.
 **Al terminar cada tarea: mover la tarea a "Hecho", actualizar "Pendiente" y el siguiente paso, y hacer commit.**
 
-Última actualización: 2026-11-22. La hackathon NASA Space Apps 2026 terminó (se esperan resultados): su resumen está en
-`docs/hackathon-2026/HANDOFF.md`. La carpeta local pasó de `C:\PPgame` a `C:\Paulet` y hay copia completa en Google Drive
-(`Mi unidad\MI\Paulet`).
+Última actualización: 2026-12-22. El juego del concurso NASA Space Apps 2026 (se esperan resultados; resumen en
+`docs/hackathon-2026/HANDOFF.md`) ya está dentro de este repo, en la rama `promesa-130`: es la base de la versión
+siguiente, **«Paulet: A 130-Year Promise»**.
+
+**Handoffs menores** (bitácora por fecha; solo uno abierto):
+| Archivo | Fechas | Trata de | Estado |
+|---|---|---|---|
+| `handoffs/2026-12-22_promesa-130.md` | 2026-12-22 → | Traspaso del concurso y versión siguiente | abierto |
 
 ## Siguiente paso exacto
-**Un video animado por rol, presentado por Kuntur** (PLAYBOOK §6c): HyperFrames en local, sin costo; voz solo con
-el costo avisado y aprobado. Detalle en `CLOUD_NEXT.md`, cola del juego definitivo, punto 5. Antes de empezar:
-estimar el consumo y proponerlo al dueño en entregas.
+1. Subir `promesa-130` y abrir un PR hacia `cloud/fase-1` (decisión del dueño).
+2. Después, **un video animado por rol, presentado por Kuntur** (PLAYBOOK §6c; detalle en `CLOUD_NEXT.md`, punto 5):
+   HyperFrames en local, sin costo; voz solo con el costo aprobado. Antes, revisar qué cubren ya las 16 películas.
 
 ## Dónde está cada cosa
 | Qué | Dónde |
 |---|---|
-| Repo | `artesanalinteligencia1-dotcom/PP.game`, rama de trabajo `cloud/fase-1`, clon local `C:\Paulet\PP.game` |
+| Repo | `artesanalinteligencia1-dotcom/PP.game`, rama de trabajo `promesa-130` (sale de `cloud/fase-1`), clon local `C:\Paulet\PP.game` |
 | Producción | https://paulet-andes-to-orbit.vercel.app/ (rama `main`; se actualiza con un PR desde `cloud/fase-1`) |
 | Cómo se construyó y reglas aprendidas | `docs/PLAYBOOK.md` (leer primero) |
 | Cola de trabajo y detalle del siguiente paso | `CLOUD_NEXT.md` |
@@ -27,7 +32,7 @@ estimar el consumo y proponerlo al dueño en entregas.
 | Tareas que necesitan al dueño o su PC | `LOCAL_TODO.md` |
 | Medios (intro, tráiler, música) | `C:\Paulet\{intro-a,trailer-final,trailer-test,soundtrack,media_raw,tools}` |
 | Servidor de desarrollo | configuración `paulet-dev` en `C:\Paulet\.claude\launch.json` (puerto 5173) |
-| Pruebas | `npm test` dentro de `PP.game` (229 en verde al 2026-11-14) |
+| Pruebas | `npm test` dentro de `PP.game` (262 en verde al 2026-12-22) |
 
 ## Reglas vigentes
 - Explicaciones al dueño en español; código, documentos técnicos y textos del juego en inglés. El juego se elige en
@@ -59,6 +64,7 @@ estimar el consumo y proponerlo al dueño en entregas.
 | 2026-11-14 | Marte, entrega d: planta de oxígeno (`src/engine/isru.ts`) y la misión "Breathing Mars". El Acto 3 queda jugable completo |
 | 2026-11-14 | Robot guía, entrega 1: tres aspectos para elegir (Kuntur, Inti, Chaska), con cinco caras y frases de ejemplo en inglés y español |
 | 2026-11-14 | Robot guía, entrega 2: el dueño eligió **Kuntur**. Da pistas en el diseño, explica el resultado de cada misión y guía la primera misión con un tutorial; se apaga o se repite en Ajustes |
+| 2026-12-22 | Traspaso del juego del concurso: salas en línea, votación por roles, control de vuelo, películas, modo móvil, valores de Goicochea y datos de NASA |
 
 ## Pendiente (en orden)
 1. **Un video animado por rol** (Director de misión, Ingeniero de la nave, Astrofísico, Astrobiólogo e Ingeniero de
@@ -66,7 +72,8 @@ estimar el consumo y proponerlo al dueño en entregas.
 2. **Kuntur en más pantallas**: plataforma de lanzamiento, decisiones en vuelo, carrera, taller de cohetes y
    laboratorio de astrobiología (ideas en `CLOUD_NEXT.md`).
 3. **Más calidad de animación y diseño** (PLAYBOOK §6c).
-4. **Multijugador**: marcador compartido y cooperativo en tiempo real de los 4 roles; ambos necesitan servidor.
+4. **Multijugador**: las salas en línea ya están en el código; falta un proyecto de Firebase propio para este juego
+   (el del concurso no se usa) y el marcador compartido.
 5. **Acto 4**: terraformación como gran desafío (especulativo, etiquetado como tal). Hoy es una tarjeta de avance en
    la carrera (`mars_terraform`).
 6. Ideas sueltas anotadas en `CLOUD_NEXT.md` (punto 5): lección sobre ventanas de lanzamiento, Marte en 3D en la

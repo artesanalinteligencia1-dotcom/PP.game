@@ -1,4 +1,6 @@
 import { useMsg } from '../i18n'
+import { botChoice } from '../engine/simulate'
+import { useOnline, weeksBehind } from '../store/online'
 import { rich } from './rich'
 import { useEffect, useRef } from 'react'
 import { audio, useMusic } from '../audio/audio'
@@ -14,6 +16,7 @@ import { ALL_ROLES, useGame } from '../store/game'
 import { Disclaimer, Pill } from './components'
 import { ROLE_ICON } from './tabs/MissionTab'
 import { useT, useTx, type StringKey } from '../i18n'
+import { DataFlow, InstrumentCards, KunturAsks, SatelliteCam } from './flight/OpsPanels'
 
 const SPEEDS: [number, StringKey][] = [
   [4, 'flight.speed.month'],
@@ -58,7 +61,6 @@ export function FlightScreen() {
   const scenario = getScenario(mission.scenarioId)
   const r = mission.report
   const acc = useRef(0)
-  useMusic('flight')
   const pendingKey = mission.pending ? `${mission.pending.eventId}-${mission.pending.week}` : ''
   useEffect(() => {
     if (pendingKey) audio.play('alert')
@@ -73,13 +75,27 @@ export function FlightScreen() {
         acc.current -= n
         stepWeeks(n)
       }
+      // online: a device that fell 2+ weeks behind the others (a slow phone, a hidden tab) catches up quickly
+      const behind = weeksBehind()
+      if (behind >= 2) stepWeeks(Math.min(behind, 8))
     }, 100)
     return () => window.clearInterval(id)
   }, [playing, speed, stepWeeks])
 
   const ended = mission.phase === 'ended'
   const pending = mission.pending
-  const waitingForYou = !!pending && !delegated[pending.role]
+  const room = useOnline((st) => st.room)
+  const mine = !pending || useOnline.getState().decidesFor(pending.role)
+  const waitingForYou = !!pending && !delegated[pending.role] && mine
+  const waitingForOther = !!pending && !delegated[pending.role] && !mine
+  const answer = (id: string, byBot = false) => {
+    if (room?.launch && !byBot) useOnline.getState().decide(id)
+    else if (room?.launch && byBot && pending) useOnline.getState().decide(botChoice(pending, personality))
+    else choose(id, byBot)
+  }
+  // tension music while a person has to decide (Kuntur's decisions are instant)
+  useMusic(waitingForYou || waitingForOther ? 'decision' : 'flight')
+  const otherName = pending && room ? room.players?.[room.holders[pending.role]]?.name ?? '' : ''
   const years = mission.opsWeeks / SIM_WEEKS_PER_YEAR
   const obc = getObc(mission.design.obcId)
   const last = mission.series[mission.series.length - 1]
@@ -117,7 +133,7 @@ export function FlightScreen() {
           {!ended && (
             <button
               type="button"
-              onClick={() => setPlaying(!playing)}
+              onClick={() => (room?.launch ? useOnline.getState().setClock({ playing: !playing }) : setPlaying(!playing))}
               disabled={waitingForYou}
               className="rounded border border-slate-700 px-3 py-1 text-sm hover:border-slate-400 disabled:opacity-40"
             >
@@ -128,7 +144,7 @@ export function FlightScreen() {
             <button
               key={v}
               type="button"
-              onClick={() => setSpeed(v)}
+              onClick={() => (room?.launch ? useOnline.getState().setClock({ speed: v }) : setSpeed(v))}
               className={`rounded px-2 py-1 text-xs ${speed === v ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-slate-200'}`}
             >
               {t(labelKey)}
@@ -148,6 +164,12 @@ export function FlightScreen() {
                 <span className="text-sm">
                   {ROLE_ICON[role]} {ROLE_LABEL[role]}
                 </span>
+                {room?.launch ? (
+                  // online: who holds each role is fixed by the room (a player, or Kuntur for the roles nobody holds)
+                  <span className={`rounded px-2 py-0.5 text-xs font-semibold ${delegated[role] ? 'bg-violet-500/20 text-violet-300' : useOnline.getState().decidesFor(role) ? 'bg-sky-500/20 text-sky-300' : 'bg-emerald-500/15 text-emerald-200'}`}>
+                    {delegated[role] ? t('online.byKuntur') : room.players?.[room.holders[role]]?.name ?? '?'}
+                  </span>
+                ) : (
                 <button
                   type="button"
                   onClick={() => toggleDelegate(role)}
@@ -156,6 +178,7 @@ export function FlightScreen() {
                 >
                   {delegated[role] ? t('flight.team.bot') : t('flight.team.you')}
                 </button>
+                )}
               </li>
             ))}
           </ul>
@@ -163,18 +186,23 @@ export function FlightScreen() {
             {t('flight.personality.label')}
             <select
               value={personality}
+              disabled={!!room?.launch}
               onChange={(e) => setPersonality(e.target.value as Personality)}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-200"
+              className="mt-1 disabled:opacity-50 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-200"
             >
               <option value="prudent">{t('flight.personality.prudent')}</option>
               <option value="balanced">{t('flight.personality.balanced')}</option>
               <option value="bold">{t('flight.personality.bold')}</option>
             </select>
           </label>
+          <KunturAsks />
         </section>
 
         {/* Center: chart + log */}
         <section className="min-w-0 space-y-4">
+          {destination.body === 'earth' && <SatelliteCam mission={mission} playing={playing && !mission.pending} />}
+          <InstrumentCards mission={mission} />
+          <DataFlow mission={mission} />
           <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-2">
             <JourneyView mission={mission} playing={playing} />
           </div>
@@ -292,6 +320,11 @@ export function FlightScreen() {
         </section>
       </div>
 
+      {waitingForOther && pending && (
+        <div className="fixed inset-x-0 top-20 z-30 mx-auto w-fit border border-amber-400/50 bg-[#0d0f12]/95 px-5 py-3 text-[15px] text-amber-200" role="status">
+          {ROLE_ICON[pending.role]} {t('online.waitingDecision', { name: otherName, role: ROLE_LABEL[pending.role] })}
+        </div>
+      )}
       {waitingForYou && pending && (
         <div className="fixed inset-0 z-30 grid place-items-center bg-slate-950/70 p-4" role="dialog" aria-modal="true" aria-labelledby="decision-title">
           <div className="w-full max-w-lg rounded-2xl border border-amber-400/50 bg-slate-900 p-5 shadow-2xl">
@@ -307,7 +340,7 @@ export function FlightScreen() {
                 <button
                   key={o.id}
                   type="button"
-                  onClick={() => choose(o.id)}
+                  onClick={() => answer(o.id)}
                   className="w-full rounded-lg border border-slate-700 p-3 text-left hover:border-sky-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                 >
                   <div className="font-medium">{msg(o.label)}</div>
@@ -315,7 +348,7 @@ export function FlightScreen() {
                 </button>
               ))}
             </div>
-            <button type="button" onClick={() => choose('', true)} className="mt-3 text-xs text-violet-300 hover:text-violet-200">
+            <button type="button" onClick={() => answer('', true)} className="mt-3 text-xs text-violet-300 hover:text-violet-200">
               {t('flight.decision.delegateBot', {
                 personality: t(`flight.personality.name.${personality}` as StringKey),
               })}

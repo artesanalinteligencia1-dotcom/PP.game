@@ -15,6 +15,7 @@ import {
 import { getInstrument, getOrbit, getBand, getScenario, launchers } from '../engine/catalog'
 import { CUSTOM_LAUNCHER_ID } from '../engine/rocket'
 import { scoreMission } from '../engine/score'
+import { useTeam } from './team'
 import { advanceWeek, botChoice, createMission, decide, type MissionState, type Personality } from '../engine/simulate'
 import type { SoundingResult } from '../engine/sounding'
 import type { Design, Role } from '../engine/types'
@@ -103,7 +104,8 @@ interface GameState {
   launch: () => void
   startFlight: () => void
   stepWeeks: (weeks: number) => void
-  choose: (optionId: string, byBot?: boolean) => void
+  /** `by`: online, the name of the player who decided. */
+  choose: (optionId: string, byBot?: boolean, by?: string) => void
   setPlaying: (p: boolean) => void
   setSpeed: (weeksPerSecond: number) => void
   toggleDelegate: (role: Role) => void
@@ -247,6 +249,9 @@ export const useGame = create<GameState>((set, get) => ({
     const { mode, campaign } = get()
     const difficulty = mode === 'campaign' && campaign ? LEVEL_TO_DIFFICULTY[campaign.profile.level] : undefined
     const mission = createMission(design, getScenario(design.scenarioId), seed, { difficulty })
+    // team play: the outcome of the design review flies with the mission, if the team approved this very design
+    const { team, approval } = useTeam.getState()
+    if (team && approval && approval.designKey === JSON.stringify(design)) mission.team = structuredClone(approval.outcome)
     set({ mission, tick: get().tick + 1 })
   },
   startFlight: () => set({ screen: 'flight', playing: true }),
@@ -269,10 +274,10 @@ export const useGame = create<GameState>((set, get) => ({
     if (s.pending && delegated[s.pending.role]) decide(s, botChoice(s.pending, personality), true)
     set({ tick: get().tick + 1, playing: s.phase === 'ended' ? false : get().playing })
   },
-  choose: (optionId, byBot = false) => {
+  choose: (optionId, byBot = false, by) => {
     const s = get().mission
     if (!s || !s.pending) return
-    decide(s, byBot ? botChoice(s.pending, get().personality) : optionId, byBot)
+    decide(s, byBot ? botChoice(s.pending, get().personality) : optionId, byBot, by)
     set({ tick: get().tick + 1 })
   },
   setPlaying: (playing) => set({ playing }),

@@ -8,6 +8,7 @@ import { COLLISION_AVOIDANCE_DV, evaluateDesign } from './evaluate'
 import { getScenario } from './catalog/scenarios'
 import { getRoute, marsCruiseDays } from './catalog/routes'
 import { EDL_MINUTES } from './edl'
+import type { TeamOutcome } from './team'
 import { SOL_HOURS } from './isru'
 import { CONJUNCTION_BLACKOUT_WEEKS, conjunctionDays } from './mars'
 import { MINUTES_PER_YEAR, maintenanceDvPerYear, noPropulsionOrbitLifeYears, stationContactMinutes } from './orbit'
@@ -90,6 +91,8 @@ export interface MissionState {
   dust?: { until: number; factor: number }
   /** Landers: multiplier on the chance of a safe landing (decisions before entry). */
   landingFactor?: number
+  /** Team play: what the team carried to the launch pad (goals, shares, review). Absent in solo play. */
+  team?: TeamOutcome
   /** Mars: no radio link through this week (the Sun is between the two planets). */
   blackoutUntil?: number
   /** Multiplier on science (e.g. after accepting a looser, less stable orbit). */
@@ -115,7 +118,7 @@ export interface MissionState {
   backlogGb: number
   opsWeeks: number
   safeWeeks: number
-  decisions: { eventId: string; optionId: string; quality: Quality; role: Role; byBot: boolean }[]
+  decisions: { eventId: string; optionId: string; quality: Quality; role: Role; byBot: boolean; by?: string }[]
   missedOpportunities: number
   pending: PendingDecision | null
   log: LogEntry[]
@@ -597,15 +600,16 @@ function scenarioOpportunity(s: MissionState) {
 }
 
 /** Apply a decision to the pending event. */
-export function decide(s: MissionState, optionId: string, byBot = false) {
+export function decide(s: MissionState, optionId: string, byBot = false, by?: string) {
   const p = s.pending
   if (!p) return
   const opt = p.options.find((o) => o.id === optionId) ?? p.options[0]
-  s.decisions.push({ eventId: p.eventId, optionId: opt.id, quality: opt.quality, role: p.role, byBot })
+  s.decisions.push({ eventId: p.eventId, optionId: opt.id, quality: opt.quality, role: p.role, byBot, ...(by ? { by } : {}) })
   const meta = p.meta ?? {}
   const obc = getObc(s.design.obcId)
   s.pending = null
-  const who = byBot ? ref('sim.who.bot', 'Bot') : ref('sim.who.you', 'You')
+  // online: the name of the player who decided (each device logs the same line)
+  const who = by ?? (byBot ? ref('sim.who.bot', 'Bot') : ref('sim.who.you', 'You'))
   switch (p.eventId as EventId | 'chaos_correction' | 'conjunction' | 'aerobrake_storm' | 'landing_storm') {
     case 'cleaning_gust':
       return
