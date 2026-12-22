@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { audio, useMusic, type MusicStage } from '../../audio/audio'
 import {
   CREW_IDS,
@@ -24,13 +24,8 @@ import {
 import { useT, type StringKey } from '../../i18n'
 import { useReducedMotion } from '../../store/settings'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { loadMoonModels } from './moonModels'
 import { createMoonScene } from './moonScene'
-import goicochea from '../../assets/story/goicochea.webp'
-import chicho from '../../assets/story/chicho.webp'
-import roberto from '../../assets/story/roberto.webp'
-import franchesca from '../../assets/story/franchesca.webp'
-import roof from '../../assets/story/roof.webp'
+import { CrewPick, FACE, Fallen, Marker, Touch, clamp, heart, useModels } from './shared'
 import win from '../../assets/story/win.webp'
 import rain from '../../assets/story/rain.webp'
 import landerArt from '../../assets/story/lander.webp'
@@ -40,7 +35,6 @@ import './moon.css'
  * "The Shadow": first-person prototype of a crewed mission. You choose who you are and who goes with you, land by hand,
  * walk into the dark crater and decide how much to risk. Rules in `src/engine/moon.ts`, picture in `moonScene.ts`.
  */
-const FACE: Record<CrewId, string> = { goicochea, chicho, roberto, franchesca }
 type Voice = 'base' | 'orbit' | 'mate'
 interface Say {
   voice: Voice
@@ -68,22 +62,18 @@ interface Hud {
   help: boolean
 }
 
-export default function MoonGame({ onExit }: { onExit: () => void }) {
+/** `arrive` = coming down from the launch with that crew, and the fuel that was left */
+export default function MoonGame({ onExit, arrive }: { onExit: () => void; arrive?: { crew: [CrewId, CrewId]; spare: number } }) {
   const t = useT()
-  const [crew, setCrew] = useState<[CrewId, CrewId] | null>(null)
+  const [crew, setCrew] = useState<[CrewId, CrewId] | null>(arrive?.crew ?? null)
   const [run, setRun] = useState(0)
   const [end, setEnd] = useState<MoonResult | null>(null)
-  const [models, setModels] = useState<GLTF | null>(null)
-  const [broken, setBroken] = useState(false)
-  // the models load while you choose who goes
-  useEffect(() => {
-    loadMoonModels().then(setModels, () => setBroken(true))
-  }, [])
+  const { models, broken } = useModels()
   const name = (id: CrewId) => t(`moon.crew.${id}`)
   return (
     <div className="moon">
       {!crew ? (
-        <CrewPick onGo={setCrew} />
+        <CrewPick title={t('moon.title')} brief={t('moon.brief')} skill="moon.skill" go={t('moon.pick.go')} onGo={setCrew} />
       ) : end ? (
         <Ending
           r={end}
@@ -99,7 +89,7 @@ export default function MoonGame({ onExit }: { onExit: () => void }) {
           }}
         />
       ) : models ? (
-        <Play key={run} models={models} seed={1969 + run * 7} crew={crew} onEnd={setEnd} />
+        <Play key={run} models={models} seed={1969 + run * 7} crew={crew} spare={arrive?.spare ?? 0} onEnd={setEnd} />
       ) : (
         <p className="moon-wait">{t(broken ? 'moon.load.fail' : 'moon.load')}</p>
       )}
@@ -110,58 +100,7 @@ export default function MoonGame({ onExit }: { onExit: () => void }) {
   )
 }
 
-function CrewPick({ onGo }: { onGo: (c: [CrewId, CrewId]) => void }) {
-  const t = useT()
-  useMusic('home')
-  const [you, setYou] = useState<CrewId | null>(null)
-  const [mate, setMate] = useState<CrewId | null>(null)
-  const pick = (id: CrewId) => {
-    if (id === you) {
-      setYou(null)
-      setMate(null)
-    } else if (id === mate) setMate(null)
-    else if (!you) setYou(id)
-    else setMate(id)
-  }
-  return (
-    <section className="moon-pick" style={{ backgroundImage: `url(${roof})` }}>
-      <header>
-        <h1>{t('moon.title')}</h1>
-        <p>{t('moon.brief')}</p>
-      </header>
-      <h2>{t(you ? 'moon.pick.mate' : 'moon.pick.you')}</h2>
-      <div className="moon-cards">
-        {CREW_IDS.map((id) => (
-          <button key={id} type="button" className="moon-card" data-on={id === you ? 'you' : id === mate ? 'mate' : undefined} aria-pressed={id === you || id === mate} onClick={() => pick(id)}>
-            <img src={FACE[id]} alt="" />
-            {(id === you || id === mate) && <em>{t(id === you ? 'moon.pick.you.tag' : 'moon.pick.mate.tag')}</em>}
-            <strong>{t(`moon.crew.${id}`)}</strong>
-            <span>{t(`moon.skill.${id}`)}</span>
-            <small>{t(`moon.carry.${id}`)}</small>
-          </button>
-        ))}
-      </div>
-      <footer>
-        <p aria-live="polite">{mate ? t('moon.pick.warn', { name: t(`moon.crew.${mate}`) }) : '\u00a0'}</p>
-        <button
-          type="button"
-          className="moon-go"
-          disabled={!you || !mate}
-          onClick={() => {
-            audio.unlock()
-            if (you && mate) onGo([you, mate])
-          }}
-        >
-          {t('moon.pick.go')}
-        </button>
-      </footer>
-    </section>
-  )
-}
-
-const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
-
-function Play({ models, seed, crew, onEnd }: { models: GLTF; seed: number; crew: [CrewId, CrewId]; onEnd: (r: MoonResult) => void }) {
+function Play({ models, seed, crew, spare, onEnd }: { models: GLTF; seed: number; crew: [CrewId, CrewId]; spare: number; onEnd: (r: MoonResult) => void }) {
   const t = useT()
   const calm = useReducedMotion()
   const host = useRef<HTMLDivElement>(null)
@@ -170,7 +109,10 @@ function Play({ models, seed, crew, onEnd }: { models: GLTF; seed: number; crew:
   const [music, setMusic] = useState<MusicStage>('flight')
   useMusic(music)
   const world = useMemo(() => makeMoonWorld(seed), [seed])
-  const skills = useMemo(() => crewSkills(crew), [crew])
+  const skills = useMemo(() => {
+    const k = crewSkills(crew)
+    return { ...k, fuel: k.fuel * (1 + spare) }
+  }, [crew, spare])
   const [base, orbit] = useMemo(() => CREW_IDS.filter((c) => !crew.includes(c)), [crew])
   const input = useRef({ keys: new Set<string>(), jx: 0, jy: 0, engine: false, act: false, jump: false, run: false })
   const look = useRef({ yaw: 0, pitch: 0 })
@@ -197,28 +139,7 @@ function Play({ models, seed, crew, onEnd }: { models: GLTF; seed: number; crew:
       current = { voice, key, until: clock + seconds }
       setSay(current)
     }
-    // a heart you hear when the air runs low
-    let ctx: AudioContext | null = null
-    const thump = (gain: number) => {
-      if (audio.muted) return
-      try {
-        ctx ??= new AudioContext()
-        for (const at of [0, 0.17]) {
-          const o = ctx.createOscillator()
-          const g = ctx.createGain()
-          const t0 = ctx.currentTime + at
-          o.frequency.setValueAtTime(68, t0)
-          o.frequency.exponentialRampToValueAtTime(38, t0 + 0.12)
-          g.gain.setValueAtTime(gain * (at ? 0.6 : 1) * audio.volumes.fx, t0)
-          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18)
-          o.connect(g).connect(ctx.destination)
-          o.start(t0)
-          o.stop(t0 + 0.2)
-        }
-      } catch {
-        // no audio device: the frost on the visor tells the same story
-      }
-    }
+    const pulse = heart()
     const K = input.current
     /** automated checks play faster; always 1 for people */
     const dev = { speed: 1 }
@@ -299,7 +220,7 @@ function Play({ models, seed, crew, onEnd }: { models: GLTF; seed: number; crew:
         if (o2 < 0.5 && s.bag.length > 0 && s.mate.state !== 'hurt') speak('orbit', 'moon.say.half', 5)
         if (o2 < 0.27) speak('base', 'moon.say.thin', 5)
         if (o2 < 0.4 && clock > beat) {
-          thump(0.25 + (0.4 - o2) * 1.3)
+          pulse.beat(0.25 + (0.4 - o2) * 1.3)
           beat = clock + 0.45 + o2 * 1.5
         }
         if (s.over) {
@@ -374,7 +295,7 @@ function Play({ models, seed, crew, onEnd }: { models: GLTF; seed: number; crew:
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', lift)
       if (document.pointerLockElement === canvas) document.exitPointerLock()
-      void ctx?.close()
+      pulse.stop()
       scene.dispose()
     }
   }, [world, skills, crew, calm, models])
@@ -451,7 +372,18 @@ function Play({ models, seed, crew, onEnd }: { models: GLTF; seed: number; crew:
         </div>
       )}
       {hud?.help && <p className="moon-help">{t(hud.phase === 'land' ? 'moon.help.land' : 'moon.help.walk')}</p>}
-      <Touch input={input.current} phase={hud?.phase ?? 'land'} />
+      <Touch
+        stick={(x, y) => Object.assign(input.current, { jx: x, jy: y })}
+        buttons={
+          (hud?.phase ?? 'land') === 'land'
+            ? [{ label: t('moon.btn.engine'), big: true, hold: (on) => (input.current.engine = on) }]
+            : [
+                { label: t('moon.btn.run'), hold: (on) => (input.current.run = on) },
+                { label: t('moon.btn.jump'), hold: (on) => (input.current.jump = on) },
+                { label: t('moon.btn.act'), big: true, hold: (on) => (input.current.act = on) },
+              ]
+        }
+      />
     </div>
   )
 }
@@ -468,68 +400,13 @@ function Dial({ label, value, unit, tone }: { label: string; value: string; unit
   )
 }
 
-/** Where to look for the ship (or the person who fell): slides along the top of the visor. */
-function Marker({ bearing, label, kind }: { bearing: number; label: string; kind: 'ship' | 'mate' }) {
-  const x = clamp(-bearing / 0.62, -1, 1)
-  return (
-    <div className="moon-marker" data-kind={kind} style={{ left: `${50 + x * 30}%` }}>
-      <span>{x <= -1 ? '◀ ' : ''}{label}{x >= 1 ? ' ▶' : ''}</span>
-    </div>
-  )
-}
-
-type Input = { jx: number; jy: number; engine: boolean; act: boolean; jump: boolean; run: boolean }
-function Touch({ input, phase }: { input: Input; phase: 'land' | 'walk' }) {
-  const t = useT()
-  const pad = useRef<HTMLDivElement>(null)
-  const stick = useCallback(
-    (e: React.PointerEvent, on: boolean) => {
-      const r = pad.current!.getBoundingClientRect()
-      if (on) pad.current!.setPointerCapture(e.pointerId)
-      input.jx = on ? clamp(((e.clientX - r.left) / r.width - 0.5) * 2.4, -1, 1) : 0
-      input.jy = on ? clamp(((e.clientY - r.top) / r.height - 0.5) * 2.4, -1, 1) : 0
-      pad.current!.style.setProperty('--jx', `${input.jx * 30}px`)
-      pad.current!.style.setProperty('--jy', `${input.jy * 30}px`)
-    },
-    [input],
-  )
-  const hold = (k: 'engine' | 'act' | 'jump' | 'run') => ({
-    onPointerDown: () => (input[k] = true),
-    onPointerUp: () => (input[k] = false),
-    onPointerLeave: () => (input[k] = false),
-  })
-  return (
-    <div className="moon-touch">
-      <div ref={pad} className="moon-stick" onPointerDown={(e) => stick(e, true)} onPointerMove={(e) => e.buttons > 0 && stick(e, true)} onPointerUp={(e) => stick(e, false)} onPointerCancel={(e) => stick(e, false)} />
-      <div className="moon-buttons">
-        {phase === 'land' ? (
-          <button type="button" className="big" {...hold('engine')}>
-            {t('moon.btn.engine')}
-          </button>
-        ) : (
-          <>
-            <button type="button" {...hold('run')}>
-              {t('moon.btn.run')}
-            </button>
-            <button type="button" {...hold('jump')}>
-              {t('moon.btn.jump')}
-            </button>
-            <button type="button" className="big" {...hold('act')}>
-              {t('moon.btn.act')}
-            </button>
-          </>
-        )}
-      </div>
-    </div>
-  )
-}
-
 function Ending({ r, name, again, change }: { r: MoonResult; name: (id: CrewId) => string; again: () => void; change: () => void }) {
   const t = useT()
   useMusic(r.ending === 'triumph' ? 'results' : 'failure')
   const art = r.ending === 'triumph' ? win : r.ending === 'empty' ? landerArt : rain
   return (
-    <section className="moon-end" data-ending={r.ending} style={{ backgroundImage: `url(${art})` }}>
+    <section className="moon-end" data-ending={r.ending} data-fallen={(art === rain && !!r.hurt) || undefined} style={{ backgroundImage: `url(${art})` }}>
+      {art === rain && r.hurt && <Fallen id={r.hurt} />}
       <div>
         {r.stars > 0 && (
           <p className="moon-stars" aria-label={`${r.stars}/3`}>

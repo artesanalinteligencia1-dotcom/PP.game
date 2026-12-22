@@ -28,6 +28,8 @@ const ProtoScreen = lazy(() => import('./ui/proto/ProtoScreen'))
 
 // First-person crewed mission (?proto=luna), also in Extras.
 const MoonGame = lazy(() => import('./ui/moon/MoonGame'))
+// The whole trip: launch from Arequipa and on to the Moon (?proto=despegue)
+const CrewedMission = lazy(() => import('./ui/moon/LiftGame'))
 
 const FlightHud = lazy(() => import('./ui/proto/FlightHud'))
 
@@ -43,6 +45,10 @@ createRoot(document.getElementById('root')!).render(
     ) : proto === 'flight' ? (
       <Suspense fallback={null}>
         <FlightHud />
+      </Suspense>
+    ) : proto === 'despegue' ? (
+      <Suspense fallback={null}>
+        <CrewedMission onExit={() => window.location.assign(window.location.pathname)} />
       </Suspense>
     ) : proto === 'luna' ? (
       <Suspense fallback={null}>

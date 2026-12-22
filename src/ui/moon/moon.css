@@ -158,3 +158,90 @@
 .moon-stars i { font-style: normal; color: rgb(239 230 210 / 0.22); }
 .moon-stars i[data-on] { color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .moon *, .moon-end { animation: none !important; transition: none !important; } }
+
+/* ==== "Flight 4": the launch from the seat ==== */
+.lift-cargo { display: flex; align-items: stretch; gap: 16px; }
+.lift-cargo strong { align-self: center; font-size: 24px; font-weight: 500; color: var(--gold); text-shadow: 3px 3px 0 var(--ink); }
+.lift-cargo button { min-width: 250px; padding: 7px 18px 9px; text-align: left; color: var(--ink); background: var(--paper); border: 4px solid var(--ink); }
+.lift-cargo button b { display: block; font-size: 25px; font-weight: 600; line-height: 1.05; }
+.lift-cargo button span { font-size: 17px; }
+.lift-cargo button:hover { background: #fff8e4; }
+.lift-cargo button[aria-pressed='true'] { background: var(--gold); outline: 3px solid var(--paper); }
+.lift-count { position: absolute; left: 50%; top: 16vh; transform: translateX(-50%); font-size: 26vh; font-weight: 600; line-height: 1; color: var(--paper); text-shadow: 10px 10px 0 var(--ink); }
+.lift-path { position: absolute; left: 50%; top: 43%; width: 0; height: 0; --c: #fff6e0; }
+.lift-path[data-off='warn'] { --c: var(--gold); }
+.lift-path[data-off='bad'] { --c: var(--loss); }
+.lift-path i { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border: 4px solid var(--c); border-radius: 50%; box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 3px var(--ink); }
+.lift-path b { position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; border-radius: 50%; background: var(--c); border: 4px solid var(--ink); }
+.lift-dash { position: absolute; left: 50%; bottom: 2vh; transform: translateX(-50%); display: flex; align-items: center; gap: 28px; padding: 6px 26px; background: var(--ink); border: 3px solid var(--paper); white-space: nowrap; }
+.lift-dash .moon-fuel { width: 130px; }
+.lift-stress i { background: #8dffa9; }
+.lift-stress[data-low] i { background: var(--loss); }
+.lift-orbit { position: relative; width: 230px; padding-bottom: 20px; }
+.lift-orbit span { font-size: 16px; color: #b9ae9a; }
+.lift-orbit::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 17px; border: 2px solid var(--paper); }
+.lift-orbit i { position: absolute; left: 0; bottom: 0; width: 100%; height: 17px; background: linear-gradient(90deg, var(--rust), var(--gold)); transform-origin: left; }
+.lift .moon-radio { bottom: 15vh; }
+.lift .moon-act { bottom: auto; top: 57vh; }
+/* nothing drawn over the window may steal the drag that looks around */
+.lift > :not(.moon-canvas, .moon-touch) { pointer-events: none; }
+.lift .moon-bet { padding: 4px 18px 8px; background: var(--ink); border: 3px solid var(--paper); text-shadow: none; }
+.lift .moon-bet small { display: block; font-size: 17px; color: #e6d9c0; }
+.lift .moon-help { left: auto; right: 4vw; top: auto; bottom: 15vh; transform: none; max-width: 380px; text-align: left; white-space: pre-line; }
+.lift-warn { position: absolute; left: 50%; top: 11vh; transform: translateX(-50%); padding: 7px 24px; font-size: 27px; font-weight: 500; color: #fff; background: #b3221a; border: 3px solid var(--ink); animation: moon-blink 0.9s steps(2) 3; white-space: nowrap; }
+.lift .moon-marker { top: 19vh; }
+.lift-heat { position: absolute; left: 50%; top: 2vh; transform: translateX(-50%); width: 330px; padding: 5px 16px 7px; color: var(--paper); background: var(--ink); border: 3px solid var(--gold); }
+.lift-heat[data-over] { border-color: var(--loss); background: #5a0f0c; }
+.lift-heat span { display: flex; justify-content: space-between; align-items: baseline; font-size: 20px; }
+.lift-heat b { font-size: 30px; font-weight: 600; line-height: 1; }
+.lift-heat i { position: relative; display: block; height: 18px; margin: 3px 0 2px; border: 2px solid var(--paper); overflow: hidden; }
+.lift-heat u { position: absolute; inset: 0; background: linear-gradient(90deg, var(--gold), #ff5a36); transform-origin: left; }
+.lift-heat s { position: absolute; top: 0; bottom: 0; right: 0; border-left: 3px solid var(--paper); background: repeating-linear-gradient(135deg, rgb(255 60 40 / 0.85) 0 5px, transparent 5px 11px); }
+.lift-heat small { font-size: 16px; color: #e6d9c0; }
+.moon-canvas[data-hit='late'] { filter: brightness(3) contrast(1.6) sepia(0.9) saturate(3); animation: moon-hit 0.35s 3; }
+.moon-canvas[data-hit='escape'] { animation: moon-hit 0.6s 2; }
+.moon-canvas[data-hit='bolt'] { animation: lift-bolt 0.5s; }
+@keyframes lift-bolt { 0%, 30% { filter: brightness(4) saturate(0.2); } 15%, 45% { filter: brightness(0.5); } }
+@media (pointer: coarse) {
+  .lift-dash { top: 6px; bottom: auto; left: 44%; gap: 14px; padding: 2px 12px; }
+  .lift .moon-radio { bottom: 10px; max-width: calc(100vw - 520px); }
+  .lift-warn { top: 74px; font-size: 19px; }
+  .lift .moon-marker { top: 116px; }
+  .lift-heat { top: 62px; left: 44%; width: 240px; padding: 2px 10px 4px; }
+  .lift-heat b { font-size: 20px; }
+  .lift-heat span { font-size: 15px; }
+  .lift-heat i { height: 12px; }
+  .lift-heat small { font-size: 13px; }
+}
+@media (max-height: 560px) {
+  .lift-orbit { width: 120px; }
+  .lift-dash .moon-fuel { width: 84px; }
+  .lift-dash .moon-dial { min-width: 62px; }
+  .lift-cargo button { min-width: 0; padding: 2px 12px 4px; }
+  .lift-cargo button b { font-size: 18px; }
+  .lift-cargo button span { font-size: 13px; }
+  .lift-cargo strong { font-size: 18px; }
+}
+/* the crew screen with one more decision needs shorter portraits */
+.moon-pick:has(.lift-cargo) .moon-card img { height: 25vh; }
+@media (max-height: 560px) {
+  .moon-pick:has(.lift-cargo) { justify-content: space-evenly; gap: 4px; padding: 6px 20px; }
+  .moon-pick:has(.lift-cargo) h1 { font-size: 30px; }
+  .moon-pick:has(.lift-cargo) h2 { font-size: 18px; }
+  .moon-pick:has(.lift-cargo) .moon-card img { height: 21vh; }
+  .moon-pick:has(.lift-cargo) .moon-card small, .moon-pick:has(.lift-cargo) footer p { display: none; }
+  .moon-pick:has(.lift-cargo) .moon-card[data-on] { transform: none; }
+  .moon-pick:has(.lift-cargo) .moon-card em { font-size: 15px; }
+  .lift .moon-bet { padding: 2px 12px 4px; }
+  .lift .moon-bet small { font-size: 13px; }
+  .lift-count { font-size: 34vh; }
+  .moon-end > div { max-width: 54vw; gap: 10px; }
+}
+@media (pointer: coarse) { .lift .moon-bet { top: 50px; right: 10px; } .lift .moon-bet small { display: none; } }
+/* who will not fly again */
+.moon-end[data-fallen]::before { backdrop-filter: blur(9px) grayscale(0.7) brightness(0.62); }
+.moon-end .moon-fallen { position: absolute; right: 12vw; top: 50%; width: min(330px, 42vh); transform: translateY(-50%) rotate(2.2deg); color: var(--ink); background: var(--paper); border: 4px solid var(--ink); box-shadow: 9px 9px 0 rgb(0 0 0 / 0.75); }
+.moon-fallen img { display: block; width: 100%; filter: grayscale(1) contrast(1.05); border-bottom: 4px solid var(--ink); }
+.moon-fallen figcaption { padding: 8px 16px 12px; font-size: 18px; line-height: 1.2; }
+.moon-fallen strong { display: block; font-size: 27px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .moon-canvas[data-hit] { animation: none; } }

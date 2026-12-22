@@ -22,7 +22,7 @@ export function loadMoonModels(): Promise<GLTF> {
 const COLOR: Record<string, number> = { SUIT: 0xf3ede1, METAL: 0x8f95a6, GOLD: 0xe6a02e, DARK: 0x2b2833, PALE: 0xd6cbb4, RED: 0xcf3a2c, LEATHER: 0x7a4220, SCARF: 0xe8702a, ROCK: 0x9a99a6, ICE: 0x86d6ff }
 
 /** Outward direction shared by all the copies of a corner, so the ink shell has no gaps at hard edges. */
-function inkNormals(geo: THREE.BufferGeometry) {
+export function inkNormals(geo: THREE.BufferGeometry) {
   if (geo.attributes.aInk) return
   const p = geo.attributes.position
   const n = geo.attributes.normal
@@ -84,11 +84,14 @@ export interface Dresser {
   /** gives a model its drawn materials; `ink` = outline width in metres (0 = none) */
   dress: (root: THREE.Object3D, opts?: { mark?: number; ink?: number; ice?: { color: number; glow: number }; shadows?: boolean }) => THREE.Object3D
   part: (name: string) => THREE.Object3D
-  person: (id: CrewId, keepsake: boolean) => Person
+  /** pack = life-support backpack (nobody wears it inside a cabin) */
+  person: (id: CrewId, keepsake: boolean, pack?: boolean) => Person
+  /** recolours the lamps or the screens of everything this dresser made */
+  glow: (name: 'LIGHT' | 'SCREEN', color: number) => void
   dispose: () => void
 }
 
-export type Move = 'Idle' | 'Walk' | 'Hurt' | 'Still' | 'Rise'
+export type Move = 'Idle' | 'Walk' | 'Hurt' | 'Still' | 'Rise' | 'Sit' | 'Brace' | 'Float'
 export interface Person {
   root: THREE.Group
   play: (move: Move, speed?: number) => void
@@ -151,11 +154,12 @@ export function makeDresser(gltf: GLTF, steps: THREE.Texture, sunDir: THREE.Vect
   // always inside a group: a single-mesh part has no parent of its own to hold its outline
   const part = (name: string) => new THREE.Group().add(gltf.scene.getObjectByName(name)!.clone(true))
 
-  const person: Dresser['person'] = (id, keepsake) => {
+  const person: Dresser['person'] = (id, keepsake, pack = true) => {
     const root = new THREE.Group()
     const rig = cloneRig(gltf.scene.getObjectByName('Astronaut')!)
     const drop: THREE.Object3D[] = []
     rig.traverse((o) => o.name.startsWith('keep_') && (!keepsake || !o.name.startsWith(`keep_${id}`)) && drop.push(o))
+    if (!pack) rig.traverse((o) => o.name.startsWith('pack') && drop.push(o))
     drop.forEach((o) => o.removeFromParent())
     dress(rig, { mark: CREW_COLOR[id], ink: 0.0085, shadows: false })
     root.add(rig)
@@ -219,5 +223,8 @@ export function makeDresser(gltf: GLTF, steps: THREE.Texture, sunDir: THREE.Vect
       },
     }
   }
-  return { dress, part, person, dispose: () => made.forEach((x) => x.dispose()) }
+  const glow: Dresser['glow'] = (name, color) => {
+    cache.forEach((m, k) => k.startsWith(`${name}/`) && (m as THREE.MeshBasicMaterial).color.setHex(color))
+  }
+  return { dress, part, person, glow, dispose: () => made.forEach((x) => x.dispose()) }
 }

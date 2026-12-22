@@ -14,6 +14,7 @@ import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 import astronaut  # noqa: E402
+import capsule  # noqa: E402
 import props  # noqa: E402
 from kit import fresh  # noqa: E402
 
@@ -29,6 +30,7 @@ cab = props.cockpit()
 props.charm()
 rocks = props.boulders()
 crystals = props.ice()
+capsule.build()
 
 tris = {}
 for o in bpy.data.objects:
@@ -84,6 +86,13 @@ if '--preview' in args:
     shot('bl_walk', ['suit', 'keep_roberto'], (0, 0, 1.0), (3.4, -1.7, 1.3), 60)
     act('Hurt', 18)
     shot('bl_hurt', ['suit', 'keep_goicochea'], (0, 0.1, 0.5), (2.6, -2.4, 1.6), 55)
+    act('Sit', 0)
+    man.location, man.rotation_euler = (0.96, -0.05, -1.735), (0, 0, math.pi)
+    seat = ['suit', 'Cap', 'Capsule']
+    shot('bl_cap1', seat, (0, 1, 0.02), (0, 0, 0), 24)
+    shot('bl_cap2', seat, (0.9, 0.35, -0.2), (-0.1, 0, 0), 22)
+    shot('bl_cap3', seat, (-0.9, 0.7, 0.1), (0.1, -0.1, 0), 24)
+    man.location, man.rotation_euler = (0, 0, 0), (0, 0, 0)
     shot('bl_lander', ['Lander'], (0, 0, 3.0), (7.5, -13.5, 4.2), 50)
     shot('bl_cockpit', ['Cockpit'], (0, 1, 0), (0, 0, 0), 18)
     shot('bl_hands', ['hand_R'], (0, 0, 0), (0.45, 0.5, 0.45), 50)

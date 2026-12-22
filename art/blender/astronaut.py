@@ -169,6 +169,8 @@ def body():
         m.rod(c + V((0.176 * s, -0.1, 0.105)), c + V((0.176 * s, -0.118, 0.105)), 0.021, 'METAL', 'head', 14)
         m.rod(c + V((0.176 * s, -0.117, 0.105)), c + V((0.176 * s, -0.121, 0.105)), 0.017, 'LIGHT', 'head', 14)
 
+    suit = m
+    m = Mesh(4)
     # ---- life-support pack
     m.box((0, 0.285, 1.25), (0.47, 0.215, 0.68), 'SUIT', 0.04, weight='chest', segs=3)
     m.box((0, 0.27, 1.645), (0.37, 0.17, 0.12), 'PALE', 0.022, weight='chest')
@@ -192,13 +194,14 @@ def body():
         m.loft(curve([(0.075 * s, -0.235, 1.265), (0.15 * s, -0.27, 1.2), (0.262 * s, -0.17, 1.17), (0.285 * s, 0.03, 1.19), (0.235 * s, 0.2, 1.2)], 22), lambda t, a: 0.0145 + 0.002 * math.sin(TAU * 24 * t), 'RED' if s > 0 else 'METAL', 8, 'chest', up=(0, 0, 1))
     m.rod((0.15, 0.3, 1.69), (0.15, 0.31, 1.98), 0.006, 'METAL', 'chest', 6)
     m.ball((0.15, 0.31, 1.985), 0.014, 'RED', 'chest', 10, 8)
+    pack, m = m, suit
     # ---- chest unit
     m.box((0, -0.212, 1.285), (0.25, 0.085, 0.15), 'PALE', 0.014, weight='chest')
     m.box((-0.045, -0.256, 1.31), (0.1, 0.006, 0.05), 'SCREEN', weight='chest')
     for k in range(3):
         m.rod((0.045 + k * 0.03, -0.25, 1.315), (0.045 + k * 0.03, -0.27, 1.315), 0.0105, 'DARK' if k else 'RED', 'chest', 10)
     m.box((0, -0.256, 1.245), (0.2, 0.008, 0.022), 'DARK', weight='chest')
-    return m
+    return m, pack
 
 
 def keepsakes(rigged):
@@ -330,12 +333,24 @@ def animate(ob):
     kneel = {'spine': (16, 0, 0), 'chest': (16, 0, 0), 'head': (-18, 0, 0), 'thigh.L': (-84, 0, 0), 'shin.L': (88, 0, 0), 'thigh.R': (4, 0, 0), 'shin.R': (88, 0, 0), 'foot.R': (-40, 0, 0), 'arm.L': (-36, -8, 0), 'fore.L': (-52, 0, 0), 'arm.R': (-8, 14, 0), 'fore.R': (-30, 0, 0)}
     sit = {**lying, 'hips': (-18, 0, 0), 'spine': (18, 0, 0), 'chest': (20, 0, 0), 'thigh.L': (-70, 0, 0), 'thigh.R': (-60, 0, 0), 'shin.R': (60, 0, 0), 'arm.L': (30, -20, 0), 'arm.R': (30, 20, 0), 'fore.R': (-20, 0, 0)}
     action(ob, 'Rise', [(0, lying, low), (16, sit, (0, 0.02, -0.62)), (34, kneel, (0, 0, -0.42)), (52, calm, (0, 0, -0.012))])
+    # ---- in the capsule: strapped in, shaken, and floating at last
+    legs = {'thigh.L': (-88, 4, 0), 'shin.L': (84, 0, 0), 'thigh.R': (-88, -4, 0), 'shin.R': (84, 0, 0)}
+    sit = {**legs, 'chest': (-2, 0, 0), 'head': (4, 0, 0), 'arm.L': (-26, 14, 0), 'fore.L': (-52, 0, 0), 'arm.R': (-26, -14, 0), 'fore.R': (-52, 0, 0)}
+    look = {**sit, 'head': (0, 0, -34), 'chest': (0, 0, -6)}
+    action(ob, 'Sit', [(0, sit, (0, 0, 0)), (24, {**sit, 'chest': (0, 0, 0)}, (0, 0, 0)), (48, look, (0, 0, 0)), (74, look, (0, 0, 0)), (96, sit, (0, 0, 0))])
+    grip = {**legs, 'chest': (6, 0, 0), 'head': (-6, 0, 0), 'arm.L': (-14, 20, 0), 'fore.L': (-62, 0, 0), 'arm.R': (-14, -20, 0), 'fore.R': (-62, 0, 0)}
+    jolt = [(0, 0, 0), (3, -2, 3), (-2, 3, -3), (4, 1, 2), (-3, -3, -2), (2, 2, 4), (0, 0, 0)]
+    action(ob, 'Brace', [(i * 3, {**grip, 'chest': (6 + a, b, 0), 'head': (-6 - a, -b, c * 1.5), 'arm.L': (-14 + b, 20 + a, 0), 'arm.R': (-14 - b, -20 + a, 0)}, (0.004 * b, 0, 0.004 * a)) for i, (a, b, c) in enumerate(jolt)])
+    drift = {**legs, 'thigh.L': (-72, 6, 0), 'thigh.R': (-66, -6, 0), 'shin.L': (62, 0, 0), 'shin.R': (52, 0, 0), 'chest': (-4, 0, -8), 'head': (-6, 0, -30), 'arm.L': (-64, -20, 0), 'fore.L': (-40, 0, 0), 'arm.R': (-78, 16, 0), 'fore.R': (-30, 0, 0)}
+    action(ob, 'Float', [(0, drift, (0, 0, 0.02)), (50, {**drift, 'arm.L': (-80, -28, 0), 'arm.R': (-60, 24, 0), 'head': (-10, 0, 10), 'chest': (-6, 0, 4)}, (0, 0, 0.05)), (100, drift, (0, 0, 0.02))])
     ob.animation_data.action = bpy.data.actions['Idle']
 
 
 def build():
     ob = rig()
-    body().object('suit', ob, 0.5, 0.3)
+    suit, pack = body()
+    suit = suit.object('suit', ob, 0.5, 0.3)
+    pack.object('pack', ob, 0.5, 0.3, (suit,))
     keepsakes(ob)
     animate(ob)
     return ob
