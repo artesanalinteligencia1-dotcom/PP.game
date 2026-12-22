@@ -1,0 +1,159 @@
+/* "The Shadow": graphic-novel look. Cream paper, thick ink lines, one hot colour per meaning:
+   gold = home and reward, red = you are losing something, cyan = ice. */
+.moon { --ink: #0c0a10; --paper: #efe6d2; --gold: #f2b134; --rust: #e0602b; --ice: #7fd4ff; --loss: #ff4b3e; position: fixed; inset: 0; background: #05040a; color: var(--paper); font-family: var(--font-hud); overflow: hidden; user-select: none; -webkit-user-select: none; }
+.moon button { font-family: inherit; cursor: pointer; }
+.moon-exit { position: absolute; top: 18px; right: 20px; padding: 6px 16px; font-size: 18px; color: var(--paper); background: var(--ink); border: 2px solid var(--paper); transform: rotate(1deg); z-index: 9; }
+.moon-exit:hover { background: var(--paper); color: var(--ink); }
+.moon-go { padding: 14px 44px; font-size: 28px; font-weight: 600; color: var(--ink); background: var(--gold); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); transform: rotate(-1deg); transition: transform 0.12s, box-shadow 0.12s; }
+.moon-go:hover:not(:disabled) { transform: rotate(-1deg) translate(-2px, -2px); box-shadow: 9px 9px 0 var(--ink); }
+.moon-go:active:not(:disabled) { transform: rotate(-1deg) translate(4px, 4px); box-shadow: 2px 2px 0 var(--ink); }
+.moon-go:disabled { opacity: 0.35; cursor: not-allowed; }
+.moon-alt { padding: 12px 26px; font-size: 21px; color: var(--paper); background: transparent; border: 3px solid var(--paper); }
+.moon-alt:hover { background: var(--paper); color: var(--ink); }
+.moon :focus-visible { outline: 4px solid var(--ice); outline-offset: 3px; }
+
+/* ---- who goes */
+.moon-pick { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; padding: 3.5vh 24px; background-size: cover; background-position: center 30%; }
+.moon-pick::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(12 10 16 / 0.72), rgb(12 10 16 / 0.35) 34%, rgb(12 10 16 / 0.88)); }
+.moon-pick > * { position: relative; }
+.moon-pick header { text-align: center; max-width: 780px; }
+.moon-pick h1 { font-size: clamp(44px, 8.5vh, 88px); font-weight: 600; line-height: 0.95; text-shadow: 5px 5px 0 var(--ink); }
+.moon-pick header p { margin-top: 10px; font-size: clamp(18px, 2.9vh, 25px); line-height: 1.3; text-shadow: 0 2px 6px #000; text-wrap: balance; }
+.moon-pick h2 { font-size: clamp(22px, 3.6vh, 32px); color: var(--gold); text-shadow: 3px 3px 0 var(--ink); }
+.moon-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 236px)); gap: 22px; }
+.moon-card { position: relative; display: flex; flex-direction: column; text-align: left; padding: 0 0 12px; color: var(--ink); background: var(--paper); border: 4px solid var(--ink); box-shadow: 7px 7px 0 rgb(0 0 0 / 0.75); transition: transform 0.18s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.moon-card:nth-child(odd) { transform: rotate(-1.3deg); }
+.moon-card:nth-child(even) { transform: rotate(1.1deg); }
+.moon-card:hover { transform: translateY(-8px); }
+.moon-card img { width: 100%; height: 33vh; object-fit: cover; object-position: top; border-bottom: 4px solid var(--ink); }
+.moon-card strong { padding: 8px 14px 0; font-size: 26px; font-weight: 600; line-height: 1.05; }
+.moon-card span { padding: 3px 14px 0; font-size: 18px; line-height: 1.2; }
+.moon-card small { padding: 6px 14px 0; font-size: 16px; line-height: 1.2; color: #7a3a16; }
+.moon-card em { position: absolute; top: 12px; left: -10px; padding: 3px 14px; font-size: 20px; font-style: normal; font-weight: 600; color: var(--ink); background: var(--gold); border: 3px solid var(--ink); }
+.moon-card[data-on='you'] { background: #fff3d0; transform: translateY(-14px) rotate(0); }
+.moon-card[data-on='mate'] { background: #ffd9c4; transform: translateY(-14px) rotate(0); }
+.moon-card[data-on='mate'] em { background: var(--rust); color: #fff; }
+.moon-pick footer { display: flex; align-items: center; gap: 34px; min-height: 66px; }
+.moon-pick footer p { font-size: 22px; max-width: 460px; text-shadow: 0 2px 6px #000; }
+
+/* ---- playing */
+.moon-play, .moon-canvas { position: absolute; inset: 0; }
+.moon-canvas { cursor: crosshair; touch-action: none; }
+.moon-canvas[data-hit='crash'] { filter: brightness(2.6) contrast(1.5) sepia(0.7); animation: moon-hit 0.5s; }
+.moon-canvas[data-hit='hard'] { animation: moon-hit 0.6s; }
+.moon-canvas[data-hit='blackout'] { filter: brightness(0) blur(6px); transition: filter 2.2s ease-in; }
+@keyframes moon-hit { 0%, 100% { transform: none; } 15% { transform: translate(-14px, 20px) rotate(-1.2deg); } 40% { transform: translate(12px, -10px) rotate(0.9deg); } 70% { transform: translate(-6px, 5px); } }
+/* helmet edge */
+.moon-visor { position: absolute; inset: -6%; pointer-events: none; border-radius: 46% 46% 40% 40% / 58% 58% 44% 44%; box-shadow: inset 0 0 0 3px rgb(242 177 52 / 0.35), inset 0 0 90px 20px rgb(0 0 0 / 0.75), 0 0 0 40vw var(--ink); }
+.moon-play[data-phase='land'] .moon-visor { inset: 0 0 13vh; border-radius: 4px 4px 60px 60px; box-shadow: inset 0 0 0 7px var(--ink), inset 0 0 70px rgb(0 0 0 / 0.65), 0 0 0 40vw #1c1922; }
+/* the less air, the more the visor freezes and closes in */
+.moon-frost { position: absolute; inset: 0; pointer-events: none; opacity: calc((0.42 - var(--air)) * 2.8); background: radial-gradient(ellipse at center, transparent 34%, rgb(190 225 255 / 0.28) 62%, rgb(255 75 62 / 0.5) 100%); }
+
+.moon-dash { position: absolute; left: 50%; bottom: 2.2vh; transform: translateX(-50%); display: flex; align-items: center; gap: 30px; padding: 6px 26px; background: var(--ink); border: 3px solid var(--paper); white-space: nowrap; }
+.moon-dial span, .moon-fuel span, .moon-detector span, .moon-bet span { display: block; font-size: 16px; color: #b9ae9a; }
+.moon-dial { min-width: 92px; }
+.moon-dial b { font-size: 38px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.moon-dial b small { margin-left: 4px; font-size: 17px; font-weight: 400; }
+.moon-dial[data-tone='bad'] b { color: var(--loss); }
+.moon-dial[data-tone='good'] b { color: #8dffa9; }
+.moon-fuel { position: relative; width: 190px; padding-bottom: 16px; }
+.moon-fuel::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 13px; border: 2px solid var(--paper); }
+.moon-fuel i { position: absolute; left: 0; bottom: 0; width: 100%; height: 13px; background: var(--gold); transform-origin: left; }
+.moon-fuel[data-low] i { background: var(--loss); animation: moon-blink 0.5s steps(2) infinite; }
+@keyframes moon-blink { 50% { opacity: 0.35; } }
+.moon-site { min-width: 190px; font-size: 24px; font-weight: 600; text-align: center; color: #8dffa9; }
+.moon-site[data-q='risky'] { color: var(--gold); }
+.moon-site[data-q='bad'] { color: var(--loss); }
+
+.moon-air { position: absolute; left: 4vw; top: 7vh; width: 124px; text-align: center; }
+.moon-air svg { width: 124px; transform: rotate(-90deg); }
+.moon-air circle { fill: rgb(12 10 16 / 0.6); stroke: rgb(239 230 210 / 0.2); stroke-width: 10; }
+.moon-air circle + circle { fill: none; stroke: var(--paper); }
+.moon-air b { position: absolute; left: 0; right: 0; top: 33px; font-size: 44px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.moon-air span { position: absolute; left: 0; right: 0; top: 77px; font-size: 17px; }
+.moon-air[data-low] circle + circle { stroke: var(--loss); }
+.moon-air[data-low] b { color: var(--loss); animation: moon-blink 0.8s steps(2) infinite; }
+.moon-bet { position: absolute; right: 4vw; top: 10vh; text-align: right; text-shadow: 0 2px 5px #000; }
+.moon-bet b { font-size: 28px; font-weight: 600; line-height: 1.05; }
+.moon-bet[data-on] b { font-size: 50px; color: var(--gold); }
+.moon-bet em { display: block; margin-top: 4px; padding: 3px 12px; font-size: 20px; font-style: normal; color: #fff; background: #b3221a; text-shadow: none; }
+.moon-detector { position: absolute; right: 4vw; top: 50%; transform: translateY(-50%); text-align: right; text-shadow: 0 2px 5px #000; }
+.moon-detector div { display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 4px; margin-top: 6px; }
+.moon-detector i { height: 9px; width: 22px; background: rgb(239 230 210 / 0.18); }
+.moon-detector i[data-on] { background: var(--ice); width: 40px; }
+.moon-marker { position: absolute; top: 3vh; transform: translateX(-50%); font-size: 20px; white-space: nowrap; transition: left 0.08s linear; }
+.moon-marker span { padding: 2px 12px; color: var(--ink); background: var(--gold); border: 2px solid var(--ink); }
+.moon-marker[data-kind='mate'] { top: 8.5vh; z-index: 2; }
+.moon-marker[data-kind='mate'] span { color: #fff; background: #c42a20; font-size: 25px; animation: moon-blink 0.7s steps(2) infinite; }
+.moon-act { position: absolute; left: 50%; bottom: 25vh; transform: translateX(-50%); padding: 8px 26px; font-size: 27px; font-weight: 500; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); overflow: hidden; white-space: nowrap; }
+.moon-act i { position: absolute; inset: 0; background: var(--gold); transform-origin: left; }
+.moon-act span { position: relative; }
+.moon-act[data-kind='leave'] { background: #c42a20; color: #fff; }
+.moon-help { position: absolute; left: 50%; top: 17vh; transform: translateX(-50%); max-width: 62vw; padding: 7px 20px; font-size: 21px; line-height: 1.3; text-align: center; color: var(--paper); background: rgb(12 10 16 / 0.82); border: 2px solid var(--paper); }
+
+/* a voice on the radio: a panel of the comic */
+.moon-radio { position: absolute; left: 4vw; bottom: 6vh; display: flex; align-items: flex-end; max-width: min(620px, 60vw); animation: moon-say 0.28s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.moon-play[data-phase='land'] .moon-radio { bottom: 16vh; }
+.moon-radio img { width: 118px; height: 132px; object-fit: cover; object-position: top; border: 4px solid var(--ink); outline: 2px solid var(--paper); flex: none; }
+.moon-radio p { margin: 0 0 10px 14px; padding: 10px 18px 12px; font-size: 24px; line-height: 1.22; color: var(--ink); background: var(--paper); border: 4px solid var(--ink); }
+.moon-radio small { display: block; font-size: 16px; color: #7a3a16; }
+.moon-radio[data-voice='mate'] p { background: #ffe3d2; }
+@keyframes moon-say { from { opacity: 0; transform: translate(-24px, 10px) rotate(-2deg); } }
+
+.moon-touch { display: none; }
+@media (pointer: coarse) {
+  .moon-help { display: none; }
+  .moon-touch { display: block; }
+  .moon-stick { position: absolute; left: 24px; bottom: 20px; width: 128px; height: 128px; border-radius: 50%; border: 3px solid rgb(239 230 210 / 0.5); background: radial-gradient(circle at calc(50% + var(--jx, 0px)) calc(50% + var(--jy, 0px)), rgb(239 230 210 / 0.75) 0 26px, transparent 27px), rgb(12 10 16 / 0.35); touch-action: none; }
+  .moon-buttons { position: absolute; right: 20px; bottom: 20px; display: flex; align-items: flex-end; gap: 12px; }
+  .moon-buttons button { width: 74px; height: 74px; border-radius: 50%; font-size: 17px; color: var(--paper); background: rgb(12 10 16 / 0.6); border: 3px solid var(--paper); touch-action: none; }
+  .moon-buttons .big { width: 104px; height: 104px; font-size: 21px; color: var(--ink); background: var(--gold); border-color: var(--ink); }
+  .moon-radio, .moon-play[data-phase='land'] .moon-radio { left: 168px; bottom: 10px; max-width: min(46vw, calc(100vw - 500px)); }
+  .moon-play[data-phase='land'] .moon-radio { max-width: calc(100vw - 310px); }
+  .moon-play[data-phase='land'] .moon-visor { inset: 0; border-radius: 4px; }
+  .moon-dash { top: 8px; bottom: auto; }
+  .moon-exit { top: 8px; right: 10px; padding: 4px 12px; font-size: 16px; }
+  .moon-bet { top: 52px; }
+  .moon-act { bottom: 44vh; }
+  .moon-radio img { width: 70px; height: 80px; }
+  .moon-radio p { font-size: 17px; padding: 6px 12px; }
+}
+/* short windows (phones in landscape, small panes) */
+@media (max-height: 560px) {
+  .moon-card img { height: 22vh; }
+  .moon-cards { gap: 14px; }
+  .moon-card { padding-bottom: 6px; }
+  .moon-card strong { padding-top: 4px; }
+  .moon-card small { padding-top: 2px; }
+  .moon-card strong { font-size: 19px; }
+  .moon-card span, .moon-card small { font-size: 14px; }
+  .moon-pick { padding: 10px 20px; }
+  .moon-pick header p { margin-top: 2px; font-size: 16px; }
+  .moon-go { padding: 8px 30px; font-size: 21px; }
+  .moon-pick footer { min-height: 44px; }
+  .moon-air { transform: scale(0.72); transform-origin: top left; }
+  .moon-bet[data-on] b { font-size: 34px; }
+  .moon-dash { gap: 16px; padding: 2px 14px; }
+  .moon-dial { min-width: 70px; }
+  .moon-fuel { width: 130px; }
+  .moon-site { min-width: 130px; font-size: 19px; }
+  .moon-detector { display: flex; flex-direction: column; top: 44%; }
+  .moon-detector i { height: 6px; }
+  .moon-dial b { font-size: 26px; }
+  .moon-act { font-size: 20px; }
+}
+
+/* ---- how it ended */
+.moon-end { position: absolute; inset: 0; background-size: cover; background-position: center; animation: moon-fade 0.9s; }
+.moon-end[data-ending='crash'], .moon-end[data-ending='blackout'] { animation-duration: 1.8s; }
+@keyframes moon-fade { from { opacity: 0; } }
+.moon-end::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(12 10 16 / 0.93) 0 26%, rgb(12 10 16 / 0.55) 52%, transparent 78%); }
+.moon-end > div { position: relative; height: 100%; max-width: 620px; padding: 0 0 0 5vw; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.moon-end h1 { font-size: clamp(38px, 7.6vh, 72px); font-weight: 600; line-height: 1; text-wrap: balance; }
+.moon-end p { font-size: clamp(19px, 3.1vh, 27px); line-height: 1.3; }
+.moon-end small { padding-left: 16px; border-left: 4px solid var(--gold); font-size: clamp(16px, 2.3vh, 20px); line-height: 1.35; color: #d8ccb4; }
+.moon-end nav { display: flex; align-items: center; gap: 22px; margin-top: 10px; }
+.moon-stars { font-size: 58px !important; line-height: 1 !important; }
+.moon-stars i { font-style: normal; color: rgb(239 230 210 / 0.22); }
+.moon-stars i[data-on] { color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .moon *, .moon-end { animation: none !important; transition: none !important; } }

@@ -26,6 +26,9 @@ if (import.meta.env.DEV) {
 const proto = new URLSearchParams(window.location.search).get('proto')
 const ProtoScreen = lazy(() => import('./ui/proto/ProtoScreen'))
 
+// First-person crewed mission (?proto=luna), also in Extras.
+const MoonGame = lazy(() => import('./ui/moon/MoonGame'))
+
 const FlightHud = lazy(() => import('./ui/proto/FlightHud'))
 
 const scene3d = new URLSearchParams(window.location.search).get('scene3d')
@@ -40,6 +43,10 @@ createRoot(document.getElementById('root')!).render(
     ) : proto === 'flight' ? (
       <Suspense fallback={null}>
         <FlightHud />
+      </Suspense>
+    ) : proto === 'luna' ? (
+      <Suspense fallback={null}>
+        <MoonGame onExit={() => window.location.assign(window.location.pathname)} />
       </Suspense>
     ) : proto === 'pixi' || proto === 'three' ? (
       <Suspense fallback={null}>
