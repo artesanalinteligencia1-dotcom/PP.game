@@ -73,7 +73,7 @@ export function LaunchScreen() {
     <div className="deck-panel w-[660px]">
       <header className="deck-head">
         <h2>{t('launch.title', { name: tx(`scenario.${scenario.id}.name`, scenario.name) })}</h2>
-        <span className="text-[12px] uppercase tracking-[0.14em] text-[#8a8f98]">{t('launch.seedRule')}</span>
+        <span className="max-w-[250px] shrink-0 pl-4 text-right text-[12px] leading-tight text-[#8a8f98]">{t('launch.seedRule')}</span>
       </header>
       {challenge && challenge.scenarioId === design.scenarioId && (
         <p className={`mx-3 mt-2 border px-2 py-1 text-sm ${challenge.seed === seed ? 'border-violet-400/50 text-violet-200' : 'border-amber-400/50 text-amber-200'}`}>

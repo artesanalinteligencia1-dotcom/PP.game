@@ -370,3 +370,16 @@
 }
 @media (prefers-reduced-motion: reduce) { .moon *, .moon *::before, .moon *::after, .moon-end { animation: none !important; transition: none !important; } }
 .reduce-motion .moon :is(.quipu-cord, .ember, .radio figure, .lift-warn, .eva-pin i), .moon-calm :is(.quipu-cord, .ember, .radio figure, .lift-warn, .eva-pin i, .taut i, .moon-canvas) { animation: none !important; }
+
+/* ---- "Three Knocks" */
+.radio figure svg { width: 100%; height: 100%; }
+.radio .shell { fill: #0d0a10; }
+.radio .glass { fill: #1b2230; stroke: #6b7c92; stroke-width: 1.5; }
+.radio .rime { fill: none; stroke: #cfe3f2; stroke-width: 2.2; stroke-linecap: round; opacity: 0.75; }
+.radio:is([data-voice='nina'], [data-voice='tito']) { --warm: #7f9fc4; --mid: #26384f; }
+.radio:is([data-voice='nina'], [data-voice='tito']) small { color: var(--cold); }
+.moon-bet small { display: block; font-size: 18px; color: var(--bone); opacity: 0.86; text-shadow: var(--soot); }
+.station .moon-help { max-width: 560px; }
+.moon-canvas::after { content: ''; position: absolute; inset: 0; background: #020104; opacity: 0; pointer-events: none; transition: opacity 0.9s; }
+.moon-canvas[data-cut='in']::after { opacity: 1; transition: opacity 0.4s; }
+@media (max-height: 560px) { .moon-bet small { font-size: 13px; } }

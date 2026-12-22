@@ -119,15 +119,24 @@ export function Act({ text, progress, leave, letter = 'E' }: { text: string; pro
 }
 
 /** A voice on the radio. Nobody (`who` null) = the fifth voice: it uses the face of the person beside you, in negative. */
-export function Radio({ who, borrowed, place, voice, children }: { who: CrewId | null; borrowed: CrewId; place: string; voice: string; children: ReactNode }) {
+export function Radio({ who, stranger, borrowed, place, voice, children }: { who: CrewId | null; stranger?: string; borrowed: CrewId; place: string; voice: string; children: ReactNode }) {
   const t = useT()
   return (
     <div className="radio" data-voice={voice}>
       <figure>
-        <img src={FACE[who ?? borrowed]} alt="" />
+        {stranger ? (
+          // a helmet with frost on it: you do not know this face yet
+          <svg viewBox="0 0 100 106" aria-hidden>
+            <path d="M14 106c2-16 12-22 22-25a36 38 0 1 1 28 0c10 3 20 9 22 25z" className="shell" />
+            <ellipse cx="50" cy="46" rx="26" ry="25" className="glass" />
+            <path d="M27 38c6-14 20-19 32-14M70 62c-5 6-11 9-18 9M26 56l7-4m-5 12 8-7m36-22-8 4m5-13-8 7" className="rime" />
+          </svg>
+        ) : (
+          <img src={FACE[who ?? borrowed]} alt="" />
+        )}
       </figure>
       <p>
-        <small>{who ? `${t(`moon.crew.${who}`)}, ${place}` : t('moon.fifth')}</small>
+        <small>{stranger ? `${stranger}, ${place}` : who ? `${t(`moon.crew.${who}`)}, ${place}` : t('moon.fifth')}</small>
         {children}
       </p>
     </div>

@@ -167,7 +167,7 @@ export function IntroScreen() {
           <Kuntur mood={last ? 'happy' : 'explaining'} size={150} still={reduce} title={t('guide.kuntur.name')} />
         </div>
       )}
-      <p className="deck-font absolute bottom-[18px] left-16 right-16 text-[12px] tracking-wide text-white/55">{t('intro.credits')}</p>
+      <p className="deck-font absolute bottom-[18px] left-16 right-[270px] text-[12px] tracking-wide text-white/55">{t('intro.credits')}</p>
     </main>
   )
 }

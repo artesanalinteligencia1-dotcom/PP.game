@@ -19,7 +19,7 @@ export function loadMoonModels(): Promise<GLTF> {
   return pending
 }
 
-const COLOR: Record<string, number> = { SUIT: 0xf3ede1, METAL: 0x8f95a6, GOLD: 0xe6a02e, DARK: 0x2b2833, PALE: 0xd6cbb4, RED: 0xcf3a2c, CELL: 0x2f4fa8, LEATHER: 0x7a4220, SCARF: 0xe8702a, ROCK: 0x9a99a6, ICE: 0x86d6ff }
+const COLOR: Record<string, number> = { SUIT: 0xf3ede1, METAL: 0x8f95a6, GOLD: 0xe6a02e, DARK: 0x2b2833, PALE: 0xd6cbb4, RED: 0xcf3a2c, CELL: 0x2f4fa8, LEATHER: 0x7a4220, SCARF: 0xe8702a, ROCK: 0x9a99a6, ICE: 0x86d6ff, FROST: 0xdbe9f2 }
 
 /** Outward direction shared by all the copies of a corner, so the ink shell has no gaps at hard edges. */
 export function inkNormals(geo: THREE.BufferGeometry) {
@@ -85,7 +85,7 @@ export interface Dresser {
   dress: (root: THREE.Object3D, opts?: { mark?: number; ink?: number; ice?: { color: number; glow: number }; shadows?: boolean }) => THREE.Object3D
   part: (name: string) => THREE.Object3D
   /** pack = life-support backpack (nobody wears it inside a cabin) */
-  person: (id: CrewId, keepsake: boolean, pack?: boolean) => Person
+  person: (id: CrewId, keepsake: boolean, pack?: boolean, mark?: number) => Person
   /** recolours the lamps or the screens of everything this dresser made */
   glow: (name: 'LIGHT' | 'SCREEN', color: number) => void
   dispose: () => void
@@ -154,14 +154,14 @@ export function makeDresser(gltf: GLTF, steps: THREE.Texture, sunDir: THREE.Vect
   // always inside a group: a single-mesh part has no parent of its own to hold its outline
   const part = (name: string) => new THREE.Group().add(gltf.scene.getObjectByName(name)!.clone(true))
 
-  const person: Dresser['person'] = (id, keepsake, pack = true) => {
+  const person: Dresser['person'] = (id, keepsake, pack = true, mark = CREW_COLOR[id]) => {
     const root = new THREE.Group()
     const rig = cloneRig(gltf.scene.getObjectByName('Astronaut')!)
     const drop: THREE.Object3D[] = []
     rig.traverse((o) => o.name.startsWith('keep_') && (!keepsake || !o.name.startsWith(`keep_${id}`)) && drop.push(o))
     if (!pack) rig.traverse((o) => o.name.startsWith('pack') && drop.push(o))
     drop.forEach((o) => o.removeFromParent())
-    dress(rig, { mark: CREW_COLOR[id], ink: 0.0085, shadows: false })
+    dress(rig, { mark, ink: 0.0085, shadows: false })
     root.add(rig)
     // the same body flattened on the ground, away from the Sun
     const plane = { uAt: { value: new THREE.Vector3() }, uN: { value: new THREE.Vector3(0, 1, 0) }, uSun: { value: sunDir } }

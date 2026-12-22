@@ -105,7 +105,7 @@ function Tie({ from, to }: { from: number; to: number }) {
 }
 
 /** Who goes. `extra` = one more decision before leaving; the button waits until it is made. */
-export function CrewPick({ title, brief, skill, go, extra, ready = true, onGo }: { title: string; brief: string; skill: 'moon.skill' | 'lift.skill' | 'thread.skill'; go: string; extra?: ReactNode; ready?: boolean; onGo: (c: [CrewId, CrewId]) => void }) {
+export function CrewPick({ title, brief, skill, go, extra, ready = true, onGo }: { title: string; brief: string; skill: 'moon.skill' | 'lift.skill' | 'thread.skill' | 'station.skill'; go: string; extra?: ReactNode; ready?: boolean; onGo: (c: [CrewId, CrewId]) => void }) {
   const t = useT()
   useMusic('none')
   useDread(1)

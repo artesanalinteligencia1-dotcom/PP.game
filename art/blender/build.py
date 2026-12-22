@@ -17,6 +17,7 @@ import astronaut  # noqa: E402
 import capsule  # noqa: E402
 import props  # noqa: E402
 import satellite  # noqa: E402
+import station  # noqa: E402
 from kit import fresh  # noqa: E402
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -33,6 +34,7 @@ rocks = props.boulders()
 crystals = props.ice()
 capsule.build()
 satellite.build()
+station.build()
 
 tris = {}
 for o in bpy.data.objects:
@@ -100,6 +102,30 @@ if '--preview' in args:
         for a, f in (('Fix', 14), ('Tumble', 0), ('Hold', 0)):
             act(a, f)
             shot('eva_' + a, ['suit', 'pack', 'keep_chicho'], (0, 0, 1.0), (2.6, -3.0, 1.5), 50)
+        print('LISTO')
+        sys.exit()
+
+    if '--sta' in args:
+        sun.data.energy = 2.5
+        if '--front' in args:
+            shot('sta_front', ['Sta_out', 'Sta_name'], (0, 0, 0), (0.6, -5.2, 0.4), 40)
+            sys.exit()
+        shot('sta_front', ['Sta_out', 'Sta_name'], (0, 0, 0), (0.6, -5.2, 0.4), 40)
+        shot('sta_all', ['Sta_out', 'Sta_name'], (0, 9, 0), (13, -13, 6), 40)
+        torch = bpy.data.objects.new('torch', bpy.data.lights.new('torch', 'POINT'))
+        torch.data.energy = 60
+        sc.collection.objects.link(torch)
+        sun.data.energy = 0
+        for name, y, look in (('sta_in1', 0.6, 6), ('sta_node', 7.6, 12), ('sta_far', 13, 22), ('sta_window', 9.6, None)):
+            torch.location = (0.1, y + 0.4, 0.2)
+            shot(name, ['Sta_in', 'Sta_lamps'], (0, look, 0) if look else (-2, 10, 0), (0.2 if look else 1.1, y, 0.05), 20)
+        torch.location = (0.4, -1.2, 0.5)
+        shot('sta_hatch', ['Sta_hatch'], (0.66, 0, 0), (0.3, -1.8, 0.3), 45)
+        for i, n in enumerate(('Sta_junk0', 'Sta_junk1', 'Sta_junk2', 'Sta_junk3')):
+            bpy.data.objects[n].location = (-0.6 + i * 0.42, 0, -0.6)
+        for n in ('Sta_joined',):
+            bpy.data.objects[n].location = (0.9, 0, 0)
+        shot('sta_bits', ['Sta_plug', 'Sta_loose', 'Sta_led', 'Sta_joined', 'Sta_junk'], (0.2, 0, -0.2), (0.3, -2.3, 0.2), 45)
         print('LISTO')
         sys.exit()
 

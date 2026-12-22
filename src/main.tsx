@@ -33,6 +33,8 @@ const CrewedMission = lazy(() => import('./ui/moon/LiftGame'))
 
 // The spacewalk to free the satellite's wing (?proto=hilo)
 const SpacewalkMission = lazy(() => import('./ui/moon/ThreadGame'))
+// Dock by hand to the dead station (?proto=estacion)
+const StationMission = lazy(() => import('./ui/moon/StationGame'))
 
 const FlightHud = lazy(() => import('./ui/proto/FlightHud'))
 
@@ -56,6 +58,10 @@ createRoot(document.getElementById('root')!).render(
     ) : proto === 'hilo' ? (
       <Suspense fallback={null}>
         <SpacewalkMission onExit={() => window.location.assign(window.location.pathname)} />
+      </Suspense>
+    ) : proto === 'estacion' ? (
+      <Suspense fallback={null}>
+        <StationMission onExit={() => window.location.assign(window.location.pathname)} />
       </Suspense>
     ) : proto === 'luna' ? (
       <Suspense fallback={null}>

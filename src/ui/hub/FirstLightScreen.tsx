@@ -31,7 +31,7 @@ export function FirstLightScreen() {
   const director = campaign ? `${campaign.profile.title} ${campaign.profile.name}` : t('firstLight.defaultDirector')
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6">
+    <main className="mx-auto max-w-6xl px-4 pb-20 pt-3">
       <button type="button" onClick={() => go(campaign ? 'campaign' : 'home')} className="text-sm text-slate-400 hover:text-slate-100" disabled={phase === 'flying'}>
         {t('firstLight.back')}
       </button>
@@ -78,13 +78,13 @@ export function FirstLightScreen() {
           </div>
           {phase === 'ready' && (
             <>
-              <label className="block text-xs text-slate-400">
+              <label className="flex items-center gap-3 text-xs text-slate-400">
                 {t('firstLight.seed')}
                 <input
                   type="number"
                   value={seed}
                   onChange={(e) => setSeed(Math.abs(Math.floor(Number(e.target.value))) >>> 0)}
-                  className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-slate-200"
+                  className="w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-slate-200"
                 />
               </label>
               <button
@@ -94,7 +94,7 @@ export function FirstLightScreen() {
                   audio.unlock()
                   setPhase('flying')
                 }}
-                className="font-display w-full btn-primary px-4 py-4 text-lg  disabled:cursor-not-allowed disabled:bg-slate-700"
+                className="font-display w-full btn-primary px-4 py-3 text-lg  disabled:cursor-not-allowed disabled:bg-slate-700"
               >
                 {t('firstLight.launchBtn')}
               </button>
