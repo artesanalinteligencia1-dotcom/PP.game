@@ -427,7 +427,7 @@ Four contracts are flown in first person by two of the four people of the instit
 
 | Contract | Needs | Ship | Brings up to | Client |
 |---|---|---|---|---|
-| Flight 4 (`crew_launch`) | Earth Watch | $15 M | $45 M | commercial |
+| Flight 4 (`crew_launch`, §29) | Earth Watch | $15 M | $45 M | commercial |
 | The Thread (`crew_thread`) | Flight 4, Earth Watch | $8 M | $25 M | agency |
 | Three Knocks (`crew_station`) | Flight 4, Station Resupply | $10 M | $40 M | foundation |
 | The Shadow (`crew_moon`) | Flight 4, Lunar Pathfinder | $15 M | $94 M | agency |
@@ -436,6 +436,7 @@ Four contracts are flown in first person by two of the four people of the instit
   contract already brought something.
 - Prestige by stars 0 / 10 / 50 / 80; a later flight adds only the difference with the best one. Two stars complete it.
 - Client trust +8 with two stars or more, −8 with none. Each stranger saved for the first time: foundation +5.
+- Nobody is lost on Flight 4: the escape tower always brings both back, and saves that lost someone there get them back.
 - Someone lost: −30 prestige, agency −10, foundation −6, and that person is out for the rest of the career. With fewer
   than two people left the crewed contracts close; the rest of the career goes on.
 - Leaving in the middle of a flight, or closing the game, loses the ship, 10 prestige and 8 of the client's trust; both
@@ -471,3 +472,20 @@ ok ≥ 25, else poor. Online rooms, bots and tests keep the options of §13.
 
 The ship in `steady` obeys w' = a − 6·push − 2·w. A test flies it with 0.2 s reflexes (always above 60) and without hands
 (always under 25).
+
+## 29. Flight 4, gesture by gesture (`src/engine/liftoff.ts`)
+Outside until 8.5 s after liftoff (the launch scene of every mission), then inside the capsule. Before each new gesture the flight
+stops and a card says it in one line. The companion holds the course while your hands are busy.
+
+| Moment | When | What you do | How it is lost |
+|---|---|---|---|
+| Course | whenever nothing else happens | keep the dot inside the circle (radius 0.48) against the wind | outside it the ship wears out; at 100 % it breaks |
+| Lightning | 16 to 18.5 s | find the red button with the torch and hold it 0.75 s | the ship wears out in the dark |
+| Engine | 27 to 29 s | hold: every second pays more; let go before it blows | the engine always blows in the end, at a hidden heat, about 1 s after a real warning; there are false ones |
+| Stage | first tank empty | press when two circles meet (1.75 s) | a bad moment wears the ship out |
+
+- Pay = $20 M for orbit + up to $25 M for the seconds held. Stars: orbit, wear under 45 %, nerve of 45 % or more.
+- Each person changes one thing: steadier ship, longer engine, wider torch, earlier warning.
+- The first flights are calmer. The pad can only explode after someone has already reached orbit: 12 %, between 2.4 and 5.4 s, and the
+  insurance pays the ship back without losing trust.
+- A mouse or a finger pulls the dot towards itself with 0.8 × distance: resting it in the middle is not enough on a normal flight.

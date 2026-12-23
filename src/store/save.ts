@@ -28,14 +28,17 @@ const RANKS = ['Fail', 'Partial', 'Success', 'Outstanding']
 const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
 const KNOWN_CONTRACTS = new Set(CONTRACTS.map((c) => c.id))
 
-/** Careers saved before the crewed missions have no roster: everyone can fly. */
+/**
+ * Careers saved before the crewed missions have no roster: everyone can fly.
+ * Flight 4 used to take people for good; its escape tower works now, so whoever was lost there comes back.
+ */
 function readRoster(raw: unknown): CrewRoster {
   const out = newRoster()
   const r = raw as Partial<CrewRoster> | undefined
   if (!r || typeof r !== 'object') return out
   for (const id of CREW_IDS) {
     if (num(r.flights?.[id])) out.flights[id] = r.flights![id]
-    if (typeof r.out?.[id] === 'string') out.out[id] = r.out[id]
+    if (typeof r.out?.[id] === 'string' && r.out[id] !== 'crew_launch') out.out[id] = r.out[id]
   }
   if (Array.isArray(r.rescued)) out.rescued = r.rescued.filter((x) => x === 'nina' || x === 'tito')
   const f = r.flying

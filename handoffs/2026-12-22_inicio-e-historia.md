@@ -74,3 +74,21 @@
   tripulación y la plataforma de una sala en línea; español e inglés, 1440×810 y 844×390, movimiento reducido; 0 errores; 119 cuadros por
   segundo en esta PC.
 - **Sin comprobar:** sonido de oído, teléfono real (fluidez y batería), una sala en línea real con dos personas y una carrera entera a mano.
+
+## 2026-12-23 · Vuelo 4: plataforma primero, luego dentro de la nave
+- **Pedido del dueño:** «mantén la zona de despegue de antes hasta que pase el inicio y, si no explota, sigue a los astronautas dentro
+  de la nave; mejora lo que se ve; no entiendo qué hacer, perdí las 4». Su partida tenía 3 perdidos en Vuelo 4 y ya no podía volar.
+- **Ahora:** elegir compañero → plataforma 3D de siempre con cápsula y torre de escape (mantener para encender) → a los 8,5 s, dentro:
+  las caras de los dos en los cascos → rumbo → rayo (linterna y botón rojo) → motor (mantener y soltar) → etapa (dos círculos) → órbita.
+  Antes de cada gesto el vuelo se detiene y una tarjeta lo explica en una frase.
+- **Nadie se pierde en Vuelo 4** y los perdidos ahí vuelven al abrir la partida (`readRoster` en `save.ts`). En los otros tres vuelos sí.
+- **La plataforma solo puede explotar** si alguien ya llegó a la órbita antes (12 %); el seguro devuelve la nave.
+- **Dónde:** reglas `src/engine/liftoff.ts` (`docs/model.md` §29); `src/ui/moon/LiftGame.tsx`, `LiftOutside.tsx`, `LiftInside.tsx`,
+  `lift.css`; cápsula `src/ui/launch/three/crewTop.ts`; pinturas `art/flight/paint.py` y `cabin.py` (ventanas transparentes).
+- **Trampas:** `.lift` lo usan también «El hilo» y «Tres golpes» (por eso aquí es `.lift4`); el centro y radio del círculo están en
+  `lift.css` y en `LiftInside.tsx` y deben coincidir; con el ratón, dejarlo quieto en el centro no basta; las tarjetas ignoran la
+  primera pulsación durante 0,7 s, porque quien ya apretaba algo las cerraba sin leerlas.
+- **Comprobado:** 343 pruebas, tipos, build; jugado entero en Chrome con teclado, ratón y dedo (1440×810, 977×949, 844×390), español e
+  inglés, movimiento reducido, los cuatro finales y una partida con tres perdidos; 0 errores.
+- **Sin comprobar:** sonido de oído, teléfono real y la opinión del dueño. **Idea siguiente:** enseñar igual los gestos de «El hilo»,
+  «Tres golpes» y «La sombra», que aún muestran la lista de teclas.

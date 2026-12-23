@@ -1,0 +1,81 @@
+/* Flight 4. Outside, the launch zone of always; inside, painted scenes that cover the window. Sizes in vh: it fills any screen. */
+.lift4 { position: absolute; inset: 0; overflow: hidden; background: #07050b; touch-action: none; --r: 16vh; }
+.lift4 > * { pointer-events: none; }
+.lift4 button { pointer-events: auto; }
+.lift-pad, .lift-full, .lift-dusk, .lift-heat, .lift-flash, .lift-sky { position: absolute; inset: 0; }
+.lift-pad, .lift-full { background-size: cover; background-position: center; }
+.lift-full { animation: moon-fade 0.6s; }
+.lift-dusk { background: radial-gradient(ellipse 82% 82% at 50% 46%, transparent 56%, rgb(7 5 11 / 0.7)), linear-gradient(transparent 66%, rgb(7 5 11 / 0.62)); }
+
+/* ---- before and just after the start */
+.lift-ready { position: absolute; left: 5vw; right: 6vw; bottom: 8vh; display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; }
+.lift-ready h1 { margin: 0; font-size: clamp(56px, 15vh, 150px); font-weight: 600; line-height: 0.92; letter-spacing: -0.01em; text-shadow: var(--soot); }
+.lift-ready .moon-go { font-size: clamp(24px, 4.4vh, 40px); }
+.lift-count { position: absolute; left: 0; right: 0; top: 4vh; text-align: center; font-size: 30vh; font-weight: 600; line-height: 1; text-shadow: var(--soot); animation: ascent-count 0.3s cubic-bezier(0.2, 0, 0.3, 1); }
+.lift-alt { position: absolute; left: 0; right: 0; top: 2.4vh; margin: 0; text-align: center; font-size: clamp(40px, 9.5vh, 96px); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: var(--soot); }
+.lift-alt small { font-size: 0.38em; font-weight: 400; color: var(--cotton); }
+
+/* ---- a painting that covers the window and keeps its shape: --fx says which side survives on a narrow screen */
+.lift-shot { --w: max(100vw, 176.5vh); position: absolute; width: calc(var(--w) * 1.03); aspect-ratio: 1920 / 1088; left: calc((100vw - var(--w) * 1.03) * var(--fx, 0.5)); top: calc((100vh - var(--w) * 0.5837) * 0.5); transform: translate(var(--jx, 0), var(--jy, 0)); }
+.lift-paint { position: absolute; inset: 0; background-size: 100% 100%; }
+.lift-paint[data-mirror] { transform: scaleX(-1); }
+.lift4[data-scene] > .lift-shot:not(.lift-cabin, .lift-wall) { animation: lift-cut 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes lift-cut { from { scale: 1.09; filter: brightness(1.7); } }
+
+/* ---- the cabin: the sky leans when the nose does */
+.lift-sky { transform: translate(calc(var(--dx, 0) * -5vw), calc(var(--dy, 0) * 7vh)) rotate(calc(var(--dx, 0) * -7deg)) scale(1.22); }
+.lift-sky .lift-shot { transform: none; animation: moon-fade 1.2s; }
+.lift-cabin img { position: absolute; inset: 0; width: 100%; height: 100%; filter: brightness(0.82) saturate(0.95); transition: filter 1.4s; }
+.lift4[data-sky='storm'] .lift-cabin img { filter: brightness(0.5) saturate(0.75) hue-rotate(-14deg); }
+.lift4[data-sky='storm'] .lift-sky { filter: brightness(0.85); }
+.lift4[data-sky='high'] .lift-cabin img { filter: brightness(0.62) saturate(0.85) hue-rotate(-8deg); }
+.lift4[data-sky='high'] .lift-sky { filter: brightness(0.62) saturate(1.1) hue-rotate(12deg); }
+.lift4[data-sky='space'] .lift-cabin img { filter: brightness(0.5) saturate(0.7) hue-rotate(-20deg); }
+.lift-cracks { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #efe9dc; stroke-width: 2.6; stroke-linejoin: bevel; }
+.lift-cracks g { opacity: clamp(0, (var(--hurt, 0) - var(--from)) * 40, 0.92); }
+.lift-cracks .edge { stroke: rgb(7 5 11 / 0.7); stroke-width: 7; }
+
+/* hold the course: a ring that is yours to keep the dot in */
+.lift-path { position: absolute; left: 50%; top: 33vh; width: 0; height: 0; --c: #f4ead2; }
+.lift4[data-off='bad'] .lift-path { --c: #ff4a5e; }
+.lift-path svg { position: absolute; left: calc(var(--r) * -1.2); top: calc(var(--r) * -1.2); width: calc(var(--r) * 2.4); fill: none; stroke-linecap: round; }
+.lift-path .edge { stroke: rgb(7 5 11 / 0.72); stroke-width: 6.4; }
+.lift-path .body { stroke: var(--c); stroke-width: 2.6; transition: stroke 0.15s; }
+.lift-path b { position: absolute; left: -2vh; top: -2vh; width: 4vh; height: 4vh; border-radius: 47% 53% 52% 48% / 55% 45% 55% 45%; background: var(--c); box-shadow: 0 0 0 0.7vh #07050b, 0 0 3vh 0.8vh color-mix(in srgb, var(--c) 60%, transparent); }
+.lift4[data-cue]:not([data-cue='steer']) .lift-path { display: none; }
+
+/* in the dark: only what the torch touches exists */
+.lift-torch { position: absolute; inset: -2%; --s: calc(19vh * var(--beam, 1)); background: radial-gradient(circle at var(--lx, 70%) var(--ly, 70%), rgb(255 214 140 / 0.12) 0, rgb(120 70 20 / 0.2) calc(var(--s) * 0.62), rgb(5 4 9 / 0.86) var(--s), rgb(5 4 9 / 0.985) calc(var(--s) * 1.5)); }
+.lift4[data-cue='dark'] .lift-torch { background: rgb(5 4 9 / 0.94); }
+.lift-red { position: absolute; width: 12.4vh; height: 12.4vh; margin: -6.2vh 0 0 -6.2vh; opacity: var(--glow, 0); border-radius: 50%; box-shadow: 0 0 9vh 2.4vh rgb(255 40 50 / 0.55); }
+.lift-red svg { position: absolute; inset: -2.6vh; fill: none; overflow: visible; }
+.lift-red circle { stroke: #f4ead2; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--work, 0)); transform: rotate(-90deg); transform-origin: 50% 50%; }
+
+/* the engine: the hotter, the redder */
+.lift-heat { opacity: calc((var(--heat, 0) - 0.25) * 1.05); background: radial-gradient(ellipse 74% 74% at 50% 50%, rgb(255 90 20 / 0.1) 30%, rgb(190 10 20 / 0.72)); mix-blend-mode: screen; }
+.lift-flash { background: #fdf6ff; opacity: var(--flash, 0); }
+.lift4 .watch-worth, .lift4 .watch-word, .lift4 .watch-cue { z-index: 4; }
+.lift4[data-scene='engine'] .watch-word { left: 6.4vw; bottom: 8vh; transform: none; }
+.lift4[data-scene='switch'] .watch-word { bottom: 27vh; }
+.lift4[data-scene='cabin'] .watch-word { bottom: auto; top: 55vh; }
+
+/* the lever: two circles that have to meet */
+.lift-ring { position: absolute; left: 63.4%; top: 52.4%; width: 0; height: 0; --k: 11.5vh; }
+.lift-ring::before, .lift-ring::after { content: ''; position: absolute; left: calc(var(--k) * -1); top: calc(var(--k) * -1); width: calc(var(--k) * 2); height: calc(var(--k) * 2); border-radius: 50%; box-sizing: border-box; filter: drop-shadow(0 0 3px #07050b) drop-shadow(0 0 3px #07050b); }
+.lift-ring::before { border: 1vh solid var(--gold); }
+.lift-ring::after { border: 0.8vh solid #f4ead2; transform: scale(var(--ring, 1.9)); }
+
+/* the faces of the two you chose, behind the glass */
+.lift-visor { position: absolute; width: 13.4%; aspect-ratio: 1.13; margin: 0; translate: -50% -50%; }
+.lift-visor span { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; isolation: isolate; background: radial-gradient(ellipse 60% 62% at 50% 54%, #f0c283 0, #a96d3c 48%, #33191a 82%, #150b10); -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 80%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 80%, transparent 100%); }
+/* the head fills the glass: the portrait is scaled until its face is as wide as 62 % of the visor */
+.lift-visor img { --k: calc(62% / var(--hw)); position: absolute; width: var(--k); max-width: none; left: 50%; top: 54%; transform: translate(calc(var(--hx) * -100%), calc(var(--hy) * -100%)); mix-blend-mode: multiply; }
+.lift-visor span::after { content: ''; position: absolute; left: 13%; top: 14%; width: 17%; height: 27%; border-radius: 50%; background: rgb(255 246 214 / 0.62); rotate: 18deg; filter: blur(2px); }
+.lift-visor figcaption { position: absolute; left: -40%; right: -40%; top: 216%; text-align: center; font-size: clamp(22px, 4vh, 40px); font-weight: 600; text-shadow: var(--soot); }
+
+.lift4 .radio { bottom: 4.5vh; z-index: 3; }
+@media (max-height: 560px) {
+  .lift4 .radio { left: 12px; bottom: 6px; max-width: 60vw; }
+  .lift-visor figcaption { top: 180%; }
+}
+.reduce-motion .lift4 :is(.lift-count, .lift-shot) { animation: none !important; }

@@ -11,14 +11,15 @@ siguiente, **«Paulet: A 130-Year Promise»**.
 **Handoffs menores** (bitácora por fecha; solo uno abierto):
 | Archivo | Fechas | Trata de | Estado |
 |---|---|---|---|
-| `handoffs/2026-12-22_inicio-e-historia.md` | 2026-12-22 → | Película de inicio, personaje, recorrido, cuerdas; vuelo con las manos, página del cuaderno, pinturas que se mueven | abierto |
+| `handoffs/2026-12-22_inicio-e-historia.md` | 2026-12-22 → | Película de inicio, personaje, recorrido, cuerdas; vuelo con las manos, página del cuaderno, pinturas que se mueven, Vuelo 4 por dentro | abierto |
 | `handoffs/2026-12-22_promesa-130.md` | 2026-12-22 | Traspaso del concurso, misiones con tripulación y su unión a la carrera | cerrado |
 
 ## Siguiente paso exacto
 1. `promesa-130` ya está en el PR #3 hacia `cloud/fase-1`: falta que el dueño decida unirlo.
 2. **Misiones con tripulación, en primera persona** (decisión del dueño, 2026-12-22): «Vuelo 4» (despegue), «El hilo»
    (caminata espacial), «Tres golpes» (acople a una estación muerta) y «La sombra» (Luna) se juegan en la rama
-   `prototipo-luna`, sin PR. Ya están **unidas a la carrera**: la nave se paga al salir y quien se pierde no vuelve a volar.
+   `prototipo-luna`, sin PR. Ya están **unidas a la carrera**: la nave se paga al salir y quien se pierde no vuelve a volar
+   (menos en «Vuelo 4», donde nadie se pierde: desde el 2026-12-23 se ve desde la plataforma y luego por dentro, un gesto a la vez).
    **Falta que el dueño juegue una carrera** para afinar precios y pagos, y decida si alguien puede morir en pantalla (hoy no).
    El inicio ya es una película que se puede saltar, elegir personaje y ver el recorrido: **falta que el dueño confirme la historia**.
    Desde el 2026-12-23 el vuelo se juega con las manos y las pinturas se mueven por código: **falta su opinión y probarlo en un teléfono real**.

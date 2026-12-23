@@ -102,7 +102,7 @@ function Tie({ from, to }: { from: number; to: number }) {
 }
 
 /** Who goes. `extra` = one more decision before leaving; the button waits until it is made. */
-export function CrewPick({ title, brief, skill, go, extra, ready = true, onGo }: { title: string; brief: string; skill: 'moon.skill' | 'lift.skill' | 'thread.skill' | 'station.skill'; go: string; extra?: ReactNode; ready?: boolean; onGo: (c: [CrewId, CrewId]) => void }) {
+export function CrewPick({ title, brief, skill, go, extra, ready = true, safe, onGo }: { title: string; brief: string; skill: 'moon.skill' | 'lift.skill' | 'thread.skill' | 'station.skill'; go: string; extra?: ReactNode; ready?: boolean; /** the escape tower works: what is at risk is the ship, not a person */ safe?: boolean; onGo: (c: [CrewId, CrewId]) => void }) {
   const t = useT()
   const trip = useCareer()
   useMusic('none')
@@ -124,7 +124,7 @@ export function CrewPick({ title, brief, skill, go, extra, ready = true, onGo }:
         <p>{brief}</p>
       </header>
       <Ink />
-      <h2>{t(mate ? 'moon.pick.cords' : you ? 'moon.pick.mate' : 'moon.pick.you')}</h2>
+      <h2>{t(mate ? (safe ? 'lift.pick.thread' : 'moon.pick.cords') : you ? 'moon.pick.mate' : 'moon.pick.you')}</h2>
       <div className="moon-cards">
         {CREW_IDS.map((id) => (
           <button key={id} type="button" className="moon-card" disabled={!!trip?.out[id]} data-on={id === you ? 'you' : id === mate ? 'mate' : undefined} aria-pressed={id === you || id === mate} onClick={() => pick(id)}>
@@ -147,7 +147,7 @@ export function CrewPick({ title, brief, skill, go, extra, ready = true, onGo }:
       </div>
       {extra}
       <footer>
-        <p aria-live="polite">{!mate ? '\u00a0' : trip ? t('career.pick.pay', { cost: trip.costM, name: t(`moon.crew.${mate}`) }) : t('moon.pick.warn', { name: t(`moon.crew.${mate}`) })}</p>
+        <p aria-live="polite">{!mate ? '\u00a0' : safe ? t(trip ? 'lift.pick.pay' : 'lift.pick.safe', { cost: trip?.costM ?? 0 }) : trip ? t('career.pick.pay', { cost: trip.costM, name: t(`moon.crew.${mate}`) }) : t('moon.pick.warn', { name: t(`moon.crew.${mate}`) })}</p>
         <button
           type="button"
           className="moon-go"

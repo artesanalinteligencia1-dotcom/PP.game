@@ -13,6 +13,8 @@ export interface CrewedOutcome {
   hurt: CrewId | null
   /** strangers brought back alive */
   rescued?: string[]
+  /** it never got past the start: the insurance pays the ship back and nobody is blamed */
+  refund?: boolean
 }
 
 export interface CrewedReward extends Reward {
@@ -20,6 +22,8 @@ export interface CrewedReward extends Reward {
   payM: number
   /** the contract had already paid once: this flight earned half */
   half?: boolean
+  /** `payM` is the insurance */
+  refund?: boolean
 }
 
 const RANKS: Rank[] = ['Fail', 'Partial', 'Success', 'Outstanding']
@@ -60,13 +64,13 @@ export function applyCrewedResult(state: CampaignState, o: CrewedOutcome): { sta
   const client = c.client as InvestorId
   const prev = state.completed[contractId]
   const best = Math.min(3, prev?.best ?? 0)
-  const payM = round1(o.valueM * trustMultiplier(state.trust[client]) * (best > 0 ? REPEAT_PAY : 1))
+  const payM = o.refund ? c.costM! : round1(o.valueM * trustMultiplier(state.trust[client]) * (best > 0 ? REPEAT_PAY : 1))
   const earned = Math.max(0, CREWED_PRESTIGE[o.stars] - CREWED_PRESTIGE[best])
   const prestige = Math.max(-state.prestige, earned - (o.hurt ? LOST_PRESTIGE : 0))
   const saved = (o.rescued ?? []).filter((id) => !state.crew.rescued.includes(id))
   const trust: Partial<Record<InvestorId, number>> = {}
   const add = (id: InvestorId, n: number) => n && (trust[id] = (trust[id] ?? 0) + n)
-  add(client, o.stars >= 2 ? 8 : o.stars === 0 ? -8 : 0)
+  add(client, o.stars >= 2 ? 8 : o.stars === 0 && !o.refund ? -8 : 0)
   if (o.hurt) {
     add('agency', -10)
     add('foundation', -6)
@@ -89,7 +93,7 @@ export function applyCrewedResult(state: CampaignState, o: CrewedOutcome): { sta
       crew: { flights, out: o.hurt ? { ...state.crew.out, [o.hurt]: contractId } : state.crew.out, rescued: [...state.crew.rescued, ...saved], flying: null },
       history: [...state.history, { contractId, score: o.stars, rank: RANKS[o.stars], fundsM, prestige }],
     },
-    reward: { fundsM, costM: c.costM!, payM, half: best > 0, prestige, trust, unlocked: [], notes },
+    reward: { fundsM, costM: c.costM!, payM, half: best > 0 && !o.refund, ...(o.refund && { refund: true }), prestige, trust, unlocked: [], notes },
   }
 }
 

@@ -12,8 +12,8 @@
 .moon :focus-visible { outline: 2px dashed var(--cold); outline-offset: 10px; }
 
 /* ---- a word on one stroke of the brush */
-.moon-go, .moon-alt, .lift-cargo button { position: relative; isolation: isolate; background: none; border: 0; color: var(--bone); }
-.moon-go::before, .lift-cargo button::before { content: ''; position: absolute; inset: -4px -12px; z-index: -1; background: url(../../assets/ui/brush-gold.svg) center / 100% 100% no-repeat; transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.moon-go, .moon-alt { position: relative; isolation: isolate; background: none; border: 0; color: var(--bone); }
+.moon-go::before { content: ''; position: absolute; inset: -4px -12px; z-index: -1; background: url(../../assets/ui/brush-gold.svg) center / 100% 100% no-repeat; transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .moon-go, .moon-alt { white-space: nowrap; }
 .moon-go { padding: 15px 46px 17px; font-size: 29px; font-weight: 600; letter-spacing: 0.01em; color: #1a0f08; transition: color 0.16s; }
 .moon-go:is(:hover, :focus-visible):not(:disabled) { color: #fff; }
@@ -253,21 +253,6 @@
 .moon-fallen > svg { position: absolute; left: -46%; top: 58%; width: 62%; overflow: visible; }
 
 /* ==== "Flight 4": the launch from the seat ==== */
-.lift-cargo { display: flex; align-items: center; gap: 30px; }
-.lift-cargo strong { font-size: 24px; font-weight: 500; color: var(--gold); }
-.lift-cargo button { min-width: 270px; padding: 9px 26px 12px; text-align: center; color: var(--cotton); }
-.lift-cargo button::before { background-image: url(../../assets/ui/brush-dark.svg); }
-.lift-cargo button[aria-pressed='true']::before { background-image: url(../../assets/ui/brush-gold.svg); }
-.lift-cargo button b { display: block; font-size: 25px; font-weight: 600; line-height: 1.05; }
-.lift-cargo button span { font-size: 17px; }
-.lift-cargo button:hover { color: #fff; }
-.lift-cargo button[aria-pressed='true'] { color: #1a0f08; }
-.lift-count { position: absolute; left: 50%; top: 13vh; transform: translateX(-50%) scaleY(1.2); font-size: 27vh; font-weight: 600; line-height: 1; color: var(--bone); filter: url(#ink); text-shadow: 0 0 60px #07050b; }
-.lift-path { position: absolute; left: 50%; top: 43%; width: 0; height: 0; --c: #f4ead2; }
-.lift-path[data-off='warn'] { --c: var(--gold); }
-.lift-path[data-off='bad'] { --c: var(--red); }
-.lift-path i { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border: 3px dashed var(--c); border-radius: 50%; filter: drop-shadow(0 0 3px #07050b) drop-shadow(0 0 3px #07050b); }
-.lift-path b { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px var(--night), 0 0 14px 3px var(--c); }
 /* nothing drawn over the window may steal the drag that looks around */
 .lift > :not(.moon-canvas, .moon-touch) { pointer-events: none; }
 .lift .radio { bottom: 5vh; }
@@ -313,24 +298,9 @@
   .taut p { font-size: 16px; }
   .taut b { font-size: 30px; }
   .taut small { font-size: 13px; }
-  .lift-cargo { gap: 20px; }
-  .lift-cargo button { min-width: 0; padding: 4px 18px 6px; }
-  .lift-cargo button b { font-size: 18px; }
-  .lift-cargo button span { font-size: 13px; }
-  .lift-cargo strong { font-size: 18px; }
-  .lift-count { font-size: 34vh; }
   .moon-end > div { max-width: 56vw; gap: 8px; }
   .moon-knots { transform: scale(0.7); transform-origin: 0 50%; margin: -10px 0; }
   .moon-end nav { margin-top: 6px; }
-}
-/* the crew screen with one more decision needs shorter portraits */
-.moon-pick:has(.lift-cargo) .moon-card figure { height: 27vh; }
-.moon-pick:has(.lift-cargo) .moon-tie { top: calc(27vh - 66px); }
-@media (max-height: 560px) {
-  .moon-pick:has(.lift-cargo) { justify-content: space-evenly; gap: 2px; padding: 4px 20px; }
-  .moon-pick:has(.lift-cargo) h1 { font-size: 30px; }
-  .moon-pick:has(.lift-cargo) h2 { font-size: 18px; }
-  .moon-pick:has(.lift-cargo) .moon-card small, .moon-pick:has(.lift-cargo) footer p { display: none; }
 }
 
 /* ==== "The Thread": the spacewalk ==== */

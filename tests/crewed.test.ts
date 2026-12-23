@@ -64,6 +64,14 @@ describe('crewed missions in the career', () => {
     expect(contractStatus({ ...alone, prestige: 400 }, def('mars_orbiter'))).toBe('available')
   })
 
+  it('a rocket that never got past the start is paid back, and nobody is blamed', () => {
+    const { state, reward } = fly(ready, 'crew_launch', { stars: 0, valueM: 0, hurt: null, refund: true })
+    expect(state.fundsM).toBe(ready.fundsM)
+    expect(state.trust).toEqual(ready.trust)
+    expect(state.prestige).toBe(ready.prestige)
+    expect(reward).toMatchObject({ refund: true, payM: 15, fundsM: 0 })
+  })
+
   it('walking out costs the ship and the good name, and never pays better than flying', () => {
     const up = departCrewed(ready, 'crew_moon', pair)
     const { state, reward } = abandonCrewed(up)

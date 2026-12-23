@@ -21,6 +21,10 @@ describe('save files', () => {
     const c = { ...base, completed: { old_contract: { best: 1, rank: 'Fail', seed: 1, runs: 1 } } }
     expect(parseSaveFile(JSON.stringify(c)).completed).toEqual({})
   })
+  it('brings back whoever was lost on Flight 4, and nobody else', () => {
+    const crew = { flights: {}, out: { goicochea: 'crew_launch', roberto: 'crew_launch', franchesca: 'moon_landing' }, rescued: [] }
+    expect(parseSaveFile(JSON.stringify({ ...base, crew })).crew.out).toEqual({ franchesca: 'moon_landing' })
+  })
   it('names the file after the player and the date', () => {
     expect(saveFileName(base, new Date('2026-11-03T10:00:00Z'))).toBe('ppgame-Pedro-Goicochea-2026-11-03.json')
   })

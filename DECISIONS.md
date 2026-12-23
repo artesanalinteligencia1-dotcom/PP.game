@@ -185,3 +185,12 @@
 - **Paintings are moved by code, not by video.** One shader and a short recipe per painting: no files to download, no loop to notice,
   a change takes seconds and the same code films it. Alternative: a generated clip per place; kept only for people and hard motion.
 - **Online rooms keep the panels and the options**: there each role has its own decision and everybody sees the same screen.
+
+## Flight 4: outside first, one gesture at a time (2026-12-23)
+- **The launch is watched from the pad, and only then from inside.** The owner missed the launch zone and did not know what to do in the
+  old cabin, where five things could happen at once: they lost four people in a row.
+- **One gesture at a time, taught before it can hurt.** The flight stops, a card says one sentence, and it goes on when you say so.
+- **Nobody is lost on Flight 4.** It is the first crewed flight and the door to the others; losing people there closed the career before
+  it began. The risk is the ship and the money. Alternative: keep the loss and make it easier; rejected, a beginner still ends stuck.
+- **Whoever had been lost there comes back when the save opens.**
+- **The cabin is painted, not modelled.** Same hand as the rest of the game, and the two people you chose are behind the glass.

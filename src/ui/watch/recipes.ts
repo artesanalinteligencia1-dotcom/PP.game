@@ -64,6 +64,29 @@ export const RECIPES: Record<string, Recipe> = {
   limb_moon: { moves: [{ do: 'pulse', at: [0.44, 0.2, 0.07, 0.12], power: 0.12, period: 7 }], stars: 0.44 },
   limb_mars: { moves: [{ do: 'flow', at: [0.5, 0.56, 0.6, 0.1], vx: 0.01, vy: 0 }], stars: 0.46 },
   limb_deep: { moves: [{ do: 'pulse', at: [0.52, 0.52, 0.3, 0.5], power: 0.08, period: 9 }], stars: 1.2 },
+  // ---- Flight 4
+  lift_faces: { moves: [{ do: 'light', at: [0.08, 0.32, 0.16, 0.5], power: 0.5 }, { do: 'light', at: [0.5, 0.6, 0.6, 0.7], power: 0.16 }], air: MOTES },
+  lift_sky: { moves: [{ do: 'flow', at: [0.36, 0.42, 0.42, 0.5], vx: 0, vy: 0.022 }, { do: 'flow', at: [0.8, 0.72, 0.4, 0.32], vx: 0, vy: 0.022 }] },
+  lift_storm: { moves: [{ do: 'flow', at: [0.5, 0.4, 0.62, 0.62], vx: 0.004, vy: 0.03 }, { do: 'light', at: [0.5, 0.5, 1.1, 1.1], power: 0.9, broken: 0.16 }] },
+  lift_engine: {
+    moves: [
+      { do: 'fire', at: [0.6, 0.78, 0.18, 0.34], power: 1.1 },
+      { do: 'fire', at: [0.8, 0.77, 0.17, 0.32], power: 1 },
+      { do: 'pulse', at: [0.5, 0.56, 0.07, 0.13], power: 0.5, period: 0.9 },
+    ],
+    air: { ...ASH, vx: 0.1, vy: 0.16, amount: 0.12 },
+  },
+  lift_lever: { moves: [{ do: 'light', at: [0.8, 0.5, 0.5, 0.8], power: 0.4 }], air: MOTES },
+  lift_drop: { moves: [{ do: 'float', at: [0.555, 0.6, 0.27, 0.42], up: 0.02, roll: 0.09, period: 7 }, { do: 'flow', at: [0.15, 0.17, 0.2, 0.24], vx: -0.02, vy: -0.016 }], air: { vx: -0.03, vy: -0.05, size: 21, amount: 0.12, color: [0.94, 0.98, 1] } },
+  lift_orbit: {
+    moves: [
+      { do: 'float', at: [0.143, 0.1, 0.05, 0.13], up: 0.02, roll: 0.5, period: 7 },
+      { do: 'float', at: [0.198, 0.93, 0.045, 0.075], up: 0.012, roll: 0.16, period: 5 },
+      { do: 'float', at: [0.72, 0.62, 0.26, 0.46], up: 0.006, roll: 0.012, period: 9 },
+    ],
+    air: { ...MOTES, amount: 0.08 },
+  },
+  lift_fall: { moves: [{ do: 'float', at: [0.585, 0.38, 0.2, 0.42], up: 0.01, roll: 0.03, period: 6 }, { do: 'wave', at: [0.5, 0.9, 0.7, 0.13], amp: 0.004, freq: 50, speed: 1.4 }, { do: 'flow', at: [0.1, 0.6, 0.18, 0.22], vx: -0.012, vy: -0.01 }] },
   // ---- the story
   workshop: { moves: [], air: MOTES },
   pad: { moves: [{ do: 'flow', at: [0.68, 0.4, 0.12, 0.1], vx: 0.008, vy: -0.006 }, { do: 'pulse', at: [0.592, 0.42, 0.12, 0.2], power: 0.2, period: 4 }], stars: 0.35 },

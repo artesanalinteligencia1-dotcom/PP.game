@@ -361,6 +361,9 @@ the result depends on the hand. Report: a page of the notebook with your picture
 the next mission in one image. The old panels stay behind "Data" and in online rooms. 23 pictures painted on this PC
 (`art/flight/paint.py`) and moved by one shader (`src/ui/watch/alive.ts`), in the game and in a 35 s sample video. Numbers in `docs/model.md` §28; details in `handoffs/2026-12-22_inicio-e-historia.md`.
 
+**Flight 4 redone (2026-12-23):** the pad first, then inside a painted cabin with the two people you chose; one gesture at a time,
+taught before it can hurt; nobody is lost there and old saves get their people back. Numbers in `docs/model.md` §29.
+
 ## Next exact step
 One animated video per role, hosted by Kuntur (PLAYBOOK §6c; HyperFrames, local). The general handoff (done /
 pending) is `HANDOFF.md` at the repo root. Older note, kept for history:

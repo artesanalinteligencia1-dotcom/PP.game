@@ -17,6 +17,7 @@ import { makeOrbitView, routeAt } from './orbitView'
 import { buildPadComplex } from './padComplex'
 import { buildRocket3D } from './rocket3d'
 import { makeSky } from './sky'
+import { buildCrewTop } from './crewTop'
 import { buildSpacecraft } from './spacecraft3d'
 import { makeTerrain } from './terrain'
 import { acquireEarthTextures, lensDirtTexture, skinTexture } from './textures'
@@ -43,6 +44,8 @@ interface Props {
   visual: SpacecraftVisual
   /** reusable launchers: whether the booster lands on the drone ship (mission roll); drawn in a 3D inset */
   landed?: boolean
+  /** people on board: a capsule with its escape tower instead of the fairing. If the rocket fails, the tower pulls it away */
+  crewed?: boolean
   /** a player-built rocket: drawn from its parts instead of the catalog shape of `launcherId` */
   rocket?: RocketDesign
   /** switchable cameras and a second live view (flight HUD); without it the scene keeps its scripted camera */
@@ -81,7 +84,7 @@ const smooth = (x: number) => {
   return t * t * (3 - 2 * t)
 }
 
-export default function LaunchScene3D({ launcherId, light, T, tRef, failAt, visual, landed = true, rocket: rocketDesign, views, orbit }: Props) {
+export default function LaunchScene3D({ launcherId, light, T, tRef, failAt, visual, landed = true, rocket: rocketDesign, views, orbit, crewed }: Props) {
   const host = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = host.current!
@@ -220,6 +223,20 @@ export default function LaunchScene3D({ launcherId, light, T, tRef, failAt, visu
     const craftHome = new THREE.Vector3(0, h1 + h2 + 0.3 + below + busM / 2, 0)
     craft.position.copy(craftHome)
     top.add(craft)
+    const crewTop = crewed ? keep(buildCrewTop(R, hf * 1.35)) : null
+    if (crewTop) {
+      halves.forEach((h) => top.remove(h))
+      top.remove(craft)
+      crewTop.group.position.y = h1 + h2
+      top.add(crewTop.group)
+    }
+    const tower = crewTop && makePlume()
+    if (tower) {
+      keep(tower)
+      tower.group.position.y = crewTop.motorY
+      tower.group.visible = false
+      crewTop.group.add(tower.group)
+    }
     rocket.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) o.castShadow = o.receiveShadow = true
     })
@@ -513,6 +530,8 @@ export default function LaunchScene3D({ launcherId, light, T, tRef, failAt, visu
     let fairPuffed = false
     let lastNozzle: THREE.Vector3 | null = null
     let ventAcc = 0
+    let saved: { from: THREE.Vector3; dir: THREE.Vector3 } | null = null
+    let savedBy = 0
     // cameras: the current main view and a transition from the previous one
     let curView: CamView = views?.main.current ?? 'chase'
     let fromView: CamView = curView
@@ -774,6 +793,30 @@ export default function LaunchScene3D({ launcherId, light, T, tRef, failAt, visu
         }
       }
 
+      // the escape tower: it pulls the capsule out of the fire, straight up
+      if (crewTop && tower) {
+        if (bk >= 0) {
+          if (!saved) {
+            saved = { from: crewTop.group.getWorldPosition(new THREE.Vector3()), dir: up.clone().add(tmp.set(0.16, 0.1, 0)).normalize() }
+            scene.attach(crewTop.group)
+          }
+          const burnS = 1.5
+          const g = 92
+          savedBy = bk < burnS ? 0.5 * g * bk * bk : 0.5 * g * burnS * burnS + g * burnS * (bk - burnS) * Math.exp(-(bk - burnS) * 0.22)
+          crewTop.group.position.copy(saved.from).addScaledVector(saved.dir, savedBy)
+          crewTop.group.quaternion.setFromUnitVectors(tmp.set(0, 1, 0), saved.dir)
+          const on = bk < burnS ? 1 : 0
+          tower.set(hf * 2.6, R * 0.5, 0.1, on, false, time)
+          if (on) {
+            const p = crewTop.group.localToWorld(tmp.set(0, crewTop.motorY - hf * 0.9, 0))
+            for (let i = 0; i < 3; i++) smoke.add({ x: p.x + (prand() - 0.5) * 2, y: p.y - i * 2, z: p.z + (prand() - 0.5) * 2, vx: (prand() - 0.5) * 5, vy: -14, vz: (prand() - 0.5) * 5, size: 3 + prand() * 2, grow: 4, max: 5 + prand() * 3, a0: 0.5, heat: 0.7, cool: 1.6, drag: 0.8, rot: prand() * 6, r: 0.94, g: 0.92, b: 0.9, tile: i % 4 })
+          }
+        } else if (saved) {
+          saved = null
+          savedBy = 0
+        }
+      }
+
       // smoke: pad cloud, the exhaust trail, oxygen venting before ignition
       if (!exploded && !jumped) {
         if (thrust > 0.05 && r.alt < 140 && r.stage === 1) emitPad(thrust, dts, r.alt)
@@ -816,6 +859,10 @@ export default function LaunchScene3D({ launcherId, light, T, tRef, failAt, visu
         const near = rocket.position.clone().addScaledVector(up, h1 + h2 * 0.5)
         target.lerp(near, close)
         want.lerp(near.clone().add(tmp.set(-17, 7, 28)), close) // slightly above, so the Earth's curve shows below
+      }
+      if (saved) {
+        target.addScaledVector(saved.dir, savedBy * 0.92)
+        want.addScaledVector(saved.dir, savedBy * 0.7)
       }
       if (dk > 0) {
         // close-up on the spacecraft while it unfolds its arrays
@@ -1051,6 +1098,6 @@ export default function LaunchScene3D({ launcherId, light, T, tRef, failAt, visu
       renderer.dispose()
       el.removeChild(renderer.domElement)
     }
-  }, [launcherId, light, T, tRef, failAt, visual, landed, rocketDesign, views, orbit])
+  }, [launcherId, light, T, tRef, failAt, visual, landed, rocketDesign, views, orbit, crewed])
   return <div ref={host} className="absolute inset-0" />
 }
