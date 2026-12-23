@@ -1,0 +1,26 @@
+/* First Light: the sky is the screen. */
+.fl { position: relative; height: 100%; min-height: 810px; overflow: hidden; background: #07050b; color: var(--c-cream); font-family: var(--font-hud); }
+.fl-sky { position: absolute; inset: 0; }
+.fl::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(7 5 11 / 0.9), rgb(7 5 11 / 0.55) 34%, transparent 56%); transition: opacity 0.8s; }
+.fl[data-phase='flying']::after { opacity: 0; }
+.fl > :is(section, .fl-back) { position: absolute; z-index: 2; text-shadow: var(--soot); }
+.fl > .fl-back { left: 48px; top: 30px; padding: 7px 26px 9px; font-size: 21px; }
+.fl section { left: 60px; bottom: 74px; width: 560px; }
+.fl h1 { font-size: 78px; line-height: 0.92; }
+.fl h1 + p { margin-top: 12px; font-size: 27px; line-height: 1.25; color: var(--color-slate-200); text-wrap: pretty; }
+.fl h2 { margin-top: 30px; font-size: 23px; color: var(--c-gold); }
+.fl-load { display: flex; gap: 12px; margin: 8px 0 0 -6px; }
+.fl-load .btn-secondary { padding: 10px 24px 12px; font-size: 22px; }
+.fl .fl-heavy { margin-top: 6px; font-size: 21px; color: var(--c-pink); }
+.fl .fl-go { margin: 14px 0 0; padding: 15px 52px 18px; font-size: 30px; }
+.fl .fl-facts { font-size: 24px; color: var(--color-slate-300); }
+.fl .fl-facts b { margin-right: 6px; font-size: 40px; font-weight: 600; color: var(--c-gold); }
+.fl .fl-facts b:not(:first-child) { margin-left: 26px; }
+.fl-end p + p { margin-top: 14px; font-size: 23px; line-height: 1.3; }
+.fl-end > div { display: flex; align-items: center; gap: 24px; margin-top: 12px; }
+.fl .fl-film { margin-top: 14px; padding: 8px 22px 10px; font-size: 20px; white-space: nowrap; }
+.fl-alt { position: absolute; left: 60px; top: 60px; z-index: 2; font-size: 34px; font-weight: 500; line-height: 1; text-shadow: var(--soot); font-variant-numeric: tabular-nums; }
+.fl-alt b { font-size: 92px; font-weight: 600; }
+.fl-alt small { display: block; margin-top: 4px; font-size: 24px; color: var(--color-slate-300); }
+.fl-caption { position: absolute; left: 50%; bottom: 60px; z-index: 2; transform: translateX(-50%); width: 900px; text-align: center; font-size: 32px; font-weight: 500; line-height: 1.15; text-shadow: var(--soot); text-wrap: balance; }
+.fl[data-phase='done'] .fl-caption { display: none; }

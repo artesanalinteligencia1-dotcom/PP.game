@@ -13,6 +13,8 @@ export interface Trip {
   seed: number
   /** who never flies again */
   out: Partial<Record<CrewId, string>>
+  /** the character the player chose, while they can still fly */
+  you?: CrewId
   depart: (crew: [CrewId, CrewId]) => void
   report: (o: CrewedOutcome) => void
   abandon: () => void

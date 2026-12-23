@@ -66,7 +66,7 @@ export function validateCampaign(raw: unknown): CampaignState {
   if (!Array.isArray(c.history)) fail('history')
   return {
     version: 1,
-    profile: { name: p.name.slice(0, 40), title: p.title, level: p.level },
+    profile: { name: p.name.slice(0, 40), title: p.title, level: p.level, ...(CREW_IDS.includes(p.who as CrewId) && { who: p.who }) },
     fundsM: c.fundsM,
     prestige: c.prestige,
     trust: { agency: c.trust.agency, commercial: c.trust.commercial, foundation: c.trust.foundation },

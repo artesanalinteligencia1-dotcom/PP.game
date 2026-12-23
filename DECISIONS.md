@@ -162,3 +162,13 @@
 - **People pay in prestige and trust, things pay in money.** Saving Nina and Tito barely covers the ship; leaving them
   behind for the station's light earns four times more, once. The choice has to hurt.
 - **Losing everyone does not end the career**: only the crewed contracts close.
+
+## The start: a film, a face, a road (2026-12-22)
+- **The story comes before the organisation.** The first screen used to be a form (name, title, level) and a list of contracts;
+  the owner found it dull and wordy. Now the film says who they are, what the job is and what can be lost, in 47 seconds.
+- **You play one of the four instead of typing a name.** The person you choose is the one who speaks to you as "you" in the
+  workshop and the one selected for crewed flights. Alternative: keep an optional name; rejected, it is one more form.
+- **What is missing is said by people, inside the picture**, not by a panel of advice next to it.
+- **Cords mean two things and nothing else.** As frames, buttons and dividers they were decoration, so nobody could read them
+  as the thread that ties two lives. Everything else became ink.
+- **Formulas left the panels** and stay in the tooltips and in Learn: one sentence for each panel while playing.

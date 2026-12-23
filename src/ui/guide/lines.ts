@@ -4,7 +4,7 @@ import type { Rank } from '../../engine/score'
 import type { DesignReport, Requirement, RequirementResult, ResourceKey, ReviewItem, Scenario } from '../../engine/types'
 import { instruments } from '../../engine/catalog/components'
 import { t, type StringKey } from '../../i18n'
-import { CAUSE_TEXT, REQUIREMENT_LABEL, fmt, localName, message } from '../../i18n/en'
+import { CAUSE_TEXT, REQUIREMENT_LABEL, fmt, localName, message, requirementAmount } from '../../i18n/en'
 import type { TabId } from '../../store/game'
 import type { GuideMood } from './robots'
 
@@ -125,16 +125,8 @@ export function resultsLines(causes: Cause[]): HintLine[] {
 
 export const TUTORIAL: { id: string; tab: TabId; mood: GuideMood }[] = [
   { id: 'welcome', tab: 'mission', mood: 'happy' },
-  { id: 'story', tab: 'mission', mood: 'explaining' },
-  { id: 'friends', tab: 'mission', mood: 'happy' },
-  { id: 'investors', tab: 'mission', mood: 'explaining' },
-  { id: 'mission', tab: 'mission', mood: 'explaining' },
-  { id: 'payload', tab: 'payload', mood: 'explaining' },
-  { id: 'spacecraft', tab: 'spacecraft', mood: 'explaining' },
-  { id: 'orbit', tab: 'orbit', mood: 'explaining' },
-  { id: 'comms', tab: 'comms', mood: 'explaining' },
-  { id: 'review', tab: 'review', mood: 'thinking' },
-  { id: 'end', tab: 'review', mood: 'happy' },
+  { id: 'friends', tab: 'mission', mood: 'explaining' },
+  { id: 'end', tab: 'mission', mood: 'happy' },
 ]
 
 /** The tab where each kind of requirement is met. */
@@ -160,24 +152,11 @@ export const REQUIREMENT_TAB: Record<Requirement['kind'], TabId> = {
 export const BRIEFED_SCENARIOS = ['earth_watch', 'andean_eye', 'station_resupply', 'storm_tracker', 'lunar_pathfinder', 'lagrange_observatory', 'mars_orbiter', 'mars_stranded', 'mars_oxygen', 'sandbox']
 
 export const requirementLine = (q: RequirementResult) => {
-  const target = typeof q.target === 'number' ? fmt(q.target, 1) : localName(String(q.target))
-  return `${q.met ? '✔' : '○'} ${REQUIREMENT_LABEL[q.kind]} ${target}`
+  return `${q.met ? '✔' : '○'} ${REQUIREMENT_LABEL[q.kind]} ${requirementAmount(q.kind, q.target)}`
 }
 
 const briefWhat = (scenario: Scenario) =>
   BRIEFED_SCENARIOS.includes(scenario.id) ? t(('brief.' + scenario.id + '.what') as StringKey) : t(('scenario.' + scenario.id + '.objective') as StringKey)
-
-/** The briefing Kuntur gives the first time a mission opens: what it is about, what to deliver, where to start. */
-export function missionBriefing(scenario: Scenario, report: DesignReport): HintLine[] {
-  const name = t(('scenario.' + scenario.id + '.name') as StringKey)
-  const must = report.requirements.filter((q) => !q.optional).map(requirementLine).join(' · ')
-  const known = BRIEFED_SCENARIOS.includes(scenario.id)
-  return [
-    { title: t('guide.brief.what', { mission: name }), text: briefWhat(scenario), mood: 'explaining', tab: null },
-    { title: t('guide.brief.deliver'), text: must, mood: 'thinking', tab: null },
-    { title: t('guide.brief.start'), text: known ? t(('brief.' + scenario.id + '.how') as StringKey) : t('guide.brief.startGeneric'), mood: 'happy', tab: 'payload' },
-  ]
-}
 
 export interface Question {
   id: string
@@ -190,6 +169,7 @@ export interface Question {
 export function questionsFor(scenario: Scenario, report: DesignReport, tab: TabId): Question[] {
   const q = (id: string, text: string, tabTo: TabId | null = null): Question => ({ id, label: t(('guide.q.' + id) as StringKey), text, tab: tabTo })
   const list: Question[] = [q('what', briefWhat(scenario))]
+  if (tab === 'mission' && BRIEFED_SCENARIOS.includes(scenario.id)) list.push(q('how', t(('brief.' + scenario.id + '.how') as StringKey), 'payload'))
   const next = designHints(report, tab)[0]
   list.push(q('next', next.title + '. ' + next.text, next.tab))
   if (tab === 'mission' || tab === 'review') list.push(q('investors', t('guide.a.investors')))

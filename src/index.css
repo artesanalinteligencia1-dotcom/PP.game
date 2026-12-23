@@ -71,10 +71,11 @@ body {
 
 /* =====================================================================================
  * Art direction (owner, 2026-12-22): "boxes and buttons look too standard; give it mystery, even terror".
- * The whole game speaks in quipu, like its crewed missions (src/ui/moon/moon.css): night, soot, and cords dyed with
- * q'olle flower (what you can do, what you win), cochineal (danger) and indigo (cold, information).
- * A panel is sticks lashed at the corners; a button is a loop that tightens; a choice is a hand-cut scrap.
- * The cords are drawn by art/ui/cords.py. `.hud` on the stage switches it on over every screen.
+ * Night, soot, and a pen: a panel is a frame ruled by hand, a button is one stroke of the brush under the word, a
+ * choice is a hand-cut scrap (drawn by art/ui/ink.py). Dyes: q'olle flower (what you can do, what you win),
+ * cochineal (danger), indigo (cold, information).
+ * Cords mean one thing only (owner, 2026-12-22, "I still don't get the ropes"): the red thread is the person tied to
+ * you, and in the crewed missions the cord that burns is what you have left. Never a frame, a button or a line.
  * ===================================================================================== */
 :root {
   --c-bg: #0a0810;
@@ -106,7 +107,7 @@ body {
   .hud-panel, .mc-card, .log-card {
     position: relative;
     border: 15px solid transparent;
-    border-image: url(assets/ui/frame-cotton.svg) 30 / 24px / 5px round;
+    border-image: url(assets/ui/ink-cotton.svg) 30 / 24px / 5px round;
     background: var(--c-panel) padding-box;
     background-clip: padding-box;
     color: var(--c-cream);
@@ -121,7 +122,7 @@ body {
   .mc-card { padding: 8px 10px 10px; }
   .mc-card > .hud-label:first-child { display: block; font-size: 23px; }
 
-  /* a word with a loop around it: slack until you reach for it, then it tightens */
+  /* a word on one stroke of the brush */
   .btn-primary, .btn-secondary {
     position: relative;
     isolation: isolate;
@@ -129,39 +130,47 @@ body {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    margin: 3px 6px;
     background: none;
     border: 0;
     font-family: var(--font-hud);
-    color: var(--c-cream);
     transition: color 0.15s;
   }
-  .btn-primary, .btn-secondary { margin: 3px 6px; }
-  .btn-primary { font-weight: 600; font-size: 19px; }
-  .btn-secondary { font-weight: 500; font-size: 17px; }
+  .btn-primary { font-weight: 600; font-size: 19px; color: #1a0f08; }
+  .btn-secondary { font-weight: 500; font-size: 17px; color: var(--c-cream); }
   .btn-primary::before, .btn-secondary::before {
     content: '';
     position: absolute;
-    inset: -4px -6px;
+    inset: -3px -9px;
     z-index: -1;
-    background: url(assets/ui/loop-gold.svg) center / 100% 100% no-repeat;
-    transition: transform 0.2s cubic-bezier(0.3, 1.7, 0.5, 1);
+    background: url(assets/ui/brush-gold.svg) center / 100% 100% no-repeat;
+    transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
-  .btn-secondary::before { background-image: url(assets/ui/loop-cotton.svg); opacity: 0.62; }
-  .btn-primary::after, .btn-secondary::after { content: ''; position: absolute; inset: 5px 4px; z-index: -2; background: rgb(10 8 16 / 0.72); border-radius: 45% / 50%; box-shadow: 0 0 10px 6px rgb(10 8 16 / 0.72); }
-  .btn-primary:hover:not(:disabled), .btn-secondary:hover:not(:disabled), .btn-secondary[aria-pressed='true'] { color: #fff; }
-  .btn-primary:hover:not(:disabled)::before { background-image: url(assets/ui/loop-red-tight.svg); transform: scale(0.98, 0.94); }
-  .btn-secondary:hover:not(:disabled)::before, .btn-secondary[aria-pressed='true']::before { background-image: url(assets/ui/loop-gold-tight.svg); opacity: 1; transform: scale(0.98, 0.94); }
-  .btn-primary:active:not(:disabled)::before, .btn-secondary:active:not(:disabled)::before { transform: scale(0.93, 0.84); }
+  .btn-secondary::before { background-image: url(assets/ui/brush-dark.svg); }
+  .btn-primary:hover:not(:disabled) { color: #fff; }
+  .btn-primary:hover:not(:disabled)::before { background-image: url(assets/ui/brush-red.svg); transform: scale(1.03, 1.06); }
+  .btn-secondary:hover:not(:disabled) { color: #ffd98a; }
+  .btn-secondary:hover:not(:disabled)::before { transform: scale(1.03, 1.06); }
+  .btn-secondary[aria-pressed='true'] { color: #1a0f08; }
+  .btn-secondary[aria-pressed='true']::before { background-image: url(assets/ui/brush-gold.svg); }
+  .btn-primary:active:not(:disabled)::before, .btn-secondary:active:not(:disabled)::before { transform: scale(0.97, 0.9); }
   .btn-primary:disabled, .btn-secondary:disabled { color: var(--color-slate-500); cursor: not-allowed; }
-  .btn-primary:disabled::before { background-image: url(assets/ui/loop-cotton.svg); opacity: 0.35; }
+  .btn-primary:disabled::before { background-image: url(assets/ui/brush-dark.svg); }
+  .btn-secondary:disabled::before { opacity: 0.5; }
   .btn-primary:focus-visible, .btn-secondary:focus-visible { outline: 2px dashed var(--c-cyan); outline-offset: 7px; }
   .reduce-motion :is(.btn-primary, .btn-secondary)::before { transition: none; }
+
+  /* sound and settings: two small drawings that stay out of the way */
+  .corner { width: 40px; height: 40px; padding: 8px; color: var(--c-cream); opacity: 0.6; filter: drop-shadow(0 0 5px #07050b); transition: opacity 0.15s; }
+  .corner svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .corner:is(:hover, :focus-visible) { opacity: 1; color: #ffd98a; }
+  .corner:focus-visible { outline: 2px dashed var(--c-cyan); outline-offset: 1px; }
 
   /* behind every screen: the pad at night, almost swallowed */
   .mc-grid { background: radial-gradient(ellipse 80% 70% at 60% 35%, rgb(26 17 30 / 0.95), var(--c-bg)); }
 
   /* Story moments: someone speaks from the archive, from inside the dark */
-  .log-card { border-image-source: url(assets/ui/frame-gold.svg); background: radial-gradient(ellipse 90% 90% at 40% 30%, #1d1420, #0a0810) padding-box; background-clip: padding-box; box-shadow: 0 0 90px 30px rgb(7 5 11 / 0.85); }
+  .log-card { border-image-source: url(assets/ui/ink-gold.svg); background: radial-gradient(ellipse 90% 90% at 40% 30%, #1d1420, #0a0810) padding-box; background-clip: padding-box; box-shadow: 0 0 90px 30px rgb(7 5 11 / 0.85); }
   .log-head { height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-family: var(--font-hud); font-size: 18px; font-weight: 500; color: var(--c-gold); }
   .log-dot { width: 7px; height: 7px; border-radius: 50%; background: #ffd28a; box-shadow: 0 0 0 2px #ff7a28, 0 0 14px 4px rgb(255 122 40 / 0.6); }
   .log-title { font-family: var(--font-hud); font-weight: 600; font-size: 30px; line-height: 1.12; color: var(--c-cream); }
@@ -173,11 +182,8 @@ body {
 .hud h1 b, .hud h2 b { font-weight: 600; }
 /* no two corners alike: scraps cut by hand */
 .hud .rounded-xl, .hud .rounded-2xl, .hud .rounded-lg, .hud .rounded-md, .hud .rounded { border-radius: var(--cut); }
-/* a card is a patch sewn on by hand; the thread takes the colour of what it says */
-.hud .border:is(.rounded-xl, .rounded-2xl, .rounded-lg):not(input, select, textarea) { border-image: url(assets/ui/stitch-cotton.svg) 16 / 13px / 6px round; }
-.hud .border:is(.rounded-xl, .rounded-2xl, .rounded-lg):is(.border-sky-400, .border-emerald-500, .border-emerald-500\/40, .border-amber-400, .border-amber-400\/50), .hud button.border:is(.rounded-xl, .rounded-lg):hover:not(:disabled) { border-image-source: url(assets/ui/stitch-gold.svg); }
-.hud .border:is(.rounded-xl, .rounded-2xl, .rounded-lg):is(.border-rose-500, .border-rose-500\/40, .border-rose-500\/60) { border-image-source: url(assets/ui/stitch-red.svg); }
-.hud .border:is(.rounded-xl, .rounded-2xl, .rounded-lg):is(.border-sky-500\/30, .border-sky-500\/40) { border-image-source: url(assets/ui/stitch-blue.svg); }
+/* a card is a scrap of dark paper: its edge only speaks up when it is chosen or in trouble */
+.hud button.border:is(.rounded-xl, .rounded-lg) { border-width: 2px; }
 .hud .text-\[10px\] { font-size: 14px; line-height: 1.25; }
 .hud .text-\[11px\] { font-size: 15px; line-height: 1.3; }
 .hud .text-\[12px\], .hud .text-\[13px\] { font-size: 16px; line-height: 1.3; }
@@ -194,35 +200,29 @@ body {
 /* Larger body text in the workshop: small grey text is what made it look dated */
 .hud .design-body .text-xs { font-size: 16px; line-height: 1.35; }
 .hud .design-body .text-sm { font-size: 18px; line-height: 1.4; }
-/* a slider is a bead on a cord */
-.hud input[type='range'] { appearance: none; height: 22px; background: url(assets/ui/cord-cotton.svg) center / 57px 14px repeat-x; cursor: grab; }
+/* a slider is a bead on a pen line */
+.hud input[type='range'] { appearance: none; height: 22px; background: url(assets/ui/rule-cotton.svg) center / 100% 8px no-repeat; cursor: grab; }
 .hud input[type='range']::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f6dca0, #c98f22 55%, #7a4f10); border: 2px solid #08060c; }
 .hud input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #c98f22; border: 2px solid #08060c; }
 .hud input[type='range']:focus-visible { outline: 2px dashed var(--c-cyan); outline-offset: 4px; }
 .hud { scrollbar-color: var(--c-line) transparent; }
 .hud ::selection { background: #9c1b2a; color: #fff; }
 
-/* the four who fly (src/ui/hub/CrewCord.tsx): lamps on one cord; the lost one hangs from a cut thread, in the dark */
-.crew-cord { margin-top: 22px; }
-.crew-cord ul { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 18px; margin-top: 6px; padding-top: 14px; }
-.crew-cord ul::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: url(assets/ui/cord-cotton.svg) 0 0 / 57px 100% repeat-x; }
-.crew-cord li { position: relative; display: flex; align-items: center; gap: 4px; padding-top: 14px; }
-.crew-line { position: absolute; left: 50px; top: -3px; width: 5px; height: 38px; background: repeating-linear-gradient(160deg, #e0596a 0 2px, #a51d2d 2px 5px); border-radius: 3px; box-shadow: 0 0 0 2px var(--c-bg); }
-.crew-cord figure { flex: none; width: 104px; height: 112px; margin: 0; overflow: hidden; isolation: isolate; background: radial-gradient(ellipse 62% 66% at 50% 60%, #e2b06c 0, #7c4a26 44%, #1c0f14 76%, #07050b 100%); mask-image: radial-gradient(ellipse 54% 56% at 50% 50%, #000 58%, transparent 100%); }
-.crew-cord figure img { width: 100%; height: 100%; object-fit: cover; object-position: top; mix-blend-mode: multiply; }
-.crew-cord li > div { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-.crew-cord strong { font-size: 22px; font-weight: 600; color: var(--c-cream); }
-.crew-cord span { font-size: 17px; color: var(--c-dim); }
-.crew-knots { display: flex; margin-top: 4px; }
-.crew-knots i { width: 20px; height: 27px; background: url(assets/ui/knot-gold.svg) center / contain no-repeat; }
-.crew-cord li[data-out] .crew-line { height: 17px; transform: rotate(7deg); transform-origin: top; border-radius: 3px 3px 60% 20%; }
-.crew-cord li[data-out] .crew-line::after { content: ''; position: absolute; left: -5px; top: 15px; width: 13px; height: 9px; background: conic-gradient(from 140deg at 50% 0, transparent 0 12deg, #a51d2d 12deg 20deg, transparent 20deg 34deg, #e0596a 34deg 40deg, transparent 40deg 58deg, #a51d2d 58deg 66deg, transparent 66deg); }
-.crew-cord li[data-out] figure { transform: translateY(5px) rotate(-3deg); filter: grayscale(1) brightness(0.42); }
-.crew-cord li[data-out] strong { color: var(--c-dim); }
-.crew-cord em { font-size: 17px; font-style: normal; color: var(--c-pink); }
-.crew-cord em small { display: block; font-size: 15px; color: var(--c-dim); }
-.crew-cord p { margin-top: 8px; font-size: 17px; color: var(--c-dim); }
-.crew-cord p b { font-weight: 600; color: var(--c-gold); }
+/* the four who fly (src/ui/hub/CrewRow.tsx): the lamp of whoever is lost stays out */
+.crew-row { margin-top: 22px; }
+.crew-row ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 18px; margin-top: 6px; }
+.crew-row li { display: flex; align-items: center; gap: 4px; }
+.crew-row figure { flex: none; width: 104px; height: 112px; margin: 0; overflow: hidden; isolation: isolate; background: radial-gradient(ellipse 62% 66% at 50% 60%, #e2b06c 0, #7c4a26 44%, #1c0f14 76%, #07050b 100%); mask-image: radial-gradient(ellipse 54% 56% at 50% 50%, #000 58%, transparent 100%); }
+.crew-row figure img { width: 100%; height: 100%; object-fit: cover; object-position: top; mix-blend-mode: multiply; }
+.crew-row li > div { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.crew-row strong { font-size: 22px; font-weight: 600; color: var(--c-cream); }
+.crew-row span { font-size: 17px; color: var(--c-dim); }
+.crew-row li[data-out] figure { filter: grayscale(1) brightness(0.42); }
+.crew-row li[data-out] strong { color: var(--c-dim); }
+.crew-row em { font-size: 17px; font-style: normal; color: var(--c-pink); }
+.crew-row em small { display: block; font-size: 15px; color: var(--c-dim); }
+.crew-row p { margin-top: 8px; font-size: 17px; color: var(--c-dim); }
+.crew-row p b { font-weight: 600; color: var(--c-gold); }
 
 /* "Show me": the section that fixes the problem pulses in gold */
 .focus-pulse { animation: focus-pulse 0.95s ease-in-out 3; }
@@ -232,7 +232,7 @@ body {
 /* ---------- Flight deck (src/ui/flight) ---------- */
 .deck-font { font-family: var(--font-hud); }
 .deck-bar { background: linear-gradient(rgb(7 5 11 / 0.96), rgb(7 5 11 / 0.82)); border-bottom: 1px solid var(--c-line); }
-.deck-panel { border: 11px solid transparent; border-image: url(assets/ui/frame-cotton.svg) 30 / 18px / 4px round; background: rgb(13 10 18 / 0.86) padding-box; background-clip: padding-box; pointer-events: auto; }
+.deck-panel { border: 11px solid transparent; border-image: url(assets/ui/ink-cotton.svg) 30 / 18px / 4px round; background: rgb(13 10 18 / 0.86) padding-box; background-clip: padding-box; pointer-events: auto; }
 .deck-head { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 4px; }
 .deck-head h2 { font-family: var(--font-hud); font-size: 20px; font-weight: 600; color: var(--c-gold); }
 .deck-btn { font-family: var(--font-hud); font-size: 17px; font-weight: 500; padding: 4px 11px 5px; border: 1px solid var(--c-line); background: rgb(24 18 26 / 0.85); color: var(--c-cream); border-radius: var(--cut); transition: border-color 0.15s, color 0.15s; }

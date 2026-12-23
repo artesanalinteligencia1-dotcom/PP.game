@@ -105,7 +105,6 @@ export function BootScreen({ onStart }: { onStart: () => void }) {
               </p>
             </>
           )}
-          <p className="boot-small">{t('boot.disclaimer')}</p>
       </div>
     </main>
   )

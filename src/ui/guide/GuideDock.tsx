@@ -41,8 +41,8 @@ export function GuideDock() {
   const mood = line?.mood ?? content.mood
   const count = content.lines.length
   const badge = content.badge ?? 0
-  // story moments (the tutorial and each mission's briefing) arrive as a transmission: a wider card with a title
-  const story = !answer && (content.id.startsWith('tutorial') || content.id.startsWith('briefing'))
+  // the tutorial arrives as a transmission: a wider card with a title
+  const story = !answer && content.id.startsWith('tutorial')
   // a story moment takes the stage like a modal transmission (nothing underneath is half covered); hints stay docked
   const modal = story && open && !!line
   return (
@@ -67,7 +67,7 @@ export function GuideDock() {
         <div role="dialog" aria-label={name} className={`log-card pointer-events-auto relative ${modal ? 'w-[620px]' : 'mb-6 w-[470px]'} text-[15px] leading-relaxed`}>
           <div className="log-head">
             <span className="log-dot" aria-hidden="true" />
-            <span>{story ? t(content.id.startsWith('tutorial') ? 'guide.dock.transmission' : 'guide.dock.briefing') : name}</span>
+            <span>{story ? t('guide.dock.transmission') : name}</span>
             {!answer && (content.progress || count > 1) && <span className="text-[12px] tracking-wider text-[#8a8f98]">{content.progress ?? t('guide.dock.count', { i: index + 1, n: count })}</span>}
             <button type="button" onClick={() => setOpen(false)} className="ml-auto px-1 text-lg text-[#8a8f98] hover:text-white" aria-label={t('guide.dock.close')}>
               ×

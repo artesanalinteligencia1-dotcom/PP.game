@@ -4,8 +4,9 @@ import { useTeam } from '../store/team'
 import { useOnline } from '../store/online'
 import { useGuideContent } from '../store/guide'
 import { useSettings } from '../store/settings'
-import { TUTORIAL, designHints, designMood, missionBriefing, questionsFor } from './guide/lines'
-import { TabContext } from './tabs/TabContext'
+import { TUTORIAL, designHints, designMood, questionsFor } from './guide/lines'
+import { pointAt } from './guide/pointAt'
+import { TabVoice } from './team/TeamTalk'
 import { useMusic } from '../audio/audio'
 import { SpacecraftSprite } from './spacecraft/SpacecraftSprite'
 import { evaluateDesign } from '../engine/evaluate'
@@ -14,7 +15,6 @@ import { getScenario } from '../engine/catalog'
 import type { Design } from '../engine/types'
 import { useGame, type TabId } from '../store/game'
 import { Dashboard } from './Dashboard'
-import { Disclaimer } from './components'
 import { CommsTab } from './tabs/CommsTab'
 import { MissionTab } from './tabs/MissionTab'
 import { OrbitTab } from './tabs/OrbitTab'
@@ -37,7 +37,6 @@ function useDesignGuide(report: ReturnType<typeof evaluateDesign>, tab: TabId, s
   const t = useT()
   const guideOn = useSettings((s) => s.guide)
   const tutorialDone = useSettings((s) => s.tutorialDone)
-  const briefed = useSettings((s) => s.briefed)
   const setSetting = useSettings((s) => s.set)
   const [step, setStep] = useState(0)
   const tutorial = guideOn && !tutorialDone
@@ -49,8 +48,6 @@ function useDesignGuide(report: ReturnType<typeof evaluateDesign>, tab: TabId, s
   const s = TUTORIAL[Math.min(step, TUTORIAL.length - 1)]
   const last = step >= TUTORIAL.length - 1
   const hints = designHints(report, tab)
-  // the first time each mission opens (after the tutorial), Kuntur says what it is really about
-  const briefing = !tutorial && guideOn && !briefed.includes(scenario.id)
   const tabLabel = (id: TabId) => t(TABS.find((x) => x.id === id)!.label)
   const questions = questionsFor(scenario, report, tab).map((q) => ({
     label: q.label,
@@ -69,15 +66,6 @@ function useDesignGuide(report: ReturnType<typeof evaluateDesign>, tab: TabId, s
           secondary: last ? undefined : { label: t('guide.tutorial.skip'), run: finish },
           back: step > 0 ? { label: t('guide.tutorial.back'), run: () => go(step - 1) } : undefined,
         }
-      : briefing
-      ? {
-          id: 'briefing-' + scenario.id,
-          mood: 'explaining',
-          forceOpen: true,
-          lines: missionBriefing(scenario, report).map((l) => ({ title: l.title, text: l.text, mood: l.mood })),
-          primary: { label: t('guide.brief.ok'), run: () => setSetting('briefed', [...briefed, scenario.id]) },
-          questions,
-        }
       : {
           id: 'design',
           mood: designMood(report),
@@ -95,20 +83,6 @@ function useDesignGuide(report: ReturnType<typeof evaluateDesign>, tab: TabId, s
           questions,
         },
   )
-}
-
-/** After "Show me": scroll to the section that fixes the problem and make it pulse, so the next step is obvious. */
-function pointAt(focus?: string) {
-  if (!focus) return
-  window.setTimeout(() => {
-    const el = document.querySelector<HTMLElement>(`[data-focus="${focus}"]`)
-    if (!el) return
-    el.scrollIntoView({ block: 'center', behavior: document.querySelector('.reduce-motion') ? 'auto' : 'smooth' })
-    el.classList.remove('focus-pulse')
-    void el.offsetWidth
-    el.classList.add('focus-pulse')
-    window.setTimeout(() => el.classList.remove('focus-pulse'), 3000)
-  }, 550)
 }
 
 export function DesignScreen({ design }: { design: Design }) {
@@ -141,10 +115,8 @@ export function DesignScreen({ design }: { design: Design }) {
           <div className="min-w-0 pb-3">
             <button type="button" data-sound="back" onClick={exit} className="hud-label hover:text-white">
               {mode === 'campaign' ? t('design.back.career') : t('design.back.missions')}
-              {mode === 'campaign' && <span className="ml-3 text-orange-300">{t('design.contract')}</span>}
             </button>
-            <h1 className="mt-1.5 truncate font-display text-[40px] leading-none">{tx(`scenario.${scenario.id}.name`, scenario.name)}</h1>
-            <p className="mt-1.5 truncate text-[15px] text-slate-400">{tx(`scenario.${scenario.id}.tagline`, scenario.tagline)}</p>
+            <h1 className="mt-1.5 truncate pb-1.5 font-display text-[40px] leading-none">{tx(`scenario.${scenario.id}.name`, scenario.name)}</h1>
           </div>
           <nav className="ml-auto flex shrink-0 items-end gap-1" aria-label={t('design.steps')}>
             {TABS.map((tabItem, i) => (
@@ -172,15 +144,8 @@ export function DesignScreen({ design }: { design: Design }) {
         <aside className="order-last">
           {/* fits the stage above the corner buttons; the meters scroll inside if a mission needs more rows */}
           <div className="hud-panel sticky top-28 flex max-h-[586px] flex-col p-4">
-            <p className="hud-label mb-2 shrink-0">{t('design.spacecraftBudgets')}</p>
-            <div className="mb-2 flex shrink-0 items-center gap-3 border-b border-white/10 pb-2">
-              <div className="rounded-xl bg-black/40 p-0.5" title={t('design.spacecraftTitle')}>
-                <SpacecraftSprite design={design} size={58} />
-              </div>
-              <div className="min-w-0 text-xs text-slate-400">
-                <div className="font-display text-sm font-semibold text-slate-200">{t('design.spacecraftHeading')}</div>
-                <div className="line-clamp-2">{t('design.spacecraftDesc')}</div>
-              </div>
+            <div className="mx-auto mb-1 shrink-0" title={t('design.spacecraftTitle')}>
+              <SpacecraftSprite design={design} size={132} />
             </div>
             <div className="stage-scroll -mr-2 min-h-0 overflow-y-auto pr-2">
               <Dashboard report={report} designKey={designKey} values={values} />
@@ -188,7 +153,7 @@ export function DesignScreen({ design }: { design: Design }) {
           </div>
         </aside>
         <main ref={body} className="design-body min-w-0">
-          <TabContext tab={tab} report={report} scenarioId={scenario.id} />
+          {tab !== 'mission' && <TabVoice tab={tab} report={report} />}
           {tab === 'mission' && <MissionTab scenario={scenario} report={report} design={design} />}
           {tab === 'payload' && <PayloadTab design={design} scenario={scenario} report={report} />}
           {tab === 'spacecraft' && <SpacecraftTab design={design} report={report} />}
@@ -196,9 +161,6 @@ export function DesignScreen({ design }: { design: Design }) {
           {tab === 'comms' && <CommsTab design={design} report={report} />}
           {tab === 'review' && <ReviewTab report={report} design={design} scenario={scenario} />}
           <OnlineReviewHost design={design} report={report} scenario={scenario} />
-          <div className="mt-8 border-t border-slate-800 pt-3">
-            <Disclaimer />
-          </div>
         </main>
       </div>
     </div>

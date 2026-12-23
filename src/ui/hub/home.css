@@ -1,5 +1,5 @@
-/* The main menu is one hanging cord: every choice is a knot on it. Behind it, the launch pad on a night with fog.
-   Someone stands under the lamp, some of the time. */
+/* The main menu: a list of words over the launch pad on a night with fog; the one you are about to choose gets a stroke
+   of the brush. Someone stands under the lamp, some of the time. */
 .home { position: relative; height: 100%; overflow: hidden; color: var(--c-cream); background: #07050b; font-family: var(--font-hud); }
 .home-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(7 5 11 / 0.94) 12%, rgb(7 5 11 / 0.72) 34%, transparent 62%), radial-gradient(ellipse 80% 90% at 66% 62%, transparent 40%, rgb(7 5 11 / 0.85)); }
 .home-fog { position: absolute; inset: auto -40% 0; height: 46%; pointer-events: none; background:
@@ -13,37 +13,24 @@
 @keyframes home-lamp { 0%, 39.4%, 40.6%, 41.1%, 42.6%, 71.4%, 72%, 73.2%, 100% { opacity: 1; } 39.8%, 40.4%, 41.4%, 42.2%, 71.7%, 72.3%, 72.9% { opacity: 0.06; } }
 @keyframes home-figure { 0%, 41.3% { opacity: 0; } 41.4%, 72.4% { opacity: 1; } 72.5%, 100% { opacity: 0; } }
 
-/* the cord, hung from above the screen */
-.home-cord { position: absolute; left: 74px; top: -20px; width: 14px; background: url(../../assets/ui/rope-cotton.svg) 0 0 / 14px 57px repeat-y; filter: drop-shadow(0 0 5px #07050b); }
-.home-cord::after { content: ''; position: absolute; left: 50%; bottom: -40px; width: 40px; height: 54px; transform: translateX(-50%); background: url(../../assets/ui/knot-cotton.svg) center / contain no-repeat; }
-.home-name { position: absolute; left: 118px; top: 56px; }
+.home-name { position: absolute; left: 92px; top: 66px; }
 .home-name svg:not([width='0']) { filter: url(#ink) drop-shadow(0 0 14px #07050b); }
 .home-name p { margin-top: 10px; font-size: 29px; font-weight: 500; line-height: 1; color: var(--c-gold); text-shadow: var(--soot); }
-.home-nav { position: absolute; left: 60px; top: 226px; width: 640px; }
-.home-nav h2 { margin: 0 0 6px 58px; font-size: 24px; color: var(--c-gold); }
-.home-knot { position: relative; display: flex; align-items: center; width: 100%; height: 54px; padding: 0 0 12px 58px; text-align: left; font-size: 30px; font-weight: 500; line-height: 1; color: var(--color-slate-300); text-shadow: var(--soot); outline: none; transition: color 0.15s; }
-.home-nav[data-many] .home-knot { height: 50px; }
-.home-knot i { position: absolute; left: 6px; top: 50%; width: 30px; height: 40px; background: url(../../assets/ui/knot-cotton.svg) center / contain no-repeat; transform: translateY(-46%); filter: brightness(0.72); transition: transform 0.2s cubic-bezier(0.3, 1.8, 0.5, 1); }
-/* the red thread that runs from the cord to the word you are about to choose */
-.home-knot::before { content: ''; position: absolute; left: 24px; bottom: 1px; height: 14px; width: calc(58px + var(--w, 190px)); background: url(../../assets/ui/cord-red.svg) 0 0 / 57px 14px repeat-x; clip-path: inset(0 100% 0 0); transition: clip-path 0.28s cubic-bezier(0.3, 0, 0.1, 1); }
-.home-knot small { margin-left: 22px; font-size: 20px; font-weight: 400; color: var(--color-slate-400); opacity: 0; transition: opacity 0.2s; white-space: nowrap; }
-.home-knot[data-primary] { color: var(--c-gold); font-weight: 600; font-size: 36px; }
-.home-knot[data-primary] i { background-image: url(../../assets/ui/knot-gold.svg); filter: none; }
-.home-knot:is(:hover, :focus-visible) { color: #fff; }
-.home-knot:is(:hover, :focus-visible)::before { clip-path: inset(0); }
-.home-knot:is(:hover, :focus-visible) i { background-image: url(../../assets/ui/knot-red.svg); filter: none; transform: translateY(-46%) scale(1.22) rotate(-8deg); }
-.home-knot:is(:hover, :focus-visible) small { opacity: 1; }
-/* one red thread at a time: the mouse wins over where the keyboard was left */
-.home-nav:has(.home-knot:hover) .home-knot:focus-visible:not(:hover)::before { clip-path: inset(0 100% 0 0); }
-.home-nav:has(.home-knot:hover) .home-knot:focus-visible:not(:hover) small { opacity: 0; }
-
-.home-program { position: absolute; right: 48px; bottom: 74px; width: 300px; text-align: right; text-shadow: var(--soot); }
-.home-program dl { display: flex; justify-content: flex-end; gap: 34px; padding-top: 16px; background: url(../../assets/ui/cord-cotton.svg) 0 0 / 57px 14px repeat-x; }
-.home-program dt { font-size: 18px; color: var(--color-slate-300); }
-.home-program dd { font-size: 34px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
-.home-program p { margin-top: 10px; font-size: 19px; line-height: 1.3; color: var(--color-slate-300); }
-.home-program p + p { margin-top: 4px; font-size: 16px; color: var(--color-slate-400); }
-.home-note { position: absolute; left: 118px; bottom: 22px; font-size: 16px; color: var(--color-slate-400); text-shadow: var(--soot); }
+.home-nav { position: absolute; left: 66px; top: 240px; width: 760px; }
+.home-nav h2 { margin: 0 0 8px 28px; font-size: 24px; color: var(--c-gold); }
+.home-word { display: flex; align-items: center; width: max-content; max-width: 100%; height: 53px; text-align: left; font-size: 31px; font-weight: 500; line-height: 1; color: var(--color-slate-200); text-shadow: var(--soot); outline: none; }
+.home-word span { position: relative; isolation: isolate; flex: none; padding: 5px 34px 9px 28px; white-space: nowrap; }
+.home-word span::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url(../../assets/ui/brush-red.svg) center / 100% 100% no-repeat; clip-path: inset(0 100% 0 0); transition: clip-path 0.2s cubic-bezier(0.3, 0, 0.1, 1); }
+.home-word small { flex: none; margin-left: 14px; font-size: 21px; font-weight: 400; color: var(--color-slate-300); opacity: 0; transition: opacity 0.2s; white-space: nowrap; }
+.home-word[data-primary] { height: 64px; font-weight: 600; font-size: 40px; color: var(--c-gold); }
+.home-word:is(:hover, :focus-visible) { color: #fff; }
+.home-word:is(:hover, :focus-visible) span { text-shadow: none; }
+.home-word:is(:hover, :focus-visible) span::before { clip-path: inset(0); }
+.home-word:is(:hover, :focus-visible) small { opacity: 1; }
+/* one stroke at a time: the mouse wins over where the keyboard was left */
+.home-nav:has(.home-word:hover) .home-word:focus-visible:not(:hover) span::before { clip-path: inset(0 100% 0 0); }
+.home-nav:has(.home-word:hover) .home-word:focus-visible:not(:hover) small { opacity: 0; }
+.home-note { position: absolute; left: 94px; bottom: 22px; font-size: 16px; color: var(--color-slate-400); text-shadow: var(--soot); }
 
 /* the first screen: a match in the dark */
 .boot { position: relative; height: 100%; overflow: hidden; display: grid; place-items: center; text-align: center; background: #07050b; font-family: var(--font-hud); color: var(--c-cream); }
@@ -52,9 +39,8 @@
 .boot h1 { display: flex; justify-content: center; filter: url(#ink); }
 .boot .boot-name { margin-top: 16px; font-size: 34px; font-weight: 500; color: var(--c-gold); }
 .boot .boot-fuse { position: relative; width: 300px; height: 14px; margin: 46px auto 0; background: linear-gradient(#4b4038, #4b4038) center / 100% 2px no-repeat; }
-.boot .boot-fuse i { position: absolute; left: 0; top: 0; height: 100%; background: url(../../assets/ui/cord-gold.svg) 0 0 / 57px 14px repeat-x; transition: width 0.7s; }
+.boot .boot-fuse i { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(var(--c-gold), var(--c-gold)) center / 100% 3px no-repeat; transition: width 0.7s; }
 .boot .boot-fuse i::after { content: ''; position: absolute; right: -5px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #ffd28a; box-shadow: 0 0 0 2px #ff7a28, 0 0 16px 6px rgb(255 122 40 / 0.6); }
 .boot .boot-go { margin-top: 24px; font-size: 25px; }
-.boot .boot-small { margin-top: 60px; font-size: 16px; color: var(--color-slate-400); }
 @media (prefers-reduced-motion: reduce) { .home-fog, .home-lamp, .home-figure { animation: none; } }
 .reduce-motion :is(.home-fog, .home-lamp, .home-figure) { animation: none; }

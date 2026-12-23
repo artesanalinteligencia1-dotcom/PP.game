@@ -1,0 +1,33 @@
+/* The team talks: a picture of the four, with the light on the one who speaks. */
+@property --x { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --y { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+.talk { position: relative; aspect-ratio: 1280 / 700; margin-bottom: 20px; overflow: hidden; background: top / 100% auto no-repeat; clip-path: polygon(0 0, 100% 1.2%, 99.5% 100%, 0.6% 98.8%); transition: --x 0.45s ease-out, --y 0.45s ease-out; }
+.talk::before { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 52%, rgb(7 5 11 / 0.93) 86%), radial-gradient(ellipse 21% 38% at var(--x) calc(var(--y) + 8%), transparent 40%, rgb(7 5 11 / 0.72) 100%); }
+.talk[data-calm]::before { background: linear-gradient(transparent 56%, rgb(7 5 11 / 0.9) 88%); }
+.talk-faces button { position: absolute; width: 16.5%; height: 40%; transform: translate(-50%, -32%); outline: none; }
+/* the name, over the head: a mark in ink when there is something pending */
+.talk-faces span:not(.sr-only) { position: absolute; left: 50%; bottom: 92%; transform: translateX(-50%); white-space: nowrap; font-size: 22px; font-weight: 500; line-height: 1; color: var(--color-slate-300); text-shadow: var(--soot); transition: color 0.2s; }
+.talk-faces button[data-bad] span:not(.sr-only)::before { content: ''; display: inline-block; width: 13px; height: 13px; margin-right: 8px; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; background: var(--c-gold); box-shadow: 0 0 12px 3px rgb(224 169 58 / 0.6); }
+.talk-faces button[data-bad='stop'] span:not(.sr-only)::before { background: var(--c-pink); box-shadow: 0 0 12px 3px rgb(217 56 74 / 0.8); }
+.talk-faces button:is(:hover, :focus-visible) span:not(.sr-only) { color: #fff; }
+.talk-faces button[aria-pressed='true'] span:not(.sr-only) { color: var(--c-gold); font-weight: 600; }
+.talk-faces button:focus-visible span:not(.sr-only) { outline: 2px dashed var(--c-cyan); outline-offset: 5px; }
+.talk-words { position: absolute; inset: auto 34px 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 28px; text-shadow: var(--soot); animation: talk-in 0.35s both; }
+@keyframes talk-in { from { opacity: 0; } }
+.talk-line { font-size: 33px; font-weight: 600; line-height: 1.08; color: var(--c-cream); text-wrap: balance; }
+.talk-try { font-size: 21px; line-height: 1.25; color: var(--color-slate-200); text-wrap: pretty; }
+.talk-words > .talk-show { grid-area: 1 / 2 / span 2; }
+.btn-primary.talk-show { margin: 0 8px; padding: 9px 34px 11px; font-size: 22px; }
+
+.talk-strip { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; align-items: center; gap: 6px 18px; margin-bottom: 18px; padding: 4px 22px 4px 4px; background: linear-gradient(90deg, rgb(224 169 58 / 0.13), transparent 80%); }
+.talk-strip[data-bad='stop'] { --warm: #e08a72; --mid: #6d1c22; background: linear-gradient(90deg, rgb(217 56 74 / 0.24), transparent 80%); }
+.talk-strip figure { width: 116px; height: 116px; overflow: hidden; isolation: isolate; background: radial-gradient(ellipse 62% 66% at 50% 62%, var(--warm, #e2b06c) 0, var(--mid, #7c4a26) 44%, #1c0f14 78%, #0a0810 100%); mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 52%, transparent 100%); }
+.talk-strip img { width: 100%; height: 130%; object-fit: cover; object-position: top; mix-blend-mode: multiply; }
+.talk-strip .talk-line { font-size: 26px; }
+.talk-strip .talk-try { margin-top: 3px; font-size: 19px; }
+.talk-strip .talk-show { margin-top: 8px; padding: 4px 22px 6px; font-size: 18px; }
+.talk-strip ul { max-width: 270px; font-size: 18px; line-height: 1.3; }
+.talk-strip li { color: #f3cc78; }
+.talk-strip li[data-bonus] { color: var(--color-slate-400); }
+.talk-strip li[data-met] { color: #9fdcae; }
+.reduce-motion :is(.talk, .talk-words) { animation: none; transition: none; }

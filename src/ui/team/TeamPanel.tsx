@@ -55,7 +55,14 @@ export function TeamPanel({ design, report, scenario }: { design: Design; report
   const me = useOnline((s) => s.me)
   const setOnlineHolder = useOnline((s) => s.setHolder)
   const [shown, setShown] = useState<Role | null>(null)
+  const [open, setOpen] = useState(false)
 
+  if (!team && !room && !open)
+    return (
+      <button type="button" className="btn-secondary px-6 py-2" onClick={() => setOpen(true)}>
+        {t('team.invite')}
+      </button>
+    )
   if (!team)
     return (
       <Section title={t('team.title')} hint={t('team.hint')}>

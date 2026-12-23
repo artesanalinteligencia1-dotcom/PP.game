@@ -1,3 +1,4 @@
+import { profileName } from '../../engine/campaign'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { audio, useMuted, useVolumes, type Bus } from '../../audio/audio'
 import { GAME_NAME } from '../../brand'
@@ -77,9 +78,9 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
   const importSave = async (file: File) => {
     try {
       const c = parseSaveFile(await file.text())
-      if (campaign && !window.confirm(t('settings.replaceConfirm', { current: `${campaign.profile.title} ${campaign.profile.name}`, incoming: `${c.profile.title} ${c.profile.name}` }))) return
+      if (campaign && !window.confirm(t('settings.replaceConfirm', { current: profileName(campaign.profile), incoming: profileName(c.profile) }))) return
       loadCampaignState(c)
-      setSaveMsg(t('settings.loaded', { name: `${c.profile.title} ${c.profile.name}` }))
+      setSaveMsg(t('settings.loaded', { name: profileName(c.profile) }))
     } catch (e) {
       setSaveMsg((e as Error).message)
     }

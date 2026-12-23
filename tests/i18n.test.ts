@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { parseVtt } from '../src/ui/video/RealStory'
 import en from '../src/i18n/strings/en.json'
 import es from '../src/i18n/strings/es.json'
 import { translate, translateMsg } from '../src/i18n'
@@ -9,7 +11,6 @@ import { getScenario, scenarios } from '../src/engine/catalog/scenarios'
 import { ROUTES } from '../src/engine/catalog/routes'
 import { BOOSTERS, FAIRINGS, ROCKET_ENGINES, ROCKET_TANKS } from '../src/engine/catalog/rocketParts'
 import { ROCKET_ISSUE_CODES } from '../src/engine/rocket'
-import { INTRO_SEGMENTS, buildCues, cueAt } from '../src/i18n/introCaptions'
 
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
 const tables: Record<string, Record<string, string>> = { es }
@@ -84,17 +85,18 @@ describe('i18n tables', () => {
   })
 })
 
-describe('intro captions', () => {
-  const texts = INTRO_SEGMENTS.map((_, i) => (es as Record<string, string>)[`intro.caption.${i}`])
-  it('cues are short, ordered and do not overlap', () => {
-    const cues = buildCues(texts)
-    expect(cues.every((c) => c.words.length <= 4 && c.end > c.start)).toBe(true)
-    for (let i = 1; i < cues.length; i++) expect(cues[i].start).toBeGreaterThanOrEqual(cues[i - 1].end)
-  })
-  it('keeps every word of the translation and finds the cue at a given time', () => {
-    const cues = buildCues(texts)
-    expect(cues.flatMap((c) => c.words.map((w) => w.word)).join(' ')).toBe(texts.join(' '))
-    expect(cueAt(cues, 0)).toBeNull()
-    expect(cueAt(cues, cues[0].start + 0.01)?.words[0].word).toBe('Arequipa,')
-  })
+describe('the opening film', () => {
+  // the words are short enough to read at a glance, in order, and the last knocks have none
+  for (const lang of ['en', 'es']) {
+    it(`${lang} subtitles fit the picture`, () => {
+      const cues = parseVtt(readFileSync(`public/videos/opening.${lang}.vtt`, 'utf8'))
+      expect(cues.length).toBeGreaterThanOrEqual(10)
+      for (const [i, c] of cues.entries()) {
+        expect(c.end, c.text).toBeGreaterThan(c.start)
+        expect(c.text.length / (c.end - c.start), c.text).toBeLessThan(20) // letters a second
+        if (i) expect(c.start).toBeGreaterThanOrEqual(cues[i - 1].end)
+      }
+      expect(cues.at(-1)!.end).toBeLessThan(43.5)
+    })
+  }
 })

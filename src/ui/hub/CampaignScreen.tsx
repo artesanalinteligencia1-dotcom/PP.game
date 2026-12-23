@@ -1,229 +1,216 @@
-import { useMsg } from '../../i18n'
-import { ACT_FILMS, RealStoryButton } from '../video/RealStory'
-import { useState } from 'react'
+// The career: the road with its missions, one of them open at the bottom. Money matters (investors, technology,
+// launchers) wait in the institute, one button away: they are not what the game starts with.
+import { useEffect, useState } from 'react'
 import { useMusic } from '../../audio/audio'
-import { CONTRACTS, INVESTORS, TECH, availableLaunchers, canBuyTech, contractStatus, pendingContracts, trustMultiplier, type InvestorId } from '../../engine/campaign'
+import { CONTRACTS, INVESTORS, TECH, availableLaunchers, canBuyTech, contractStatus, pendingContracts, trustMultiplier, type InvestorId, type Level } from '../../engine/campaign'
 import { canDepart } from '../../engine/crewed'
+import { CREW_IDS } from '../../engine/moon'
 import { getLauncher } from '../../engine/catalog'
 import { fmt } from '../../i18n/en'
+import { useMsg, useT, useTx, type StringKey } from '../../i18n'
 import { useGame } from '../../store/game'
-import { Disclaimer, Pill } from '../components'
-import { CrewCord } from './CrewCord'
-import { ProfileDialog } from './ProfileDialog'
-import { useT, useTx, type StringKey } from '../../i18n'
-
-const ACT_KEY: Record<number, StringKey> = {
-  0: 'campaign.act.0',
-  1: 'campaign.act.1',
-  2: 'campaign.act.2',
-  3: 'campaign.act.3',
-  4: 'campaign.act.4',
-}
-const CLIENT_ICON: Record<string, string> = { agency: '🏛️', commercial: '💼', foundation: '🌱', self: '🔧' }
+import { Disclaimer } from '../components'
+import { FACE } from '../moon/faces'
+import { CrewRow } from './CrewRow'
+import { Journey, nextStop } from './Journey'
 
 export function CampaignScreen() {
+  const [institute, setInstitute] = useState(false)
+  useMusic('design')
+  return institute ? <Institute onBack={() => setInstitute(false)} /> : <Road onInstitute={() => setInstitute(true)} />
+}
+
+function Purse() {
+  const c = useGame((s) => s.campaign)!
+  const t = useT()
+  return (
+    <span className="way-purse">
+      <b title={t('campaign.funds.tip')}>${fmt(c.fundsM, 1)} M</b>
+      <span title={t('campaign.prestige.tip')}>
+        <b>{c.prestige}</b> {t('career.bill.prestige')}
+      </span>
+    </span>
+  )
+}
+
+function Road({ onInstitute }: { onInstitute: () => void }) {
   const c = useGame((s) => s.campaign)!
   const go = useGame((s) => s.go)
   const startContract = useGame((s) => s.startContract)
+  const last = useGame((s) => s.lastReward)
+  const [id, setId] = useState(() => nextStop(c))
+  const t = useT()
+  const tx = useTx()
+  const msg = useMsg()
+  const k = CONTRACTS.find((q) => q.id === id)!
+  const status = contractStatus(c, k)
+  const crewed = k.kind === 'crewed'
+  const leave = crewed ? canDepart(c, k) : null
+  const before = pendingContracts(c, k)
+  const rec = c.completed[k.id]
+  const canTech = TECH.some((x) => !c.unlocked.includes(x.id) && canBuyTech(c, x).ok)
+
+  const locked = () => {
+    if (k.kind === 'preview') return t('campaign.contract.comingLater')
+    if (before.length) return t('campaign.contract.completePrevious', { names: before.map((b) => tx(`contract.${b.id}.title`, b.title)).join(', ') })
+    if (k.requires.prestige && c.prestige < k.requires.prestige) return t('campaign.contract.needsPrestige', { prestige: k.requires.prestige })
+    return t('campaign.contract.completeAct1', { count: k.requires.act1Completed ?? 0 })
+  }
+  const facts = [
+    crewed && t('campaign.contract.ship', { cost: k.costM! }),
+    // a crewed mission already paid once pays half
+    k.paymentM > 0 && t(crewed ? 'campaign.contract.upTo' : 'campaign.contract.pays', { payment: crewed && rec && rec.best > 0 ? k.paymentM / 2 : k.paymentM }),
+    rec && crewed && rec.best > 0 && t('campaign.contract.knots', { n: rec.best }),
+    rec && !crewed && t('campaign.contract.best', { best: rec.best, rank: t(`results.rank.${rec.rank}` as StringKey) }),
+  ].filter(Boolean)
+
+  return (
+    <Journey c={c} selected={id} onSelect={setId}>
+      <nav className="way-top">
+        <button type="button" className="btn-secondary" onClick={() => go('home')}>
+          {t('way.menu')}
+        </button>
+        <ul className="way-crew" aria-label={t('campaign.crew.title')}>
+          {CREW_IDS.map((who) => (
+            <li key={who} data-you={c.profile.who === who || undefined} data-out={!!c.crew.out[who] || undefined} title={t(`moon.crew.${who}`)}>
+              <img src={FACE[who]} alt={t(`moon.crew.${who}`)} />
+            </li>
+          ))}
+        </ul>
+        <Purse />
+        <button type="button" className="btn-secondary" onClick={onInstitute} data-new={canTech || undefined}>
+          {t('way.institute')}
+        </button>
+      </nav>
+      <section className="way-stop-card" data-s={status}>
+        <div>
+          {last && (
+            <p className="way-last" data-bad={last.fundsM < 0 || last.prestige < 0 || undefined}>
+              {tx(`contract.${last.contractId}.title`, last.contractTitle)}: {last.fundsM >= 0 ? '+' : '−'}${fmt(Math.abs(last.fundsM), 1)} M, {last.prestige < 0 ? '−' : '+'}
+              {Math.abs(last.prestige)} {t('career.bill.prestige')}. {last.notes.map((n) => msg(n)).join(' ')}
+            </p>
+          )}
+          <h1>{tx(`contract.${k.id}.title`, k.title)}</h1>
+          <p title={k.note && tx(`contract.${k.id}.note`, k.note)}>{tx(`contract.${k.id}.blurb`, k.blurb)}</p>
+        </div>
+        <div className="way-go">
+          {status === 'locked' ? (
+            <p>{locked()}</p>
+          ) : (
+            <>
+              {facts.length > 0 && <small>{facts.join(', ')}</small>}
+              <button type="button" className="btn-primary open-big" disabled={leave?.ok === false} onClick={() => startContract(k.id)}>
+                {leave?.why ? msg(leave.why) : crewed ? t('campaign.contract.pickCrew') : status === 'completed' ? t('campaign.contract.flyAgain') : t('campaign.contract.accept')}
+              </button>
+            </>
+          )}
+        </div>
+      </section>
+    </Journey>
+  )
+}
+
+const LEVELS: Level[] = ['cadet', 'researcher', 'director']
+
+function Institute({ onBack }: { onBack: () => void }) {
+  const c = useGame((s) => s.campaign)!
   const buyTech = useGame((s) => s.buyTech)
   const setProfile = useGame((s) => s.setProfile)
   const resetCampaign = useGame((s) => s.resetCampaign)
-  const lastReward = useGame((s) => s.lastReward)
-  const [editing, setEditing] = useState(false)
   const t = useT()
   const msg = useMsg()
   const tx = useTx()
-  useMusic('design')
-  const launchersNow = availableLaunchers(c)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('[role="dialog"]')) return
+      e.stopPropagation()
+      onBack()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [onBack])
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-6">
-      <header className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => go('home')} className="text-sm text-slate-400 hover:text-slate-100">
-          {t('campaign.back')}
+      <header className="flex items-center gap-4">
+        <button type="button" onClick={onBack} className="btn-secondary px-6 py-2">
+          {t('way.back')}
         </button>
-        <h1 className="text-2xl font-semibold">
-          {t('campaign.institute', { title: c.profile.title, name: c.profile.name })}
-        </h1>
-        <Pill tone="sky">{t(`profile.level.${c.profile.level}` as StringKey)}</Pill>
-        <button type="button" onClick={() => setEditing(true)} className="text-xs text-slate-400 hover:text-slate-100">
-          {t('campaign.editProfile')}
-        </button>
-        <div className="ml-auto flex gap-4 font-display text-lg">
-          <span title={t('campaign.funds.tip')}>{t('campaign.funds.val', { funds: fmt(c.fundsM, 1) })}</span>
-          <span title={t('campaign.prestige.tip')}>{t('campaign.prestige.val', { prestige: c.prestige })}</span>
-        </div>
+        <h1 className="mr-auto text-3xl font-semibold">{t('way.institute')}</h1>
+        <Purse />
       </header>
 
-      {lastReward && (
-        <section className={`mt-4 rounded-xl border p-3 text-sm ${lastReward.fundsM < 0 || lastReward.prestige < 0 ? 'border-rose-500/40 bg-rose-500/10' : 'border-emerald-500/40 bg-emerald-500/10'}`}>
-          <span className="font-semibold">{tx(`contract.${lastReward.contractId}.title`, lastReward.contractTitle)}:</span> {lastReward.fundsM >= 0 ? '+' : '−'}${fmt(Math.abs(lastReward.fundsM), 1)} M ·{' '}
-          {lastReward.prestige < 0 ? `−${-lastReward.prestige} ${t('career.bill.prestige')}` : t('campaign.reward.prestige', { prestige: lastReward.prestige })}
-          {lastReward.notes.map((n) => (
-            <span key={JSON.stringify(n)} className="ml-2 text-slate-300">
-              · {msg(n)}
-            </span>
-          ))}
-        </section>
-      )}
+      <CrewRow c={c} />
 
-      <section className="mt-5 grid gap-3 sm:grid-cols-3">
-        {(Object.keys(INVESTORS) as InvestorId[]).map((id) => (
-          <div key={id} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm">
-            <div className="flex justify-between">
-              <span className="font-semibold">
-                {CLIENT_ICON[id]} {tx(`investor.${id}.name`, INVESTORS[id].name)}
-              </span>
-              <span className="font-mono text-xs text-slate-400">
-                {t('campaign.investor.pays', { mult: trustMultiplier(c.trust[id]).toFixed(2) })}
-              </span>
+      <section className="mt-7">
+        <h2 className="hud-label">{t('way.investors')}</h2>
+        <div className="mt-2 grid gap-4 sm:grid-cols-3">
+          {(Object.keys(INVESTORS) as InvestorId[]).map((id) => (
+            <div key={id} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+              <div className="flex justify-between text-lg">
+                <strong>{tx(`investor.${id}.name`, INVESTORS[id].name)}</strong>
+                <span className="text-slate-400">{t('campaign.investor.pays', { mult: trustMultiplier(c.trust[id]).toFixed(2) })}</span>
+              </div>
+              <div className="mt-1 h-2 overflow-hidden bg-slate-800" title={t('campaign.investor.trust', { trust: c.trust[id] })}>
+                <div className="h-full bg-amber-400" style={{ width: `${c.trust[id]}%` }} />
+              </div>
+              <p className="mt-1.5 text-sm text-slate-400">{tx(`investor.${id}.wants`, INVESTORS[id].wants)}</p>
             </div>
-            <div className="mt-1 h-1.5 overflow-hidden rounded bg-slate-800" title={t('campaign.investor.trust', { trust: c.trust[id] })}>
-              <div className="h-full bg-amber-400" style={{ width: `${c.trust[id]}%` }} />
-            </div>
-            <p className="mt-1 text-xs text-slate-400">{tx(`investor.${id}.wants`, INVESTORS[id].wants)}</p>
-          </div>
-        ))}
+          ))}
+        </div>
       </section>
 
-      <CrewCord c={c} />
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section className="space-y-6">
-          {[0, 1, 2, 3, 4].map((act) => {
-            const list = CONTRACTS.filter((k) => k.act === act)
-            if (!list.length) return null
+      <section className="mt-7">
+        <h2 className="hud-label">{t('campaign.tech.title')}</h2>
+        <ul className="mt-2 grid gap-4 sm:grid-cols-2">
+          {TECH.map((x) => {
+            const owned = c.unlocked.includes(x.id)
+            const check = canBuyTech(c, x)
             return (
-              <div key={act}>
-                <div className="flex flex-wrap items-center gap-3">
-                  <h2 className="hud-label">{t(ACT_KEY[act])}</h2>
-                  <RealStoryButton id={ACT_FILMS[act]} label={t(`video.name.${ACT_FILMS[act]}` as StringKey)} className="px-2 py-0.5 text-[12px]" />
+              <li key={x.id} className={`flex items-center gap-3 rounded-lg border p-3 ${owned ? 'border-emerald-500/40' : 'border-slate-700'} ${x.available || owned ? '' : 'opacity-60'}`}>
+                <div className="min-w-0 flex-1">
+                  <strong className="text-lg">{tx(`tech.${x.id}.name`, x.name)}</strong>
+                  <p className="text-sm text-slate-400">{tx(`tech.${x.id}.description`, x.description)}</p>
                 </div>
-                <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                  {list.map((k) => {
-                    const status = contractStatus(c, k)
-                    const rec = c.completed[k.id]
-                    const crewed = k.kind === 'crewed'
-                    const leave = crewed ? canDepart(c, k) : null
-                    const before = pendingContracts(c, k)
-                    return (
-                      <div
-                        key={k.id}
-                        className={`rounded-xl border p-4 ${status === 'locked' ? `${crewed ? 'border-rose-500/40' : 'border-slate-800'} bg-slate-950/40 opacity-70` : crewed ? 'border-rose-500/60 bg-slate-900/70' : status === 'completed' ? 'border-emerald-500/40 bg-slate-900/70' : 'border-sky-500/50 bg-slate-900/70'}`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="font-display text-lg font-semibold">{tx(`contract.${k.id}.title`, k.title)}</span>
-                          <span title={k.client === 'self' ? t('campaign.contract.ownProject') : tx(`investor.${k.client}.name`, INVESTORS[k.client].name)}>{CLIENT_ICON[k.client]}</span>
-                        </div>
-                        <p className="mt-1 text-sm text-slate-400">{tx(`contract.${k.id}.blurb`, k.blurb)}</p>
-                        {k.note && <p className="mt-1 text-xs italic text-slate-500">{tx(`contract.${k.id}.note`, k.note)}</p>}
-                        <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                          {crewed && <Pill tone="rose">{t('campaign.contract.crewed')}</Pill>}
-                          {crewed && <Pill>{t('campaign.contract.ship', { cost: k.costM! })}</Pill>}
-                          {k.paymentM > 0 && <Pill>{t(crewed ? 'campaign.contract.upTo' : 'campaign.contract.pays', { payment: k.paymentM })}</Pill>}
-                          {rec && crewed && rec.best > 0 && <Pill>{t('campaign.contract.half')}</Pill>}
-                          {rec && crewed && <Pill tone="emerald">{t('campaign.contract.knots', { n: rec.best })}</Pill>}
-                          {rec && !crewed && <Pill tone="emerald">{t('campaign.contract.best', { best: rec.best, rank: t(`results.rank.${rec.rank}` as StringKey) })}</Pill>}
-                          {status === 'locked' && (
-                            <Pill tone="rose">
-                              {k.kind === 'preview'
-                                ? t('campaign.contract.comingLater')
-                                : before.length
-                                  ? t('campaign.contract.completePrevious', { names: before.map((b) => tx(`contract.${b.id}.title`, b.title)).join(', ') })
-                                : k.requires.prestige && c.prestige < k.requires.prestige
-                                  ? t('campaign.contract.needsPrestige', { prestige: k.requires.prestige })
-                                  : k.requires.act1Completed
-                                    ? t('campaign.contract.completeAct1', { count: k.requires.act1Completed })
-                                    : null}
-                            </Pill>
-                          )}
-                        </div>
-                        {status !== 'locked' && (
-                          <button
-                            type="button"
-                            onClick={() => startContract(k.id)}
-                            disabled={leave?.ok === false}
-                            className="mt-3 btn-primary px-3 py-1.5 text-sm "
-                          >
-                            {leave?.why ? msg(leave.why) : crewed ? t('campaign.contract.pickCrew') : status === 'completed' ? t('campaign.contract.flyAgain') : t('campaign.contract.accept')}
-                          </button>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
+                {owned ? (
+                  <span className="text-amber-300">{t('campaign.tech.owned')}</span>
+                ) : check.ok ? (
+                  <button type="button" onClick={() => buyTech(x.id)} className="btn-primary shrink-0 px-5 py-2">
+                    {t('campaign.tech.unlockFor', { cost: x.costM })}
+                  </button>
+                ) : (
+                  <span className="max-w-40 text-right text-sm text-slate-400">{check.why && msg(check.why)}</span>
+                )}
+              </li>
             )
           })}
-        </section>
+        </ul>
+        <p className="mt-3 text-slate-400">
+          {t('campaign.launchers.title')}: {availableLaunchers(c).map((id) => tx(`component.${id}.name`, getLauncher(id).name)).join(', ')}.
+        </p>
+      </section>
 
-        <aside className="space-y-4">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-            <h2 className="hud-label">{t('campaign.tech.title')}</h2>
-            <p className="mt-1 text-xs text-slate-400">{t('campaign.tech.hint')}</p>
-            <ul className="mt-3 space-y-3">
-              {TECH.map((techItem) => {
-                const owned = c.unlocked.includes(techItem.id)
-                const check = canBuyTech(c, techItem)
-                const real = techItem.launcherId ? getLauncher(techItem.launcherId).realWorld : null
-                return (
-                  <li key={techItem.id} className={`rounded-lg border p-3 text-sm ${owned ? 'border-emerald-500/40' : techItem.available ? 'border-slate-700' : 'border-slate-800 opacity-60'}`}>
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="font-medium">{tx(`tech.${techItem.id}.name`, techItem.name)}</span>
-                      {owned ? <Pill tone="emerald">{t('campaign.tech.owned')}</Pill> : <Pill>{t('campaign.tech.act', { act: techItem.act })}</Pill>}
-                    </div>
-                    <p className="mt-1 text-xs text-slate-400">{tx(`tech.${techItem.id}.description`, techItem.description)}</p>
-                    {real && <p className="mt-1 text-[11px] text-sky-300/80">{t('campaign.realWorld', { real: tx(`component.${techItem.launcherId}.realWorld`, real) })}</p>}
-                    {!owned && (
-                      <button
-                        type="button"
-                        disabled={!check.ok}
-                        onClick={() => buyTech(techItem.id)}
-                        className="mt-3 btn-primary px-3 py-1 text-xs"
-                        title={check.why && msg(check.why)}
-                      >
-                        {check.ok ? t('campaign.tech.unlockFor', { cost: techItem.costM }) : check.why && msg(check.why)}
-                      </button>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-sm">
-            <h2 className="hud-label">{t('campaign.launchers.title')}</h2>
-            <ul className="mt-2 space-y-1 text-xs text-slate-300">
-              {launchersNow.map((id) => (
-                <li key={id}>• {tx(`component.${id}.name`, getLauncher(id).name)}</li>
-              ))}
-            </ul>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm(t('campaign.resetConfirm'))) resetCampaign()
-            }}
-            className="text-xs text-slate-500 hover:text-rose-300"
-          >
-            {t('campaign.resetBtn')}
+      <section className="mt-7 flex flex-wrap items-center gap-2">
+        <h2 className="hud-label mr-2">{t('way.level')}</h2>
+        {LEVELS.map((l) => (
+          <button key={l} type="button" aria-pressed={c.profile.level === l} title={t(`profile.level.${l}.hint`)} onClick={() => setProfile({ ...c.profile, level: l })} className="btn-secondary px-5 py-2">
+            {t(`profile.level.${l}`)}
           </button>
-        </aside>
-      </div>
-      <div className="mt-8">
+        ))}
+        <button
+          type="button"
+          onClick={() => {
+            if (window.confirm(t('campaign.resetConfirm'))) resetCampaign()
+          }}
+          className="ml-auto mr-28 text-sm text-slate-400 hover:text-rose-300"
+        >
+          {t('campaign.resetBtn')}
+        </button>
+      </section>
+      <div className="mt-6 pb-10">
         <Disclaimer />
       </div>
-      {editing && (
-        <ProfileDialog
-          title={t('campaign.editProfile')}
-          confirm={t('campaign.save')}
-          initial={c.profile}
-          onCancel={() => setEditing(false)}
-          onConfirm={(p) => {
-            setProfile(p)
-            setEditing(false)
-          }}
-        />
-      )}
     </main>
   )
 }

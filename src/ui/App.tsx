@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { toggleFullscreen } from '../platform/desktop'
 import { useGame } from '../store/game'
-import { useReducedMotion } from '../store/settings'
+import { useReducedMotion, useSettings } from '../store/settings'
 import { DesignScreen } from './DesignScreen'
 import { FlightScreen } from './FlightScreen'
 import { LaunchScreen } from './LaunchScreen'
@@ -13,7 +13,7 @@ import { CampaignScreen } from './hub/CampaignScreen'
 import { CrewedScreen } from './hub/CrewedScreen'
 import { FirstLightScreen } from './hub/FirstLightScreen'
 import { HomeScreen, MenuBackdrop } from './hub/HomeScreen'
-import { IntroScreen } from './hub/IntroScreen'
+import { Opening } from './hub/Opening'
 import { LearnScreen } from './hub/LearnScreen'
 import { GuideDock } from './guide/GuideDock'
 import { JoinRoom } from './online/OnlinePanel'
@@ -39,8 +39,10 @@ function CurrentScreen() {
       return campaign ? <CampaignScreen /> : <HomeScreen />
     case 'free':
       return <ScenarioSelect />
-    case 'intro':
-      return <IntroScreen />
+    case 'begin':
+      return <Opening />
+    case 'story':
+      return <Opening replay />
     case 'learn':
       return <LearnScreen />
     case 'firstlight':
@@ -68,7 +70,12 @@ export function App() {
   const openSettings = useGame((s) => s.openSettings)
   const reduce = useReducedMotion()
   const [booted, setBooted] = useState(false)
-  const start = useCallback(() => setBooted(true), [])
+  const start = useCallback(() => {
+    // the first time, the game starts with its story, not with a menu (a link to a room or a challenge goes first)
+    const g = useGame.getState()
+    if (!g.campaign && !useSettings.getState().openingSeen && !window.location.search && !window.location.hash) g.go('begin')
+    setBooted(true)
+  }, [])
 
   useEffect(() => startOnlinePush(), [])
 
@@ -131,11 +138,13 @@ export function App() {
               <button
                 type="button"
                 onClick={() => openSettings(true)}
-                className="btn-secondary h-9 w-9 text-sm"
+                className="corner"
                 aria-label={t('settings.title')}
                 title={t('settings.titleEsc')}
               >
-                ⚙
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3.2v3.1M12 17.7v3.2M3.2 12h3.1M17.8 12h3.1M5.8 5.9l2.1 2.1M16.1 16.2l2.2 2M18.3 5.7l-2.2 2.2M8 16.1l-2.2 2.2M12.1 7.2a4.8 4.8 0 1 0 .1 9.6 4.8 4.8 0 0 0-.1-9.6Z" />
+                </svg>
               </button>
             </div>
             )}

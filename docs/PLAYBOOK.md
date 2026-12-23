@@ -59,6 +59,7 @@ Explanations to the owner are in Spanish; code, docs and in-game text in English
 | Voiced countdown, farewells, SFX, early music tests, intro illustrations | ElevenLabs (credits, approved) | `src/assets/audio/`, `scripts/audio/prepare_launch_audio.py` |
 | Soundtrack (5 songs, female vocals; 1, 2, 5 in game) | ACE-Step 1.5 local, RTX 5060 Ti | `C:\Paulet\soundtrack`, `SONGS.md` (captions + lyrics) |
 | Intro (style A "Painted cinema", 31 s) | HyperFrames, `C:\Paulet\intro-a\build.mjs` (captions from narration timings) | `src/assets/video/intro.mp4` |
+| Opening film (47 s, in game since 2026-12-22) | Wan 2.2 in ComfyUI, ACE-Step, Gemini TTS, ffmpeg: `art/opening/` | `public/videos/opening.{es,en}.mp4` |
 | Trailer stills | owner, Gemini, from `C:\Paulet\trailer\PROMPTS_GEMINI.md` | `C:\Paulet\trailer\gemini` |
 | Trailer (54 s) | HyperFrames, `C:\Paulet\trailer-final\build.mjs` (one scene per shot, camera moves, titles, satellite) | `C:\Paulet\trailer_paulet.mp4` |
 | Teaser (23 s, second trailer) | HyperFrames `C:\Paulet\trailer-test` (3 Kling clips, style A titles, logo) | `C:\Paulet\teaser_paulet.mp4` (+ 720p) |

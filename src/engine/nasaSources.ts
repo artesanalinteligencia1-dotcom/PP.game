@@ -211,23 +211,3 @@ export const NASA_SOURCES: NasaSource[] = [
 ]
 
 export const nasaSource = (id: string) => NASA_SOURCES.find((s) => s.id === id)
-
-/** The sources behind each design tab (plus the mission's own: Mars data, landing, oxygen, aerobraking). */
-export function sourcesForTab(tab: string, scenarioId: string): string[] {
-  const byTab: Record<string, string[]> = {
-    mission: ['design-science-missions'],
-    payload: [],
-    spacecraft: ['se-handbook', 'glenn-rocket-eq'],
-    orbit: ['jpl-basics', 'nssdca-earth'],
-    comms: ['jpl-basics'],
-    review: ['se-handbook', 'mdl'],
-  }
-  const ids = [...(byTab[tab] ?? [])]
-  if (scenarioId.startsWith('mars')) {
-    if (tab === 'orbit') ids.push('nssdca-mars')
-    if (scenarioId === 'mars_orbiter' && (tab === 'orbit' || tab === 'mission')) ids.push('mro')
-    if (scenarioId === 'mars_stranded' && (tab === 'payload' || tab === 'mission')) ids.push('mars-edl')
-    if (scenarioId === 'mars_oxygen' && (tab === 'payload' || tab === 'mission')) ids.push('moxie')
-  }
-  return [...new Set(ids)]
-}

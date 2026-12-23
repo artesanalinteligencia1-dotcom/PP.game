@@ -96,7 +96,10 @@ export function LaunchScreen() {
           <dt className="text-[#8a8f98]">{t('launch.target')}</dt>
           <dd className="truncate">{tx(`component.${orbit.id}.name`, orbit.name)}</dd>
           <dt className="text-[#8a8f98]">{t('launch.plannedLife')}</dt>
-          <dd>{fmt(design.designLifeYears, 1)} yr</dd>
+          <dd>
+            {fmt(design.designLifeYears, 1)}
+            {t('mission.req.yr')}
+          </dd>
         </dl>
       </div>
       <div className="flex items-center gap-2 border-t border-[#3a3f47] px-3 py-2">

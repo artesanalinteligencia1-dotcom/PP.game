@@ -86,7 +86,7 @@ export function SoundingSequence({ result, running, onDone }: { result: Sounding
               : tText('sounding.caption.chute')
 
   return (
-    <div className="relative h-[480px] overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+    <div className="fl-sky">
       {use3D && (
         <Suspense fallback={null}>
           <SoundingScene3D T={T} tRef={tRef} result={result} />
@@ -165,16 +165,16 @@ export function SoundingSequence({ result, running, onDone }: { result: Sounding
           </text>
         )}
       </svg>
-      <div className="pointer-events-none absolute left-3 top-3 rounded-lg bg-slate-950/70 px-3 py-2 font-mono text-[11px] leading-5 text-slate-200">
-        <div className="font-display text-xs font-semibold text-amber-300">Paulet-1</div>
-        <div>{tText('launch.hud.alt', { alt: alt.toFixed(0) })}</div>
-        <div>{tText('launch.hud.vel', { vel: speed.toFixed(2) })}</div>
-        <div className="text-slate-400">{tText('sounding.hud.orbitNeeds')}</div>
-      </div>
       {running && (
-        <div className="absolute inset-x-3 bottom-3 rounded-lg bg-slate-950/75 px-3 py-2 text-sm text-slate-100" aria-live="polite">
-          {caption}
-        </div>
+        <>
+          <p className="fl-alt">
+            <b>{alt.toFixed(0)}</b> km
+            <small>{speed.toFixed(2)} km/s</small>
+          </p>
+          <p className="fl-caption" aria-live="polite">
+            {caption}
+          </p>
+        </>
       )}
     </div>
   )

@@ -101,14 +101,17 @@ export function Dashboard({ report, designKey, values }: { report: DesignReport;
   const warns = report.review.filter((r) => r.severity === 'warn').length
   const powerNeed = power.avgLoadW * (1 - power.eclipseFraction + power.eclipseFraction / 0.9)
 
-  const factorKey: StringKey = `dashboard.life.factor.${life.limitingFactor}` as StringKey
-  const factorText = t(factorKey)
+  const factorText = t(`dashboard.life.factor.${life.limitingFactor}` as StringKey)
+  // four numbers are enough to work with; another one shows up by itself when it is in trouble
+  const [all, setAll] = useState(false)
+  const dod = worst(report, (c) => c.startsWith('BATTERY') || c.startsWith('LONG'))
+  const late = worst(report, (_c, r) => r === 'schedule')
+  const short = worst(report, (_c, r) => r === 'life')
 
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-between">
-        <h2 className="hud-label">{t('dashboard.resources')}</h2>
-        <span className={`text-xs font-semibold ${errors ? 'text-rose-400' : warns ? 'text-amber-400' : 'text-emerald-400'}`}>
+      <div className="text-center">
+        <span className={`text-sm font-semibold ${errors ? 'text-rose-400' : warns ? 'text-amber-400' : 'text-emerald-400'}`}>
           {errors
             ? t(errors === 1 ? 'dashboard.status.blocking.one' : 'dashboard.status.blocking.other', { count: errors })
             : t('dashboard.status.launchable')}
@@ -135,16 +138,18 @@ export function Dashboard({ report, designKey, values }: { report: DesignReport;
         delta={deltas.power}
         deltaKey="power"
       />
-      <Meter
-        label={t('dashboard.dod.label')}
-        value={t('dashboard.dod.value', {
-          nominal: fmt(power.dodNominal * 100),
-          max: fmt(power.dodLimit * 100),
-        })}
-        fill={power.dodNominal / power.dodLimit}
-        severity={worst(report, (c) => c.startsWith('BATTERY') || c.startsWith('LONG'))}
-        tip={t('dashboard.dod.tip')}
-      />
+      {(all || dod !== 'ok') && (
+        <Meter
+          label={t('dashboard.dod.label')}
+          value={t('dashboard.dod.value', {
+            nominal: fmt(power.dodNominal * 100),
+            max: fmt(power.dodLimit * 100),
+          })}
+          fill={power.dodNominal / power.dodLimit}
+          severity={dod}
+          tip={t('dashboard.dod.tip')}
+        />
+      )}
       <Meter
         label={t('dashboard.data.label')}
         value={`${fmt(data.generatedGbDay, 1)} / ${fmt(data.downlinkGbDay, 1)} GB`}
@@ -163,24 +168,28 @@ export function Dashboard({ report, designKey, values }: { report: DesignReport;
         delta={deltas.cost}
         deltaKey="cost"
       />
-      <Meter
-        label={t('dashboard.schedule.label')}
-        value={`${fmt(schedule.devMonths, 1)} / ${fmt(schedule.deadlineMonths)} mo`}
-        fill={schedule.devMonths / schedule.deadlineMonths}
-        severity={worst(report, (_c, r) => r === 'schedule')}
-        tip={t('dashboard.schedule.tip')}
-        delta={deltas.schedule}
-        deltaKey="schedule"
-      />
-      <Meter
-        label={t('dashboard.life.label', { factor: factorText })}
-        value={`${fmt(life.lifeYears, 1)} / ${fmt(life.requiredYears, 1)} yr`}
-        fill={Math.min(1, life.lifeYears / life.requiredYears)}
-        severity={worst(report, (_c, r) => r === 'life')}
-        tip={t('dashboard.life.tip')}
-        delta={deltas.life}
-        deltaKey="life"
-      />
+      {(all || late !== 'ok') && (
+        <Meter
+          label={t('dashboard.schedule.label')}
+          value={`${fmt(schedule.devMonths, 1)} / ${fmt(schedule.deadlineMonths)} mo`}
+          fill={schedule.devMonths / schedule.deadlineMonths}
+          severity={late}
+          tip={t('dashboard.schedule.tip')}
+          delta={deltas.schedule}
+          deltaKey="schedule"
+        />
+      )}
+      {(all || short !== 'ok') && (
+        <Meter
+          label={t('dashboard.life.label', { factor: factorText })}
+          value={`${fmt(life.lifeYears, 1)} / ${fmt(life.requiredYears, 1)}${t('mission.req.yr')}`}
+          fill={Math.min(1, life.lifeYears / life.requiredYears)}
+          severity={short}
+          tip={t('dashboard.life.tip')}
+          delta={deltas.life}
+          deltaKey="life"
+        />
+      )}
       <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
         <div className="rounded-xl bg-white/[0.03] px-3 py-2" title={t('dashboard.science.tip')}>
           <div className="text-[11px] uppercase tracking-widest text-slate-500">{t('dashboard.science.label')}</div>
@@ -199,7 +208,10 @@ export function Dashboard({ report, designKey, values }: { report: DesignReport;
           <div className="font-display text-2xl font-semibold text-white">{fmt(risk.successProbability * 100)}%</div>
         </div>
       </div>
-      {values && (
+      <button type="button" aria-expanded={all} className="block w-full text-center text-sm text-slate-400 hover:text-white" onClick={() => setAll(!all)}>
+        {t(all ? 'dashboard.less' : 'dashboard.all')}
+      </button>
+      {all && values && (
         <div className="border-t border-white/10 pt-2.5">
           <ValuesBars values={values} />
         </div>

@@ -17,7 +17,7 @@ import { evaluateDesign } from '../engine/evaluate'
 import { goicocheaValues } from '../engine/values'
 import { analyseMission } from '../engine/report'
 import { scoreMission, type Rank } from '../engine/score'
-import { CAUSE_TEXT, END_REASON_LABEL, REQUIREMENT_LABEL, fmt, localName } from '../i18n/en'
+import { CAUSE_TEXT, END_REASON_LABEL, REQUIREMENT_LABEL, fmt, requirementAmount } from '../i18n/en'
 import { useGame } from '../store/game'
 import { challengeUrl, challengeVerdict, shareUrl } from '../store/share'
 import { Disclaimer, Pill } from './components'
@@ -184,8 +184,8 @@ export function ResultsScreen() {
                   <span className={q.met ? 'text-emerald-400' : q.optional ? 'text-slate-500' : 'text-rose-400'}>{q.met ? '✔' : q.optional ? '○' : '✘'}</span>
                   <span>
                     {q.optional && <Pill tone="violet">{t('mission.bonus')}</Pill>} {REQUIREMENT_LABEL[q.kind]}{' '}
-                    {typeof q.target === 'number' ? fmt(q.target, 1) : localName(String(q.target))}
-                    {typeof q.actual === 'number' && <span className="text-slate-500">{t('results.gotActual', { actual: fmt(q.actual, 1) })}</span>}
+                    {requirementAmount(q.kind, q.target)}
+                    {typeof q.actual === 'number' && <span className="text-slate-500">{t('results.gotActual', { actual: requirementAmount(q.kind, q.actual) })}</span>}
                   </span>
                 </li>
               ))}

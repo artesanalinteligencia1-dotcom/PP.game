@@ -10,6 +10,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 
 export type MusicStage = 'home' | 'design' | 'team' | 'pad' | 'launch' | 'flight' | 'decision' | 'results' | 'failure' | 'none'
 export type Sfx = 'countdown' | 'liftoff' | 'staging' | 'fairing' | 'deploy' | 'orbit' | 'explosion' | 'alert' | 'success' | 'failure' | 'knock'
+  | 'projector' | 'typewriter' | 'thud' | 'heartbeat' | 'stamp' | 'drop' | 'shutter' | 'switch'
 
 // Bundled audio files (hashed by Vite). Missing files are simply absent → no 404s.
 const MUSIC_FILES = import.meta.glob('../assets/audio/music/*.mp3', { eager: true, query: '?url', import: 'default' }) as Record<string, string>

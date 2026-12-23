@@ -1,3 +1,4 @@
+import { profileName } from '../../engine/campaign'
 import { useMemo, useState } from 'react'
 import { useMusic } from '../../audio/audio'
 import { G0, deltaV } from '../../engine/budget'
@@ -314,7 +315,7 @@ function PauletLesson() {
   const t = useT()
   const go = useGame((s) => s.go)
   const campaign = useGame((s) => s.campaign)
-  const director = campaign ? `${campaign.profile.title} ${campaign.profile.name}` : t('firstLight.defaultDirector')
+  const director = campaign ? profileName(campaign.profile) : t('firstLight.defaultDirector')
   const facts: [string, string][] = [
     [t('learn.paulet.tag.documented'), t('learn.paulet.fact.documented')],
     [t('learn.paulet.tag.account'), t('learn.paulet.fact.account')],

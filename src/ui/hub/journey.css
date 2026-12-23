@@ -1,0 +1,67 @@
+/* The road over four places, cut like the panels of a page. Coordinates are the 1440 × 810 stage. */
+.way { position: relative; height: 100%; min-height: 810px; overflow: hidden; background: #07050b; font-family: var(--font-hud); color: var(--c-cream); }
+.way-place { position: absolute; inset: 0; background-repeat: no-repeat; transition: filter 0.6s; }
+.way-place:nth-child(1) { left: 0; width: 330px; clip-path: polygon(0 0, 100% 0, 76% 100%, 0 100%); }
+.way-place:nth-child(2) { left: 258px; width: 574px; clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); }
+.way-place:nth-child(3) { left: 760px; width: 372px; clip-path: polygon(22% 0, 100% 0, 78% 100%, 0 100%); }
+.way-place:nth-child(4) { left: 1058px; width: 382px; clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%); }
+/* where you cannot go yet, it is night */
+.way-place[data-dark] { filter: grayscale(0.85) brightness(0.3); }
+.way-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(7 5 11 / 0.86), rgb(7 5 11 / 0.3) 20%, rgb(7 5 11 / 0.3) 58%, rgb(7 5 11 / 0.93) 78%, #07050b); }
+/* the introduction has two lines under each name: a darker sky for them */
+.way[data-intro] .way-shade { background: linear-gradient(rgb(7 5 11 / 0.94), rgb(7 5 11 / 0.82) 21%, rgb(7 5 11 / 0.16) 36%, rgb(7 5 11 / 0.2) 60%, rgb(7 5 11 / 0.93) 82%, #07050b); }
+.way-name { position: absolute; top: 92px; width: 230px; text-shadow: var(--soot); }
+.way-name[data-i='0'] { left: 40px; }
+.way-name[data-i='1'] { left: 368px; width: 380px; }
+.way-name[data-i='2'] { left: 872px; }
+.way-name[data-i='3'] { left: 1172px; }
+.way-name h2 { font-size: 40px; font-weight: 600; line-height: 1; }
+.way-name p { margin-top: 8px; font-size: 23px; line-height: 1.2; color: var(--color-slate-200); text-wrap: balance; }
+.way .way-film { margin: 6px 0 0 -8px; padding: 2px 14px 4px; font-size: 18px; opacity: 0.85; }
+
+.way-road { position: absolute; inset: 0; width: 1440px; height: 810px; pointer-events: none; fill: none; stroke-linecap: round; }
+.way-road .under { stroke: rgb(7 5 11 / 0.65); stroke-width: 9; }
+.way-road .ink { stroke: var(--c-cream); stroke-width: 3; stroke-dasharray: 2 11; opacity: 0.85; }
+/* while the road is introduced it is drawn from Arequipa to Mars */
+.way[data-intro] .way-road .ink { stroke-dasharray: 1; stroke-width: 3.5; animation: way-draw 3.2s cubic-bezier(0.4, 0, 0.3, 1) both; }
+.way[data-intro] .way-road .under { opacity: 0; }
+@keyframes way-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.way-dot { position: absolute; width: 17px; height: 17px; margin: -8px; border-radius: 47% 53% 50% 50%; background: var(--c-gold); box-shadow: 0 0 0 4px #07050b, 0 0 18px 5px rgb(224 169 58 / 0.45); animation: way-dot 0.4s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+@keyframes way-dot { from { transform: scale(0); } }
+.way[data-intro] footer { position: absolute; inset: auto 0 46px; }
+
+.way-stops { list-style: none; }
+.way-stops li { position: absolute; }
+.way-stop { position: absolute; left: -46px; top: -32px; width: 92px; height: 64px; color: var(--c-cream); text-shadow: var(--soot); outline: none; }
+.way-stop i { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; border: 3px solid var(--c-cream); background: #07050b; transition: transform 0.2s cubic-bezier(0.3, 1.7, 0.5, 1); }
+.way-stop span { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); width: max-content; max-width: 150px; font-size: 23px; font-weight: 600; line-height: 1.02; opacity: 0; transition: opacity 0.15s; pointer-events: none; z-index: 2; }
+.way-stop[data-s='completed'] i { background: var(--c-gold); border-color: #07050b; box-shadow: 0 0 0 2px var(--c-gold); }
+.way-stop[data-s='available'] i { border-color: var(--c-gold); box-shadow: 0 0 0 5px rgb(7 5 11 / 0.7), 0 0 26px 9px rgb(255 178 70 / 0.6); animation: way-wait 1.9s ease-in-out infinite; }
+.way-stop[data-crew][data-s='available'] i { border-color: var(--c-pink); box-shadow: 0 0 0 5px rgb(7 5 11 / 0.7), 0 0 26px 9px rgb(217 56 74 / 0.65); }
+.way-stop[data-crew][data-s='completed'] i { background: #a51d2d; box-shadow: 0 0 0 2px var(--c-pink); }
+.way-stop[data-s='locked'] i { width: 18px; height: 18px; margin: -9px; border-width: 2px; border-color: #8d8069; }
+.way-stop[data-s='available'] span, .way-stop:is(:hover, :focus-visible, [aria-current]) span { opacity: 1; }
+.way-stop:is(:hover, :focus-visible) i, .way-stop[aria-current] i { transform: scale(1.35); }
+.way-stop[aria-current] i { outline: 2px solid var(--c-cream); outline-offset: 5px; }
+.way-stop:focus-visible i { outline: 2px dashed var(--c-cyan); outline-offset: 7px; }
+@keyframes way-wait { 50% { filter: brightness(1.5); } }
+
+.way-top { position: absolute; inset: 20px 28px auto; display: flex; align-items: center; gap: 18px; }
+.way-top .btn-secondary { padding: 7px 24px 9px; font-size: 21px; }
+.way-top [data-new] { color: #ffd98a; }
+.way-crew { display: flex; margin-left: auto; }
+.way-crew li { position: relative; width: 54px; height: 56px; overflow: hidden; isolation: isolate; background: radial-gradient(ellipse 62% 66% at 50% 60%, #e2b06c 0, #7c4a26 46%, #1c0f14 80%); border-radius: 50%; margin-left: -4px; }
+.way-crew img { width: 100%; height: 150%; object-fit: cover; object-position: top; mix-blend-mode: multiply; }
+.way-crew li[data-you] { box-shadow: 0 0 0 3px var(--c-gold); z-index: 1; }
+.way-crew li[data-out] { filter: grayscale(1) brightness(0.35); }
+.way-purse { display: flex; gap: 22px; align-items: baseline; font-size: 21px; color: var(--color-slate-300); text-shadow: var(--soot); }
+.way-purse b { font-size: 29px; font-weight: 600; color: var(--c-cream); font-variant-numeric: tabular-nums; }
+
+.way-stop-card { position: absolute; inset: auto 40px 34px; display: flex; align-items: flex-end; justify-content: space-between; gap: 60px; min-height: 140px; padding-right: 110px; text-shadow: var(--soot); }
+.way-stop-card h1 { font-size: 54px; line-height: 0.95; }
+.way-stop-card h1 + p { margin-top: 10px; max-width: 720px; font-size: 25px; line-height: 1.25; color: var(--color-slate-300); text-wrap: pretty; }
+.way-last { margin-bottom: 12px; font-size: 21px; color: var(--c-gold); }
+.way-last[data-bad] { color: var(--c-pink); }
+.way-go { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 360px; text-align: center; font-size: 23px; color: var(--c-dim); }
+.way-go small { font-size: 20px; color: var(--color-slate-300); }
+.reduce-motion :is(.way-road .ink, .way-dot, .way-stop i) { animation: none; }

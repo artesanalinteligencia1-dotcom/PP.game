@@ -16,6 +16,8 @@ export interface Profile {
   name: string
   title: 'Dr.' | 'Eng.'
   level: Level
+  /** which of the four you are; careers from before the characters could be chosen do not have it */
+  who?: CrewId
 }
 
 export interface ContractDef {
@@ -312,6 +314,9 @@ export function missingRocketTech(state: CampaignState, design: RocketDesign): s
 export function customRocketAllowed(state: CampaignState): boolean {
   return state.unlocked.includes('commercial_launchers')
 }
+
+/** The name on the door: the character you play, or the one written in an old save. */
+export const profileName = (p: Profile) => p.name
 
 export const isSuccess = (r?: Rank) => r === 'Success' || r === 'Outstanding'
 

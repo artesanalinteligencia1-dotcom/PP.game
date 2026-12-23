@@ -373,6 +373,22 @@ const REQUIREMENTS = [
   'ellipseKmAtMost',
   'oxygenKgAtLeast',
 ] as const
+const REQUIREMENT_UNIT: Record<string, () => string> = {
+  lifeYears: () => t('mission.req.yr'),
+  dataDeliveredGbDay: () => t('mission.req.gbDay'),
+  onSchedule: () => t('mission.req.months'),
+  cargoAtLeast: () => ' kg',
+  oxygenKgAtLeast: () => ' kg',
+  altitudeAtMost: () => ' km',
+  ellipseKmAtMost: () => ' km',
+  dvAtMost: () => ' m/s',
+}
+/** What a requirement asks for, or what the design has, with its unit: "15 GB/day", "$120 M". */
+export const requirementAmount = (kind: string, v: unknown): string => {
+  if (typeof v !== 'number') return localName(String(v))
+  const n = fmt(v, Number.isInteger(v) ? 0 : 1)
+  return kind === 'withinBudget' || kind === 'costAtMost' ? `$${n} M` : n + (REQUIREMENT_UNIT[kind]?.() ?? '')
+}
 export const REQUIREMENT_LABEL: Record<string, string> = Object.defineProperties(
   {} as Record<string, string>,
   Object.fromEntries(REQUIREMENTS.map((k) => [k, { get: () => t(`requirement.${k}` as StringKey), enumerable: true }]))

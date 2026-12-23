@@ -47,7 +47,7 @@ describe('hints on the design screen', () => {
     expect(designMood(report)).toBe('worried')
     const hints = designHints(report, 'mission')
     expect(hints[0].tab).toBe('payload')
-    expect(hints[0].text).toContain('Try this:')
+    expect(hints[0].text).toContain('Payload tab')
     expect(designHints(report, 'payload')[0].tab).toBeNull() // already on the tab: no "show me"
   })
 
@@ -113,7 +113,7 @@ describe('texts', () => {
   it('every tutorial step has its title and text in both languages', () => {
     const E = en as Record<string, string>
     const S = es as Record<string, string>
-    expect(TUTORIAL.length).toBe(11)
+    expect(TUTORIAL.length).toBe(3)
     for (const s of TUTORIAL) for (const f of ['title', 'text']) {
       expect(E[`guide.tutorial.${s.id}.${f}`], s.id).toBeTruthy()
       expect(S[`guide.tutorial.${s.id}.${f}`], s.id).toBeTruthy()

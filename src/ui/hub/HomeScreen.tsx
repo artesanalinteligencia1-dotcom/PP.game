@@ -2,15 +2,14 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useMusic } from '../../audio/audio'
 import { GAME_NAME, GAME_SUBTITLE } from '../../brand'
+import { profileName } from '../../engine/campaign'
 import { getScenario } from '../../engine/catalog'
-import { PROTAGONIST } from '../../i18n/en'
 import { useT } from '../../i18n'
 import { canQuit, quitGame } from '../../platform/desktop'
 import { useGame } from '../../store/game'
 import { AndesBackdrop, LaunchPad, SceneryLight, SkyBackdrop, Stars } from '../launch/LaunchScenery'
 import { Rocket, makeTimeline } from '../launch/LaunchSequence'
 import { spacecraftVisual } from '../spacecraft/visual'
-import { ProfileDialog } from './ProfileDialog'
 import { PauletLogo } from '../brand/PauletLogo'
 import { OnlineLobby } from '../online/OnlinePanel'
 import { Ink } from '../moon/quipu'
@@ -65,13 +64,9 @@ export function MenuBackdrop() {
 }
 
 function MenuItem({ label, hint, onClick, primary }: { label: string; hint?: string; onClick: () => void; primary?: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null)
-  // the red thread is as long as the word
-  useEffect(() => ref.current?.parentElement?.style.setProperty('--w', `${ref.current.offsetWidth + 4}px`), [label])
   return (
-    <button type="button" onClick={onClick} className="home-knot" data-primary={primary || undefined}>
-      <i />
-      <span ref={ref}>{label}</span>
+    <button type="button" onClick={onClick} className="home-word" data-primary={primary || undefined}>
+      <span>{label}</span>
       {hint && <small>{hint}</small>}
     </button>
   )
@@ -88,17 +83,14 @@ export function HomeScreen() {
   const campaign = useGame((s) => s.campaign)
   const go = useGame((s) => s.go)
   const openLearn = useGame((s) => s.openLearn)
-  const startCampaign = useGame((s) => s.startCampaign)
   const startScenario = useGame((s) => s.startScenario)
   const openSettings = useGame((s) => s.openSettings)
-  const [newCareer, setNewCareer] = useState(false)
   const [menu, setMenu] = useState<'main' | 'crew' | 'extras'>('main')
   const [online, setOnline] = useState(false)
   const [teaser, setTeaser] = useState(false)
   const navRef = useRef<HTMLElement>(null)
   const t = useT()
   useMusic('home')
-  const who = campaign ? `${campaign.profile.title} ${campaign.profile.name}` : `${PROTAGONIST.title} ${PROTAGONIST.name}`
 
   useEffect(() => {
     navRef.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })
@@ -114,7 +106,6 @@ export function HomeScreen() {
     e.preventDefault()
   }
 
-  const rows = menu === 'crew' ? CREWED.length + 1 : menu === 'extras' ? 8 : 7 + (campaign ? 1 : 0) + (canQuit ? 1 : 0)
   const item = (label: string, onClick: () => void, hint?: string, primary?: boolean) => <MenuItem key={label} label={label} hint={hint} onClick={onClick} primary={primary} />
 
   return (
@@ -128,14 +119,12 @@ export function HomeScreen() {
         </h1>
         <p>{GAME_SUBTITLE}</p>
       </header>
-      {/* the cord ends below the last knot */}
-      <div className="home-cord" style={{ height: 262 + (menu === 'crew' ? 88 : 0) + rows * (menu === 'main' ? 50 : 54) }} />
-      <nav ref={navRef} onKeyDown={onKey} className="home-nav" data-many={menu === 'main' || undefined} aria-label={t('home.menuLabel')}>
+      <nav ref={navRef} onKeyDown={onKey} className="home-nav" aria-label={t('home.menuLabel')}>
         {menu === 'crew' && <h2>{t('home.crew')}</h2>}
           {menu === 'main' ? (
             <>
-              {campaign ? item(t('home.continue'), () => go('campaign'), `${campaign.profile.title} ${campaign.profile.name}`, true) : item(t('home.newCareer'), () => setNewCareer(true), t('home.newCareer.first'), true)}
-              {campaign && item(t('home.newCareer'), () => setNewCareer(true), t('home.newCareer.replace'))}
+              {campaign && item(t('home.continue'), () => go('campaign'), profileName(campaign.profile), true)}
+              {item(t('home.newCareer'), () => go('begin'), campaign ? t('home.newCareer.replace') : undefined, !campaign)}
               {item(t('home.crew'), () => setMenu('crew'), t('home.crew.hint'))}
               {item(t('home.free'), () => go('free'), t('home.free.hint'))}
               {item(t('home.online'), () => setOnline(true), t('home.online.hint'))}
@@ -153,7 +142,7 @@ export function HomeScreen() {
             <>
               {item(t('home.rocket'), () => go('rocket'), t('home.rocket.hint'))}
               {item(t('home.astro'), () => go('astro'), t('home.astro.hint'))}
-              {item(t('home.intro'), () => go('intro'), t('home.intro.hint'))}
+              {item(t('home.intro'), () => go('story'), t('home.intro.hint'))}
               {item(t('home.teaser'), () => setTeaser(true), t('home.teaser.hint'))}
               {item(t('home.nasa'), () => openLearn('nasa'), t('home.nasa.hint'))}
               {item(t('home.legacy'), () => openLearn('paulet'), t('home.legacy.hint'))}
@@ -162,39 +151,9 @@ export function HomeScreen() {
             </>
           )}
         </nav>
-      <aside className="home-program">
-        {campaign && (
-          <dl>
-            {[
-              [t('home.funds'), `$${campaign.fundsM} M`],
-              [t('home.prestige'), String(campaign.prestige)],
-              [t('home.contracts'), String(Object.keys(campaign.completed).length)],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        <p>{campaign ? `${who}, ${t('home.director')}` : t('home.pitch')}</p>
-        <p>{t('home.fictional')}</p>
-      </aside>
       <p className="home-note">{t('home.disclaimer')}</p>
       {online && <OnlineLobby onClose={() => setOnline(false)} />}
       {teaser && <RealStoryPlayer id={TEASER} onClose={() => setTeaser(false)} />}
-      {newCareer && (
-        <ProfileDialog
-          title={t('home.newCareer')}
-          confirm={t('home.newCareer.confirm')}
-          initial={{ name: PROTAGONIST.name, title: 'Dr.', level: 'cadet' }}
-          onCancel={() => setNewCareer(false)}
-          onConfirm={(p) => {
-            setNewCareer(false)
-            startCampaign(p)
-          }}
-        />
-      )}
     </main>
   )
 }

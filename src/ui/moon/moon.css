@@ -1,5 +1,5 @@
-/* The crewed scenes. No boxes: night, soot, and cords.
-   What you have left is a cord that burns; an action is a loop you close; a person is the end of a red thread.
+/* The crewed scenes. No boxes: night, soot, and two cords.
+   What you have left is a cord that burns; the person with you is the other end of a red thread. Nothing else is a cord.
    Dyes: cotton (undyed), q'olle flower = home and reward, cochineal = someone or something is being lost, indigo = cold.
    The cords are drawn by art/ui/cords.py; the pieces live in quipu.tsx. */
 .moon {
@@ -11,22 +11,21 @@
 .moon button { font-family: inherit; cursor: pointer; }
 .moon :focus-visible { outline: 2px dashed var(--cold); outline-offset: 10px; }
 
-/* ---- a word you can pull: the loop around it is slack until you touch it */
-.moon-go, .moon-alt, .lift-cargo button { position: relative; background: none; border: 0; color: var(--bone); text-shadow: var(--soot); }
-.moon-go::before, .moon-go::after, .lift-cargo button::before, .lift-cargo button::after { content: ''; position: absolute; inset: -4px -10px; background: url(../../assets/ui/loop-gold.svg) center / 100% 100% no-repeat; transition: transform 0.22s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.16s; }
-.moon-go::after, .lift-cargo button::after { background-image: url(../../assets/ui/loop-red-tight.svg); opacity: 0; transform: scale(1.07, 1.16); }
+/* ---- a word on one stroke of the brush */
+.moon-go, .moon-alt, .lift-cargo button { position: relative; isolation: isolate; background: none; border: 0; color: var(--bone); }
+.moon-go::before, .lift-cargo button::before { content: ''; position: absolute; inset: -4px -12px; z-index: -1; background: url(../../assets/ui/brush-gold.svg) center / 100% 100% no-repeat; transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .moon-go, .moon-alt { white-space: nowrap; }
-.moon-go { padding: 15px 46px 17px; font-size: 29px; font-weight: 600; letter-spacing: 0.01em; transition: color 0.16s, letter-spacing 0.22s; }
-.moon-go:is(:hover, :focus-visible):not(:disabled)::before, .lift-cargo button:is(:hover, :focus-visible, [aria-pressed='true'])::before { opacity: 0; transform: scale(0.95, 0.88); }
-.moon-go:is(:hover, :focus-visible):not(:disabled)::after, .lift-cargo button:is(:hover, :focus-visible, [aria-pressed='true'])::after { opacity: 1; transform: none; }
-.moon-go:is(:hover, :focus-visible):not(:disabled) { color: #fff; letter-spacing: -0.005em; }
-.moon-go:active:not(:disabled)::after { transform: scale(0.95, 0.88); }
+.moon-go { padding: 15px 46px 17px; font-size: 29px; font-weight: 600; letter-spacing: 0.01em; color: #1a0f08; transition: color 0.16s; }
+.moon-go:is(:hover, :focus-visible):not(:disabled) { color: #fff; }
+.moon-go:is(:hover, :focus-visible):not(:disabled)::before { background-image: url(../../assets/ui/brush-red.svg); transform: scale(1.03, 1.06); }
+.moon-go:active:not(:disabled)::before { transform: scale(0.97, 0.9); }
 .moon-go:disabled { opacity: 0.3; cursor: not-allowed; }
-/* the lesser choices hang from a slack thread that goes taut */
+/* the lesser choices are only underlined */
 .moon-alt, .moon-exit { position: relative; padding: 8px 4px 14px; font-size: 22px; color: var(--cotton); background: none; border: 0; text-shadow: var(--soot); }
-.moon-alt::after, .moon-exit::after { content: ''; position: absolute; left: -6px; right: -6px; bottom: 2px; height: 13px; border-bottom: 3px solid var(--ash); border-radius: 0 0 50% 50%; transition: height 0.18s cubic-bezier(0.3, 1.8, 0.5, 1), border-color 0.18s; }
+.moon-alt { text-shadow: var(--soot); }
+.moon-alt::after, .moon-exit::after { content: ''; position: absolute; left: -2px; right: -2px; bottom: 7px; height: 8px; background: url(../../assets/ui/rule-cotton.svg) center / 100% 100% no-repeat; opacity: 0.5; transition: opacity 0.18s; }
 :is(.moon-alt, .moon-exit):is(:hover, :focus-visible) { color: #fff; }
-:is(.moon-alt, .moon-exit):is(:hover, :focus-visible)::after { height: 1px; border-color: var(--red); }
+:is(.moon-alt, .moon-exit):is(:hover, :focus-visible)::after { background-image: url(../../assets/ui/rule-gold.svg); opacity: 1; }
 .moon-exit { position: absolute; top: 12px; right: 26px; font-size: 19px; z-index: 9; }
 
 /* ---- who goes: faces out of the dark, and the thread between two of them */
@@ -175,11 +174,11 @@
 @media (pointer: coarse) {
   .moon-help { display: none; }
   .moon-touch > :not(svg) { display: flex; }
-  .moon-stick { position: absolute; left: 22px; bottom: 18px; width: 128px; height: 128px; border-radius: 50%; background: radial-gradient(circle at calc(50% + var(--jx, 0px)) calc(50% + var(--jy, 0px)), rgb(201 185 147 / 0.75) 0 19px, rgb(7 5 11 / 0.6) 20px 23px, transparent 24px), url(../../assets/ui/ring-cotton.svg) center / 100% 100%, radial-gradient(circle, rgb(7 5 11 / 0.5) 60%, transparent 68%); touch-action: none; opacity: 0.85; }
+  .moon-stick { position: absolute; left: 22px; bottom: 18px; width: 128px; height: 128px; border-radius: 50%; background: radial-gradient(circle at calc(50% + var(--jx, 0px)) calc(50% + var(--jy, 0px)), rgb(201 185 147 / 0.75) 0 19px, rgb(7 5 11 / 0.6) 20px 23px, transparent 24px), radial-gradient(circle, rgb(7 5 11 / 0.5) 60%, transparent 68%); border: 3px solid rgb(201 185 147 / 0.7); touch-action: none; opacity: 0.85; }
   .moon-buttons { position: absolute; right: 18px; bottom: 16px; display: flex; align-items: flex-end; gap: 8px; }
-  .moon-buttons button { width: 84px; height: 84px; border-radius: 50%; border: 0; font-size: 18px; font-weight: 500; color: var(--bone); background: url(../../assets/ui/ring-cotton.svg) center / 100% 100%, radial-gradient(circle, rgb(7 5 11 / 0.72) 58%, transparent 66%); touch-action: none; transition: transform 0.12s; }
-  .moon-buttons .big { width: 116px; height: 116px; font-size: 23px; font-weight: 600; background-image: url(../../assets/ui/ring-gold.svg), radial-gradient(circle, rgb(7 5 11 / 0.78) 58%, transparent 66%); }
-  .moon-buttons button:active { transform: scale(0.9); background-image: url(../../assets/ui/ring-red.svg), radial-gradient(circle, rgb(125 19 32 / 0.8) 58%, transparent 66%); }
+  .moon-buttons button { width: 84px; height: 84px; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; border: 3px solid rgb(201 185 147 / 0.7); font-size: 18px; font-weight: 500; color: var(--bone); background: rgb(7 5 11 / 0.66); touch-action: none; transition: transform 0.12s; }
+  .moon-buttons .big { width: 116px; height: 116px; font-size: 23px; font-weight: 600; border-color: var(--gold); }
+  .moon-buttons button:active { transform: scale(0.9); border-color: var(--red); background: rgb(125 19 32 / 0.8); }
   .radio, .moon-play[data-phase='land'] .radio { left: 158px; bottom: 6px; max-width: min(46vw, calc(100vw - 500px)); }
   .moon-play[data-phase='land'] .radio { max-width: calc(100vw - 310px); }
   .moon-dash { top: 6px; bottom: auto; }
@@ -240,13 +239,10 @@
 .moon-end small { font-size: clamp(16px, 2.3vh, 20px); line-height: 1.35; color: var(--cotton); text-shadow: var(--soot); }
 .moon-end .moon-heard { color: #f2a3ac; }
 .moon-end nav { display: flex; align-items: center; gap: 34px; margin: 14px 0 0 10px; }
-/* what you kept: knots tied on a cord. The ones you missed never closed */
+/* what you kept: suns stamped in ink. The ones you missed are only an outline */
 .moon-knots { position: relative; display: flex; gap: 26px; width: max-content; padding: 0 22px; }
-.moon-knots::before { content: ''; position: absolute; left: 0; right: 0; top: 13px; height: 13px; background: url(../../assets/ui/cord-cotton.svg) 0 0 / 52px 100% repeat-x; }
-.moon-knots i { position: relative; width: 48px; height: 66px; background: url(../../assets/ui/knot-gold.svg) center / contain no-repeat; }
-.moon-knots i:not([data-on]) { background: none; }
-.moon-knots i:not([data-on])::before { content: ''; position: absolute; left: 7px; right: 7px; top: 9px; height: 20px; background: var(--night); border-radius: 40%; }
-.moon-knots i:not([data-on])::after { content: ''; position: absolute; left: 9px; right: 9px; top: 18px; height: 20px; border: solid var(--ash); border-width: 0 2px 2px; border-radius: 0 0 50% 50%; }
+.moon-knots i { width: 46px; height: 46px; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; border: 3px solid var(--ash); }
+.moon-knots i[data-on] { border-color: var(--gold); background: radial-gradient(circle at 40% 36%, #ffe3a0, var(--gold) 58%, #a8701a); box-shadow: 0 0 26px 6px rgb(224 169 58 / 0.4); }
 /* who will not fly again: the lamp is out and the thread is cut */
 .moon-end[data-fallen]::before { backdrop-filter: blur(9px) grayscale(0.85) brightness(0.4); }
 .moon-end .moon-fallen { position: absolute; right: 11vw; top: 50%; width: min(400px, 52vh); transform: translateY(-50%); text-align: center; }
@@ -260,11 +256,12 @@
 .lift-cargo { display: flex; align-items: center; gap: 30px; }
 .lift-cargo strong { font-size: 24px; font-weight: 500; color: var(--gold); }
 .lift-cargo button { min-width: 270px; padding: 9px 26px 12px; text-align: center; color: var(--cotton); }
-.lift-cargo button::before { background-image: url(../../assets/ui/loop-cotton.svg); }
-.lift-cargo button::after { background-image: url(../../assets/ui/loop-gold-tight.svg); }
+.lift-cargo button::before { background-image: url(../../assets/ui/brush-dark.svg); }
+.lift-cargo button[aria-pressed='true']::before { background-image: url(../../assets/ui/brush-gold.svg); }
 .lift-cargo button b { display: block; font-size: 25px; font-weight: 600; line-height: 1.05; }
 .lift-cargo button span { font-size: 17px; }
-.lift-cargo button:is(:hover, [aria-pressed='true']) { color: #fff; }
+.lift-cargo button:hover { color: #fff; }
+.lift-cargo button[aria-pressed='true'] { color: #1a0f08; }
 .lift-count { position: absolute; left: 50%; top: 13vh; transform: translateX(-50%) scaleY(1.2); font-size: 27vh; font-weight: 600; line-height: 1; color: var(--bone); filter: url(#ink); text-shadow: 0 0 60px #07050b; }
 .lift-path { position: absolute; left: 50%; top: 43%; width: 0; height: 0; --c: #f4ead2; }
 .lift-path[data-off='warn'] { --c: var(--gold); }

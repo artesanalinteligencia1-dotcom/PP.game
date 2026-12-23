@@ -25,7 +25,7 @@ import { validateCampaign } from './save'
 import { readChallengeFromHash, readShareFromHash, type Challenge } from './share'
 
 export type TabId = 'mission' | 'payload' | 'spacecraft' | 'orbit' | 'comms' | 'review'
-export type Screen = 'home' | 'campaign' | 'free' | 'intro' | 'learn' | 'firstlight' | 'crewed' | 'rocket' | 'astro' | 'design' | 'launch' | 'flight' | 'results'
+export type Screen = 'home' | 'begin' | 'story' | 'campaign' | 'free' | 'learn' | 'firstlight' | 'crewed' | 'rocket' | 'astro' | 'design' | 'launch' | 'flight' | 'results'
 
 const CAMPAIGN_KEY = 'ppgame.campaign.v1'
 function loadCampaign(): CampaignState | null {

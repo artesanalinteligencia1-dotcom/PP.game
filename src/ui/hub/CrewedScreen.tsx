@@ -17,10 +17,12 @@ export function CrewedScreen() {
   const id = useGame((s) => s.contractId)!
   const seed = useGame((s) => s.seed)
   const out = useGame((s) => s.campaign!.crew.out)
+  const who = useGame((s) => s.campaign!.profile.who)
+  const you = who && !out[who] ? who : undefined
   const { departCrew, finishCrew, abandonCrew, go } = useGame.getState()
   const [bill, setBill] = useState<CrewedReward | null>(null)
   const costM = CONTRACTS.find((k) => k.id === id)!.costM!
-  const trip = useMemo<Trip>(() => ({ costM, seed, out, bill, depart: departCrew, report: (o) => setBill(finishCrew(o)), abandon: abandonCrew }), [costM, seed, out, bill, departCrew, finishCrew, abandonCrew])
+  const trip = useMemo<Trip>(() => ({ costM, seed, out, you, bill, depart: departCrew, report: (o) => setBill(finishCrew(o)), abandon: abandonCrew }), [costM, seed, out, you, bill, departCrew, finishCrew, abandonCrew])
   const Game = MISSIONS[id]
   return (
     <Career.Provider value={trip}>

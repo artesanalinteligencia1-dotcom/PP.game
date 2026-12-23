@@ -107,7 +107,7 @@ export function CrewPick({ title, brief, skill, go, extra, ready = true, onGo }:
   const trip = useCareer()
   useMusic('none')
   useDread(1)
-  const [you, setYou] = useState<CrewId | null>(null)
+  const [you, setYou] = useState<CrewId | null>(trip?.you ?? null)
   const [mate, setMate] = useState<CrewId | null>(null)
   const pick = (id: CrewId) => {
     if (id === you) {
@@ -124,7 +124,7 @@ export function CrewPick({ title, brief, skill, go, extra, ready = true, onGo }:
         <p>{brief}</p>
       </header>
       <Ink />
-      <h2>{t(you ? 'moon.pick.mate' : 'moon.pick.you')}</h2>
+      <h2>{t(mate ? 'moon.pick.cords' : you ? 'moon.pick.mate' : 'moon.pick.you')}</h2>
       <div className="moon-cards">
         {CREW_IDS.map((id) => (
           <button key={id} type="button" className="moon-card" disabled={!!trip?.out[id]} data-on={id === you ? 'you' : id === mate ? 'mate' : undefined} aria-pressed={id === you || id === mate} onClick={() => pick(id)}>

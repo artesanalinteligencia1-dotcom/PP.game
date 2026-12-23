@@ -347,6 +347,13 @@ preview deployments; the public link updates when `cloud/fase-1` is merged into 
 Branch `promesa-130`: code of `paulet-spaceapps-2026` (`ad3c152`) on top of this repo. 262 tests pass. What came in, what
 was left out and what is untested: `handoffs/2026-12-22_promesa-130.md`.
 
+## 2026-12-22: The game starts with its story
+Branch `prototipo-luna`. A 47 s film that can be skipped, then who you are (four faces, no name to type), then the road over
+four places, then the first flight. The career is that same road; money and technology moved to the Institute. The mission tab
+is a picture of the four, with the light on whoever has something pending. Ropes now mean only two things (the person tied to
+you, what you have left); frames and buttons are ink. Far less text. 321 tests pass. How it was made and what is untested:
+`handoffs/2026-12-22_inicio-e-historia.md`.
+
 ## Next exact step
 One animated video per role, hosted by Kuntur (PLAYBOOK §6c; HyperFrames, local). The general handoff (done /
 pending) is `HANDOFF.md` at the repo root. Older note, kept for history:

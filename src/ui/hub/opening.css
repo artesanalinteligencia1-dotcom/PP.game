@@ -1,0 +1,32 @@
+/* The start of a career: the film over the whole window, then four faces under a lamp, then the road. */
+.open { position: relative; height: 100%; overflow: hidden; background: #07050b; color: var(--c-cream); font-family: var(--font-hud); }
+.open-film { position: fixed; inset: 0; z-index: 60; background: #000; color: #efe4cc; font-family: var(--font-hud); }
+.open-film video { width: 100%; height: 100%; object-fit: cover; }
+.open-line { position: absolute; left: 50%; bottom: 7vh; transform: translateX(-50%); width: min(1100px, 74vw); text-align: center; font-size: clamp(19px, 4.4vh, 42px); font-weight: 500; line-height: 1.15; text-wrap: balance; text-shadow: 0 0 2px #000, 0 0 5px #000, 0 0 12px #000, 0 0 26px #000; pointer-events: none; }
+.open-film .open-skip { position: absolute; right: max(22px, env(safe-area-inset-right)); top: max(20px, env(safe-area-inset-top)); padding: 9px 30px 11px; font-size: clamp(18px, 2.7vh, 24px); }
+.open-film .open-play { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); padding: 16px 54px 19px; font-size: 30px; }
+
+.btn-primary.open-big { padding: 14px 52px 17px; font-size: 29px; }
+.open footer { display: flex; align-items: center; justify-content: center; gap: 34px; }
+.open footer .btn-secondary { min-width: 170px; padding: 9px 26px 11px; font-size: 21px; }
+.open-way { height: 100%; }
+
+.open-who { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 44px 40px 48px; background: radial-gradient(ellipse 70% 60% at 50% 52%, #150d15, #07050b); }
+.open-who h1 { font-size: 78px; line-height: 0.9; animation: open-in 0.9s both; }
+.open-faces { display: grid; grid-template-columns: repeat(4, 290px); gap: 14px; }
+.open-faces button { --lamp: 0.7; display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--color-slate-300); outline: none; transition: color 0.3s; animation: open-in 0.8s both; }
+.open-faces button:nth-child(2) { animation-delay: 0.18s; }
+.open-faces button:nth-child(3) { animation-delay: 0.36s; }
+.open-faces button:nth-child(4) { animation-delay: 0.54s; }
+@keyframes open-in { from { opacity: 0; } }
+.open-faces figure { width: 290px; height: 400px; overflow: hidden; isolation: isolate; filter: brightness(var(--lamp)) saturate(0.75); transition: filter 0.4s; background: radial-gradient(ellipse 62% 66% at 50% 62%, #e2b06c 0, #7c4a26 42%, #1c0f14 74%, #07050b 100%); mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 52%, transparent 100%); }
+.open-faces img { width: 100%; height: 100%; object-fit: cover; object-position: top; mix-blend-mode: multiply; }
+.open-faces strong { margin-top: -14px; font-size: 32px; font-weight: 600; line-height: 1.05; }
+.open-faces span { margin-top: 4px; font-size: 23px; line-height: 1.15; }
+.open-faces button:is(:hover, :focus-visible) { --lamp: 0.95; color: var(--c-cream); }
+.open-faces button[aria-pressed='true'] { --lamp: 1.14; color: var(--c-cream); }
+.open-faces button[aria-pressed='true'] figure { filter: brightness(var(--lamp)); }
+.open-faces button[aria-pressed='true'] strong { color: var(--c-gold); }
+.open-faces button:focus-visible strong { outline: 2px dashed var(--c-cyan); outline-offset: 5px; }
+.open-warn { position: absolute; bottom: 14px; font-size: 19px; color: var(--c-pink); }
+.reduce-motion :is(.open-who h1, .open-faces button) { animation: none; }

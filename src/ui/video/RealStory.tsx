@@ -20,7 +20,7 @@ const READY = new Set<string>([...ACT_FILMS, ...REAL_STORIES, TEASER])
 export const hasRealStory = (id: string) => READY.has(id)
 export const readyFilms = (ids: readonly string[]) => ids.filter((id) => READY.has(id))
 
-interface Cue { start: number; end: number; who?: string; text: string }
+export interface Cue { start: number; end: number; who?: string; text: string }
 
 const stamp = (s: string) => { const p = s.trim().split(':').map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1] }
 
@@ -40,7 +40,7 @@ export function parseVtt(src: string): Cue[] {
   return out
 }
 
-const url = (f: string) => `${import.meta.env.BASE_URL}videos/${f}`
+export const videoUrl = (f: string) => `${import.meta.env.BASE_URL}videos/${f}`
 
 export function RealStoryPlayer({ id, onClose }: { id: string; onClose: () => void }) {
   const t = useT()
@@ -61,7 +61,7 @@ export function RealStoryPlayer({ id, onClose }: { id: string; onClose: () => vo
   useEffect(() => {
     if (lang === 'off') { setCues([]); return }
     let alive = true
-    fetch(url(`${id}.${lang}.vtt`)).then((r) => (r.ok ? r.text() : '')).then((s) => alive && setCues(parseVtt(s))).catch(() => alive && setCues([]))
+    fetch(videoUrl(`${id}.${lang}.vtt`)).then((r) => (r.ok ? r.text() : '')).then((s) => alive && setCues(parseVtt(s))).catch(() => alive && setCues([]))
     return () => { alive = false }
   }, [id, lang])
 
@@ -101,7 +101,7 @@ export function RealStoryPlayer({ id, onClose }: { id: string; onClose: () => vo
           </div>
         </div>
         <div className="relative aspect-video w-full overflow-hidden border border-[#3a3f47] bg-black">
-          <video ref={video} className="h-full w-full" src={url(`${id}.mp4`)} controls autoPlay playsInline preload="metadata" />
+          <video ref={video} className="h-full w-full" src={videoUrl(`${id}.mp4`)} controls autoPlay playsInline preload="metadata" />
           {cue && (
             <div className="pointer-events-none absolute inset-x-0 bottom-[12%] flex justify-center px-6" aria-live="polite">
               <p className="max-w-[86%] rounded bg-[#0b0d10]/85 px-4 py-1.5 text-center font-display text-[clamp(15px,2.3vw,30px)] leading-snug text-[#f4efe2]">
