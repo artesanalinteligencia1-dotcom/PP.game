@@ -172,3 +172,16 @@
 - **Cords mean two things and nothing else.** As frames, buttons and dividers they were decoration, so nobody could read them
   as the thread that ties two lives. Everything else became ink.
 - **Formulas left the panels** and stay in the tooltips and in Learn: one sentence for each panel while playing.
+
+## The flight: hands, not two buttons (2026-12-23)
+- **An event is something you do.** Two options with a hint each were a reading exercise with a right answer. Now each kind of
+  event is one gesture with one way to lose, and how well you do it is what the simulation receives (`play~83`).
+- **Same skill, same mission.** The moment has its own plan from the seed and the week and never uses the mission's random
+  stream, so challenges by link still compare. Alternative: random moments; rejected, it broke repeating a mission.
+- **At most six moments per flight, two of a kind.** More turned a two-minute flight into a chore; the team decides the rest.
+- **The report is a page, and the reward is the next picture.** The score, the letter and the reasons are behind "Data": the
+  owner found the long report and its two buttons dull. The mission is paid when the page is turned, so flying again stays free.
+- **You hold to launch.** A click does not feel like lighting a rocket; letting go backs out.
+- **Paintings are moved by code, not by video.** One shader and a short recipe per painting: no files to download, no loop to notice,
+  a change takes seconds and the same code films it. Alternative: a generated clip per place; kept only for people and hard motion.
+- **Online rooms keep the panels and the options**: there each role has its own decision and everybody sees the same screen.

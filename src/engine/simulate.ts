@@ -13,6 +13,7 @@ import { SOL_HOURS } from './isru'
 import { CONJUNCTION_BLACKOUT_WEEKS, conjunctionDays } from './mars'
 import { MINUTES_PER_YEAR, maintenanceDvPerYear, noPropulsionOrbitLifeYears, stationContactMinutes } from './orbit'
 import { mixSeed, rngNext } from './rng'
+import { skillOf, skillQuality, wingsLeft } from './watch'
 import type { Design, DesignReport, Difficulty, Role, Scenario } from './types'
 
 export type Quality = 'good' | 'ok' | 'poor'
@@ -603,6 +604,8 @@ function scenarioOpportunity(s: MissionState) {
 export function decide(s: MissionState, optionId: string, byBot = false, by?: string) {
   const p = s.pending
   if (!p) return
+  const skill = skillOf(optionId)
+  if (skill !== null) return play(s, p, skill, by)
   const opt = p.options.find((o) => o.id === optionId) ?? p.options[0]
   s.decisions.push({ eventId: p.eventId, optionId: opt.id, quality: opt.quality, role: p.role, byBot, ...(by ? { by } : {}) })
   const meta = p.meta ?? {}
@@ -752,6 +755,87 @@ export function decide(s: MissionState, optionId: string, byBot = false, by?: st
       }
       return
     }
+  }
+}
+
+/** A moment played by hand: how well it went decides what is lost or won. */
+function play(s: MissionState, p: PendingDecision, skill: number, by?: string) {
+  const k = skill / 100
+  s.decisions.push({ eventId: p.eventId, optionId: `play~${skill}`, quality: skillQuality(skill), role: p.role, byBot: false, ...(by ? { by } : {}) })
+  s.pending = null
+  const who = by ?? ref('sim.who.you', 'You')
+  const win = (points: number) => {
+    s.bonusScience += points
+    s.science += points
+    return points
+  }
+  const say = (severity: LogEntry['severity'], msg: Msg) => log(s, p.role, severity, msg)
+  switch (p.eventId) {
+    case 'science_opportunity': {
+      const points = k < 0.2 ? 0 : win(Math.round(scenarioOpportunity(s).bonusScience * (0.3 + 0.9 * k)))
+      s.backlogGb += s.report.data.generatedGbDay * 7
+      if (!points) s.missedOpportunities++
+      return say(points ? 'good' : 'warn', points ? M('sim.play.photo', { who, points }) : M('sim.play.photo.miss', { who }))
+    }
+    case 'debris_conjunction': {
+      const left = wingsLeft(skill)
+      s.panelFactor *= left
+      return left === 1 ? say('good', M('sim.play.debris', { who })) : say('bad', M('sim.play.debris.hit', { who, pct: Math.round((1 - left) * 100) }))
+    }
+    case 'solar_flare': {
+      const hard = getObc(s.design.obcId).radToleranceKrad >= 100
+      if (skill > 0) {
+        s.doseKrad += 0.5 + (hard ? 0.5 : 2) * k
+        return say('good', M('sim.play.hold', { who, points: win(Math.round(8 * k)) }))
+      }
+      s.doseKrad += hard ? 1 : 3
+      s.safeModeUntil = s.week + 3
+      s.dataLostGb += s.backlogGb
+      s.backlogGb = 0
+      return say('bad', M('sim.play.flare.late', { who }))
+    }
+    case 'battery_anomaly':
+      if (skill > 0) {
+        s.batteryWearFactor /= 1.25
+        return say('good', M('sim.play.hold', { who, points: win(Math.round(5 * k)) }))
+      }
+      s.batteryWear += 0.1
+      return say('bad', M('sim.play.battery.late', { who }))
+    case 'lunar_eclipse':
+      if (skill > 0) {
+        s.safeModeUntil = s.week + 1
+        return say('good', M('sim.play.hold', { who, points: win(Math.round(6 * k)) }))
+      }
+      if ((s.report.power.longEclipseDod ?? 0) > 1) return end(s, 'eclipse', p.role, M('sim.end.eclipse'))
+      s.batteryWear += 0.3
+      return say('bad', M('sim.play.battery.late', { who }))
+    case 'dust_storm':
+      s.dust = { until: s.week + DUST_STORM_WEEKS, factor: 0.4 + 0.5 * k }
+      if (skill > 0) return say('good', M('sim.play.dust', { who }))
+      s.batteryWear += 0.15
+      return say('bad', M('sim.play.battery.late', { who }))
+    case 'station_outage':
+      if (skill === 0) return say('warn', M('sim.play.signal.lost', { who }))
+      s.stationsDown = s.stationsDown.filter((d) => d.id !== p.meta?.station)
+      return say('good', M('sim.play.signal', { who }))
+    case 'chaotic_drift': {
+      const dv = Math.round((1 + 5 * (1 - k)) * 10) / 10
+      s.dvRemaining -= dv
+      return say(k >= 0.6 ? 'good' : 'warn', M('sim.play.steady', { who, dv }))
+    }
+    case 'chaos_correction': {
+      const dv = Math.round(Number(p.meta?.deficit ?? 0) * (1.3 - 0.5 * k) * 10) / 10
+      s.dvRemaining -= dv
+      return say(k >= 0.6 ? 'good' : 'warn', M('sim.play.steady', { who, dv }))
+    }
+    case 'aerobrake_storm': {
+      if (k >= 0.6) s.transferWeeks -= 2
+      else s.panelFactor *= 1 - 0.25 * (1 - k)
+      return k >= 0.6 ? say('good', M('sim.play.aerobrake', { who })) : say('bad', M('sim.play.debris.hit', { who, pct: Math.round(25 * (1 - k)) }))
+    }
+    case 'landing_storm':
+      s.landingFactor = Math.round((0.88 + 0.12 * k) * 1000) / 1000
+      return say(k >= 0.6 ? 'good' : 'warn', M(k >= 0.6 ? 'sim.play.landing' : 'sim.play.landing.rough', { who }))
   }
 }
 

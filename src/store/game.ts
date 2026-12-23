@@ -21,11 +21,12 @@ import { useTeam } from './team'
 import { advanceWeek, botChoice, createMission, decide, type MissionState, type Personality } from '../engine/simulate'
 import type { SoundingResult } from '../engine/sounding'
 import type { Design, Role } from '../engine/types'
+import type { Shot } from '../ui/watch/places'
 import { validateCampaign } from './save'
 import { readChallengeFromHash, readShareFromHash, type Challenge } from './share'
 
 export type TabId = 'mission' | 'payload' | 'spacecraft' | 'orbit' | 'comms' | 'review'
-export type Screen = 'home' | 'begin' | 'story' | 'campaign' | 'free' | 'learn' | 'firstlight' | 'crewed' | 'rocket' | 'astro' | 'design' | 'launch' | 'flight' | 'results'
+export type Screen = 'home' | 'begin' | 'story' | 'campaign' | 'free' | 'learn' | 'firstlight' | 'crewed' | 'next' | 'rocket' | 'astro' | 'design' | 'launch' | 'flight' | 'results'
 
 const CAMPAIGN_KEY = 'ppgame.campaign.v1'
 function loadCampaign(): CampaignState | null {
@@ -121,6 +122,12 @@ interface GameState {
   stepWeeks: (weeks: number) => void
   /** `by`: online, the name of the player who decided. */
   choose: (optionId: string, byBot?: boolean, by?: string) => void
+  /** The pictures taken with your own hands on this flight. */
+  shots: Shot[]
+  addShot: (shot: Shot) => void
+  /** The detailed flight screen, behind "Data". */
+  panels: boolean
+  openPanels: (open: boolean) => void
   setPlaying: (p: boolean) => void
   setSpeed: (weeksPerSecond: number) => void
   toggleDelegate: (role: Role) => void
@@ -148,6 +155,8 @@ export const useGame = create<GameState>((set, get) => ({
   speed: 13,
   delegated: { lead: false, engineer: false, astrophysicist: false, astrobiologist: false },
   personality: 'balanced',
+  shots: [],
+  panels: false,
   settingsOpen: false,
   openSettings: (open) => set({ settingsOpen: open, playing: open ? false : get().playing }),
   go: (screen) => set({ screen, playing: false }),
@@ -192,7 +201,7 @@ export const useGame = create<GameState>((set, get) => ({
     if (!c) return
     const { state, reward } = applySoundingResult(c, result, seed)
     saveCampaign(state)
-    set({ campaign: state, lastReward: { ...reward, contractId: 'first_light', contractTitle: CONTRACTS.find((k) => k.id === 'first_light')!.title }, screen: 'campaign' })
+    set({ campaign: state, lastReward: { ...reward, contractId: 'first_light', contractTitle: CONTRACTS.find((k) => k.id === 'first_light')!.title }, screen: result.reachedSpace ? 'next' : 'campaign' })
   },
   departCrew: (crew) => {
     const { campaign, contractId } = get()
@@ -226,7 +235,7 @@ export const useGame = create<GameState>((set, get) => ({
       campaign: state,
       lastReward: { ...reward, contractId: contractId!, contractTitle: CONTRACTS.find((k) => k.id === contractId)?.title ?? contractId },
       rewardCollected: true,
-      screen: 'campaign',
+      screen: 'next',
       design: null,
       mission: null,
     })
@@ -293,7 +302,7 @@ export const useGame = create<GameState>((set, get) => ({
     // team play: the outcome of the design review flies with the mission, if the team approved this very design
     const { team, approval } = useTeam.getState()
     if (team && approval && approval.designKey === JSON.stringify(design)) mission.team = structuredClone(approval.outcome)
-    set({ mission, tick: get().tick + 1 })
+    set({ mission, shots: [], panels: false, tick: get().tick + 1 })
   },
   startFlight: () => set({ screen: 'flight', playing: true }),
   stepWeeks: (weeks) => {
@@ -321,11 +330,13 @@ export const useGame = create<GameState>((set, get) => ({
     decide(s, byBot ? botChoice(s.pending, get().personality) : optionId, byBot, by)
     set({ tick: get().tick + 1 })
   },
+  addShot: (shot) => set((s) => ({ shots: [...s.shots, shot] })),
+  openPanels: (panels) => set({ panels, playing: false }),
   setPlaying: (playing) => set({ playing }),
   setSpeed: (speed) => set({ speed }),
   toggleDelegate: (role) => set((s) => ({ delegated: { ...s.delegated, [role]: !s.delegated[role] } })),
   setPersonality: (personality) => set({ personality }),
-  showResults: () => set({ screen: 'results', playing: false }),
+  showResults: () => set({ screen: 'results', panels: false, playing: false }),
   backToDesign: () => set({ screen: 'design', tab: 'review', mission: null, playing: false }),
   flyAgain: (sameSeed) => set({ screen: 'launch', mission: null, playing: false, seed: sameSeed ? get().seed : randomSeed(), ...(sameSeed ? {} : { challenge: null }) }),
 }))

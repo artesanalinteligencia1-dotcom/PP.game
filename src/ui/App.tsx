@@ -11,6 +11,9 @@ import { ScenarioSelect } from './ScenarioSelect'
 import { SoundToggle } from './SoundToggle'
 import { CampaignScreen } from './hub/CampaignScreen'
 import { CrewedScreen } from './hub/CrewedScreen'
+import { NextScreen } from './watch/NextScreen'
+import { PageScreen } from './watch/PageScreen'
+import { WatchScreen } from './watch/WatchScreen'
 import { FirstLightScreen } from './hub/FirstLightScreen'
 import { HomeScreen, MenuBackdrop } from './hub/HomeScreen'
 import { Opening } from './hub/Opening'
@@ -18,7 +21,7 @@ import { LearnScreen } from './hub/LearnScreen'
 import { GuideDock } from './guide/GuideDock'
 import { JoinRoom } from './online/OnlinePanel'
 import { NextProposal } from './online/NextProposal'
-import { startOnlinePush } from '../store/online'
+import { startOnlinePush, useOnline } from '../store/online'
 import { MockScreen, mockFromUrl } from './mock/MockScreen'
 import { useT } from '../i18n'
 import { RocketScreen } from './rocket/RocketScreen'
@@ -67,6 +70,10 @@ export function App() {
   const t = useT()
   const screen = useGame((s) => s.screen)
   const settingsOpen = useGame((s) => s.settingsOpen)
+  // the flight and its page fill the window, except for their panels and for online rooms
+  const alone = !useOnline((s) => s.room?.launch)
+  const full = useGame((s) => (s.screen === 'flight' || s.screen === 'results') && !!s.mission && !s.panels) && alone
+  const career = useGame((s) => !!s.campaign)
   const openSettings = useGame((s) => s.openSettings)
   const reduce = useReducedMotion()
   const [booted, setBooted] = useState(false)
@@ -84,7 +91,7 @@ export function App() {
       if (e.key === 'F11') {
         e.preventDefault()
         void toggleFullscreen()
-      } else if (e.key === 'Escape' && booted && useGame.getState().screen !== 'crewed' && !document.querySelector('[role="dialog"]:not(#settings-dialog)')) {
+      } else if (e.key === 'Escape' && booted && useGame.getState().screen !== 'crewed' && !document.querySelector('.watch, .page, .next') && !document.querySelector('[role="dialog"]:not(#settings-dialog)')) {
         openSettings(!useGame.getState().settingsOpen)
       }
     }
@@ -93,6 +100,8 @@ export function App() {
   }, [booted, openSettings])
 
   if (screen === 'crewed') return <CrewedScreen />
+  if (full) return screen === 'flight' ? <WatchScreen /> : <PageScreen />
+  if (screen === 'next' && career) return <NextScreen />
 
   if (MOCK) {
     return (

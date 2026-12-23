@@ -49,10 +49,10 @@ function curve(p: [number, number][]) {
 }
 const ROAD = curve([[-20, 520], ...STOPS.map(([, x, y]) => [x, y] as [number, number])])
 
-/** The mission the road is waiting for. */
+/** The mission the road is waiting for: the first one open, or else the first one not flown yet (what it lacks is told on the road). */
 export function nextStop(c: CampaignState): string {
-  const open = STOPS.find(([id]) => contractStatus(c, CONTRACTS.find((k) => k.id === id)!) === 'available')
-  return open?.[0] ?? STOPS[0][0]
+  const status = ([id]: (typeof STOPS)[number]) => contractStatus(c, CONTRACTS.find((k) => k.id === id)!)
+  return (STOPS.find((s) => status(s) === 'available') ?? STOPS.find((s) => status(s) !== 'completed') ?? STOPS[STOPS.length - 1])[0]
 }
 
 export function Journey({ intro, c, selected, onSelect, children }: { intro?: boolean; c?: CampaignState; selected?: string; onSelect?: (id: string) => void; children: ReactNode }) {

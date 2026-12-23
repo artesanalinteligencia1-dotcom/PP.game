@@ -74,6 +74,8 @@ interface Props {
   /** deck only: the readiness card before launch, the outcome card after it, and the header actions */
   prelaunch?: ReactNode
   outcome?: ReactNode
+  /** deck only: the same two without panels */
+  simple?: { ready: ReactNode; outcome?: ReactNode } | null
   onSkip?: () => void
   onBack?: () => void
 }
@@ -182,7 +184,7 @@ export function Rocket({ launcherId, t, failAt, v, T }: { launcherId: string; t:
   )
 }
 
-export function LaunchSequence({ design, running, failed, seed, onDone, skipTo, boosterLanded, deck = false, prelaunch, outcome, onSkip, onBack }: Props) {
+export function LaunchSequence({ design, running, failed, seed, onDone, skipTo, boosterLanded, deck = false, prelaunch, outcome, simple, onSkip, onBack }: Props) {
   const tText = useT()
   const tx = useTx()
   const launcher = useMemo(() => resolveLauncher(design), [design])
@@ -318,28 +320,31 @@ export function LaunchSequence({ design, running, failed, seed, onDone, skipTo, 
         ? tText('launch.stage.stage2')
         : tText('launch.stage.orbit')
 
-  const caption = (() => {
-    if (exploded) return fail!.text
-    if (t < Math.min(4, T.ignition)) return T.count > 3 ? tText('launch.caption.go') : tText('launch.caption.countdownAllGo')
-    if (t < T.ignition) return tText('launch.caption.countdown')
-    if (t < T.liftoff) return tText('launch.caption.ignition')
-    if (t < T.maxQ) return tText('launch.caption.liftoff')
+  const cue = ((): [StringKey, Record<string, string>?] => {
+    if (exploded) return ['launch.caption.lost']
+    if (t < Math.min(4, T.ignition)) return T.count > 3 ? ['launch.caption.go'] : ['launch.caption.countdownAllGo']
+    if (t < T.ignition) return ['launch.caption.countdown']
+    if (t < T.liftoff) return ['launch.caption.ignition']
+    if (t < T.maxQ) return ['launch.caption.liftoff']
     if (t < (sideBoosters ? T.boosterSep : T.meco))
-      return tText('launch.caption.maxQ')
-    if (sideBoosters && t < T.meco) return tText('launch.caption.boosters')
-    if (t < T.fairing) return tText('launch.caption.meco')
-    if (launcher.landing && t < T.meco + 4.5) return tText('launch.caption.landingSep')
+      return ['launch.caption.maxQ']
+    if (sideBoosters && t < T.meco) return ['launch.caption.boosters']
+    if (t < T.fairing) return ['launch.caption.meco']
+    if (launcher.landing && t < T.meco + 4.5) return ['launch.caption.landingSep']
     if (t < T.seco)
       return launcher.rideshare
-        ? tText('launch.caption.fairingRideshare')
-        : tText('launch.caption.fairingStandard')
+        ? ['launch.caption.fairingRideshare']
+        : ['launch.caption.fairingStandard']
     if (t < T.deploy) {
-      if (orbit.launchTarget === 'tli' || orbit.launchTarget === 'tmi') return tText('launch.caption.tli', { parking: String(Math.round(parking)) })
-      if (orbit.launchTarget === 'gto') return tText('launch.caption.gto', { parking: String(Math.round(parking)) })
-      return tText('launch.caption.orbitInsertion', { parking: String(Math.round(parking)), speed: vOrbit.toFixed(1) })
+      if (orbit.launchTarget === 'tli' || orbit.launchTarget === 'tmi') return ['launch.caption.tli', { parking: String(Math.round(parking)) }]
+      if (orbit.launchTarget === 'gto') return ['launch.caption.gto', { parking: String(Math.round(parking)) }]
+      return ['launch.caption.orbitInsertion', { parking: String(Math.round(parking)), speed: vOrbit.toFixed(1) }]
     }
-    return tText('launch.caption.separation')
+    return ['launch.caption.separation']
   })()
+  const caption = exploded ? fail!.text : tText(cue[0], cue[1])
+  // what the voice says when there are no panels: one breath
+  const said = tText(cue[0].replace('.caption.', '.say.') as StringKey)
 
   const fmtMet = (s: number) => {
     const sign = s < 0 ? '−' : '+'
@@ -461,6 +466,7 @@ export function LaunchSequence({ design, running, failed, seed, onDone, skipTo, 
           failText={fail?.text ?? null}
           boosterLanded={launcher.landing ? (boosterLanded ?? null) : null}
           caption={caption}
+          said={said}
           farewell={running && !exploded && t >= T.farewell && t < T.farewell + 3.2 ? tText(farewell) : null}
           countdown={running && t < T.ignition ? Math.max(1, Math.ceil(T.ignition - t)) : null}
           ignition={running && t >= T.ignition && t < T.liftoff}
@@ -471,6 +477,7 @@ export function LaunchSequence({ design, running, failed, seed, onDone, skipTo, 
           onBack={running ? undefined : onBack}
           prelaunch={prelaunch}
           outcome={outcome}
+          simple={simple}
         />
       )}
     </div>

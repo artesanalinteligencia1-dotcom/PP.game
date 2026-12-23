@@ -1,4 +1,4 @@
-# Menor · Inicio, historia y menos texto (abierto el 2026-12-22)
+# Menor · Inicio, historia, vuelo y pinturas (abierto el 2026-12-22)
 
 ## 2026-12-22 · El juego empieza con una historia (rama `prototipo-luna`)
 - **Pedido del dueño:** demasiado texto; sobran las fuentes y lo que va entre paréntesis; un video al inicio que se pueda saltar
@@ -41,4 +41,36 @@
 - **Comprobado:** 321 pruebas, tipos, build y, en Chrome: primera vez completa, saltar con teclado, ratón y táctil simulado, movimiento
   reducido, español e inglés, 1440×810 y 844×390, partida vieja, Primera Luz de principio a fin, taller y misiones; 0 errores.
 - **Sin comprobar:** sonido de oído (solo medido y transcrito), teléfono real y una carrera entera jugada a mano.
-- **Queda:** los rótulos de la plataforma de lanzamiento siguen en inglés aunque el juego esté en español.
+
+## 2026-12-23 · Se juega con las manos y las pinturas se mueven (rama `prototipo-luna`)
+- **Pedido del dueño:** nada de texto innecesario; el vuelo y el informe «se reducen a dos opciones que no emocionan».
+- **Lanzamiento:** sin paneles; se mantiene apretado hasta que enciende y soltar lo cancela (`HoldGo.tsx`). Los paneles quedan en «Datos».
+- **Vuelo:** la pintura llena la ventana y cada evento es un gesto: encuadrar y disparar, girar, sostener el rumbo, aguantar y soltar,
+  buscar la voz (`src/engine/watch.ts`, `src/ui/watch/moments.tsx`). La habilidad entra al motor como `play~83`. Máximo seis por vuelo.
+- **Informe:** una página del cuaderno con tus fotos, una frase y un sello. Al pasarla se cobra y aparece la siguiente misión en una
+  sola imagen (`PageScreen.tsx`, `NextScreen.tsx`).
+- **Salas en línea:** conservan las pantallas viejas con paneles y opciones, porque ahí cada rol decide y todos ven lo mismo.
+
+### Pinturas que se mueven (sin costo; idea aprobada por el dueño)
+- **Regla:** se pinta con IA local (`art/flight/paint.py`, Z-Image Turbo, 1 a 2 min cada una) y se mueve con código. Wan solo para personas o
+  movimientos difíciles: así no pesa, no se repite como un video y se corrige en segundos.
+- **Motor:** `src/ui/watch/alive.ts`, un solo sombreador con ocho movimientos (girar, fluir, flotar, ondular, fuego, luz, latido, sombra), más
+  partículas, estrellas y cámara lenta. La receta de cada pintura está en `recipes.ts`; **si se repinta una, hay que mirar su receta otra vez**.
+- **Dónde:** cielo del vuelo, visor de fotos y página siguiente. Con movimiento reducido o sin WebGL queda la pintura quieta.
+- **Video:** `art/flight/reel.cjs` (cuadro a cuadro, con el mismo sombreador) y `mix.py` (música del juego y sonidos aprobados). Muestra de 35 s en
+  `G:\Mi unidad\MI\Paulet\capturas\2026-12-23_pinturas-en-movimiento.mp4`; pinturas originales en `media_raw\pinturas-vuelo-2026-12-23\`.
+
+### Trampas
+1. ComfyUI y Chrome a la vez llenan la memoria de la tarjeta: ComfyUI falla con `hostbuf_file_reader_read failed`. Uno a la vez.
+2. Windows no distingue `alive.ts` de `Alive.tsx`: el componente se llama `Living.tsx`.
+3. `--x` y `--y` están registradas como porcentaje en `talk.css`: en el vuelo se usan `--cx` y `--cy`.
+4. El primer cuadro de una animación puede traer un tiempo negativo: limitar `dt` a 0 o más.
+5. Tras editar un módulo, importarlo a mano en una prueba de Chrome da **otra copia** (la buena lleva `?t=`): tomar la dirección de `performance`.
+6. El generador puso una luna como la nuestra en el cielo de Marte (`next_alone`): se borró a mano. Si se repinta, revisarlo.
+7. **Fallo corregido:** sin prestigio suficiente, `nextStop` devolvía a la primera misión; ahora espera en la primera que falta volar.
+
+### Comprobado y sin comprobar
+- **Comprobado:** 339 pruebas, tipos, build y, en Chrome: los momentos, buen y mal final, las 15 páginas siguientes, el paso a una misión con
+  tripulación y la plataforma de una sala en línea; español e inglés, 1440×810 y 844×390, movimiento reducido; 0 errores; 119 cuadros por
+  segundo en esta PC.
+- **Sin comprobar:** sonido de oído, teléfono real (fluidez y batería), una sala en línea real con dos personas y una carrera entera a mano.

@@ -440,3 +440,34 @@ Four contracts are flown in first person by two of the four people of the instit
   than two people left the crewed contracts close; the rest of the career goes on.
 - Leaving in the middle of a flight, or closing the game, loses the ship, 10 prestige and 8 of the client's trust; both
   people come home.
+
+## 28. Moments played by hand (`src/engine/watch.ts`, `play()` in `src/engine/simulate.ts`)
+Flying alone, the events of §13 are played instead of chosen. The hand gives a skill 0–100 (`k` = skill / 100) and the option
+id is `play~<skill>`, so the same skills repeat the same mission; the moment never touches the mission's random stream. At
+most 6 moments per flight and 2 of the same kind; the rest is decided by the team, as before. Quality for the score: good ≥ 60,
+ok ≥ 25, else poor. Online rooms, bots and tests keep the options of §13.
+
+| Moment | Events | What you do | Skill |
+|---|---|---|---|
+| photo | science opportunity | frame the subject and shoot once, 11 s | distance to the subject and speed at the shot |
+| turn | debris conjunction | turn so that five waves pass beside the wings | 100 − 20 per hit |
+| steady | drift, correction, aerobraking, landing in dust | keep the ship inside the rails, 11 s | 108 × time inside / 11, at most 100 |
+| hold | flare, battery, eclipse, dust | keep working and let go before a hidden time | how late you let go; 0 if too late |
+| signal | station outage | turn the dish until the voice is clear for 2 s, 22 s | how soon you find it; 0 if you do not |
+
+| Event | Consequence |
+|---|---|
+| Science opportunity | bonus science × (0.3 + 0.9 k); nothing under 20 |
+| Debris | each hit breaks 9 % of the panels for good |
+| Solar flare | +8 k science, +0.5 to 2.5 krad; too late: +1/+3 krad, 3 weeks dark, backlog lost |
+| Battery | +5 k science and no faster wear; too late: +0.1 wear |
+| Long eclipse | +6 k science, 1 week in safe mode; too late: +0.3 wear, or the end if the battery was too small |
+| Dust storm | light left 0.4 + 0.5 k; too late: +0.15 wear |
+| Station outage | the station comes back at once; if you do not find it, the outage of §13 |
+| Drift | 1 to 6 m/s |
+| Correction | deficit × (1.3 − 0.5 k) |
+| Aerobraking storm | k ≥ 0.6 saves two weeks; less breaks up to 25 % of the panels |
+| Landing in dust | landing factor 0.88 + 0.12 k |
+
+The ship in `steady` obeys w' = a − 6·push − 2·w. A test flies it with 0.2 s reflexes (always above 60) and without hands
+(always under 25).

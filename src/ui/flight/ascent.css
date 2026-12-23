@@ -1,0 +1,39 @@
+/* The launch without panels: one number, one voice, one thing to hold. It lives on the 1440 × 810 stage, so px. */
+.ascent { --night: #07050b; --bone: #efe4cc; --cotton: #c9b993; --gold: #e0a93a; --soot: 0 0 2px #07050b, 0 0 4px #07050b, 0 0 9px #07050b, 0 0 18px #07050b, 0 0 30px rgb(7 5 11 / 0.8); position: absolute; inset: 0; z-index: 10; pointer-events: none; font-family: var(--font-hud); color: var(--bone); background: none; }
+.ascent > * { position: absolute; }
+.ascent :is(button) { pointer-events: auto; }
+.ascent::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 80% at 50% 46%, transparent 58%, rgb(7 5 11 / 0.7)), linear-gradient(transparent 62%, rgb(7 5 11 / 0.75)); }
+.ascent-alt { left: 0; right: 0; top: 26px; margin: 0; text-align: center; font-size: 92px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: var(--soot); }
+.ascent-alt small { margin-left: 8px; font-size: 34px; font-weight: 400; color: var(--cotton); }
+.ascent-count { left: 0; right: 0; top: 20px; text-align: center; font-size: 250px; font-weight: 600; line-height: 1; text-shadow: var(--soot); animation: ascent-count 0.3s cubic-bezier(0.2, 0, 0.3, 1); }
+@keyframes ascent-count { from { opacity: 0; scale: 1.5; } }
+.ascent .radio { left: 40px; bottom: 34px; max-width: 720px; }
+.ascent-nav { right: 44px; bottom: 26px; display: flex; gap: 30px; }
+.ascent-back { left: 44px; top: 24px; }
+.ascent-ready { left: 60px; right: 60px; bottom: 74px; display: flex; align-items: flex-end; justify-content: space-between; }
+.ascent-ready h1, .ascent-end h1 { margin: 0; max-width: 12ch; font-size: 104px; font-weight: 600; line-height: 0.92; letter-spacing: -0.01em; text-shadow: var(--soot); text-wrap: balance; }
+.ascent-ready p { margin: 0 0 14px; font-size: 27px; color: var(--cotton); text-shadow: var(--soot); }
+.ascent-ready p b { font-size: 40px; font-weight: 600; color: var(--gold); }
+.ascent-ready > div:last-child { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ascent-end { left: 0; right: 0; bottom: 84px; display: flex; flex-direction: column; align-items: center; gap: 26px; text-align: center; animation: moon-fade 0.8s; }
+.ascent-end h1 { max-width: none; }
+/* the paint turns red from the left while you hold */
+.hold-go { touch-action: none; user-select: none; -webkit-user-select: none; }
+.hold-go::after { content: ''; position: absolute; inset: -4px -12px; z-index: -1; background: url(../../assets/ui/brush-red.svg) center / 100% 100% no-repeat; clip-path: inset(-10% calc((1 - var(--v, 0)) * 100%) -10% 0); }
+.hold-go:is(:hover, :focus-visible):not([data-held])::before { background-image: url(../../assets/ui/brush-gold.svg); }
+.hold-go:is(:hover, :focus-visible):not([data-held]) { color: #1a0f08; }
+.hold-go[data-held] { color: #fff; animation: hold-shake 0.09s linear infinite; }
+@keyframes hold-shake { 25% { translate: 2px -1px; } 75% { translate: -2px 1px; } }
+.reduce-motion :is(.hold-go[data-held], .ascent-count, .ascent-end) { animation: none; }
+/* on a phone the stage shrinks to half: everything you touch doubles */
+@media (max-height: 560px) {
+  .ascent .moon-go { padding: 26px 74px 30px; font-size: 52px; }
+  .ascent .moon-alt { padding: 14px 8px 24px; font-size: 40px; }
+  .ascent-nav { gap: 44px; }
+  .ascent-ready { bottom: 118px; }
+  .ascent-ready p { font-size: 42px; }
+  .ascent-ready p b { font-size: 60px; }
+  .ascent .radio { max-width: 760px; bottom: 96px; }
+  .ascent .radio p { font-size: 44px; }
+  .ascent .radio small { font-size: 32px; }
+}

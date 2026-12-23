@@ -38,4 +38,11 @@ describe('the road', () => {
     expect(next.id).not.toBe('first_light')
     expect(contractStatus(later, next)).toBe('available')
   })
+  it('never goes back to the start: without the prestige, it waits at the first one not flown', () => {
+    const won = { best: 800, rank: 'Success' as const, seed: 1, runs: 1 }
+    const c = newCampaign({ name: 'chicho', title: 'Dr.', level: 'cadet', who: 'chicho' })
+    const upTo = (last: string) => Object.fromEntries(STOPS.slice(0, STOPS.findIndex(([id]) => id === last) + 1).map(([id]) => [id, won]))
+    expect(nextStop({ ...c, prestige: 0, completed: upTo('mars_orbiter') })).toBe('mars_stranded')
+    expect(nextStop({ ...c, prestige: 9999, completed: upTo('mars_oxygen') })).toBe('mars_terraform')
+  })
 })

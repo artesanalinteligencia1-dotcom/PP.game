@@ -1,0 +1,96 @@
+/* The flight. The painting is the screen; what is left is one cord, one number and one voice. */
+.watch { cursor: default; }
+.watch-sky { position: absolute; inset: -9%; background-size: cover; background-position: 50% 60%; --a: calc(var(--drift, 0) * 0.35deg); transform: translate(calc(sin(var(--a) * 12) * 2.6%), calc(cos(var(--a) * 9) * 1.4%)) scale(1.06); animation: moon-fade 1.6s; will-change: transform; }
+.watch-sky[data-ground] { inset: -4%; }
+/* night comes over the painting as one flat wash of ink */
+.watch-night { position: absolute; inset: 0; background: linear-gradient(rgb(6 6 20 / 0.5), rgb(9 8 32 / 0.96)); mix-blend-mode: multiply; opacity: calc(var(--night, 0) * 0.92); }
+.watch::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 80% 78% at 50% 50%, transparent 55%, rgb(7 5 11 / 0.72)); }
+.watch-ship { position: absolute; inset: 0; z-index: 1; }
+.watch-ship[hidden] { display: none; }
+.watch > :is(.watch-life, .radio, .watch-nav, .watch-cue, .watch-word, .watch-worth, .watch-waves, .watch-taut, .watch-ether) { z-index: 4; }
+
+/* ---- between moments */
+.watch-life { position: absolute; left: 3vw; right: 3vw; top: 2.6vh; pointer-events: none; }
+.watch-life .taut { position: static; width: auto; transform: none; }
+.watch-life .taut i { margin: 0; }
+.watch-life p { display: flex; justify-content: space-between; margin: 6px 0 0; font-size: 22px; color: var(--cotton); text-shadow: var(--soot); font-variant-numeric: tabular-nums; }
+.watch-life b { font-weight: 500; }
+.watch-score { font-size: 34px; line-height: 1; color: var(--gold); }
+.watch-score small { font-size: 19px; font-weight: 400; color: var(--cotton); }
+.watch-nav { position: absolute; right: 3vw; bottom: 3.4vh; display: flex; gap: 30px; }
+
+/* ---- something happens */
+.watch-cue { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; background: radial-gradient(ellipse 70% 62% at 50% 50%, rgb(7 5 11 / 0.9), rgb(7 5 11 / 0.62) 60%, rgb(7 5 11 / 0.3)); animation: moon-fade 0.5s; }
+.watch-cue h1 { margin: 0; max-width: 15ch; font-size: clamp(44px, 12vh, 124px); font-weight: 600; line-height: 0.92; letter-spacing: -0.01em; transform: scaleY(1.12); filter: url(#ink); text-wrap: balance; }
+.watch-cue p { margin: 0; max-width: 34ch; font-size: clamp(20px, 3.4vh, 32px); line-height: 1.25; color: var(--cotton); text-wrap: balance; }
+.watch-cue .moon-go { margin-top: 14px; }
+.watch-cue .watch-keys { max-width: none; }
+.watch-keys { display: flex; align-items: center; gap: 16px; font-size: 18px !important; }
+.watch-keys span { display: flex; gap: 5px; }
+.watch-keys small { white-space: nowrap; }
+.watch-keys kbd { min-width: 34px; padding: 3px 8px 5px; font: inherit; color: var(--bone); border: 2px solid var(--ash); border-radius: 46% 54% 50% 50% / 60% 52% 48% 40%; }
+.watch-word { position: absolute; left: 50%; bottom: 13vh; margin: 0; transform: translateX(-50%); white-space: nowrap; font-size: clamp(26px, 5vh, 46px); font-weight: 600; text-shadow: var(--soot); pointer-events: none; }
+.watch-word[data-bad] { color: #ff8f9b; }
+.watch-taut { top: 3.4vh; width: min(620px, 60vw); }
+.watch-snow { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; opacity: 0; mix-blend-mode: screen; }
+
+/* turn: one ink drop per wave */
+.watch-waves { position: absolute; left: 50%; bottom: 4vh; display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; transform: translateX(-50%); }
+.watch-waves li { width: 20px; height: 18px; border: 3px solid var(--cotton); border-radius: 47% 53% 52% 48% / 55% 45% 55% 45%; transition: background 0.2s, transform 0.2s; }
+.watch-waves li[data-s='ok'] { background: var(--gold); border-color: var(--gold); }
+.watch-waves li[data-s='hit'] { background: var(--red); border-color: var(--red); transform: scale(1.35) rotate(18deg); }
+
+/* hold: what it is worth, bigger every second */
+.watch-worth { position: absolute; left: 6vw; bottom: 15vh; transform-origin: 0 100%; font-size: clamp(90px, 27vh, 260px); font-weight: 600; line-height: 1; color: var(--gold); text-shadow: var(--soot); font-variant-numeric: tabular-nums; pointer-events: none; }
+.watch-worth[data-phase='wait'] { opacity: 0.35; }
+.watch-worth[data-phase='out'], .watch-worth[data-phase='past'] { color: var(--bone); }
+.watch-worth[data-phase='on'] { animation: watch-throb 0.9s ease-in-out infinite; }
+@keyframes watch-throb { 50% { transform: scale(1.05); } }
+.watch[data-now='hold'] .watch-word { left: 6.4vw; bottom: 8vh; transform: none; }
+
+/* signal */
+.watch-ether { position: absolute; inset: 0; background: linear-gradient(transparent 20%, rgb(7 5 11 / 0.86) 62%); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 5vh; pointer-events: none; }
+.watch-ether p { margin: 0; min-height: 1.2em; font-size: clamp(26px, 6.4vh, 58px); font-weight: 600; white-space: pre; text-shadow: var(--soot); color: var(--ash); }
+.watch-ether p[data-who='voice'] { color: var(--bone); }
+.watch-ether p[data-who='other'] { color: #ff8f9b; filter: url(#ink); }
+.watch-ether canvas { width: min(900px, 76vw); height: 17vh; }
+.watch-ether svg { width: min(330px, 40vh); fill: none; stroke-linecap: round; }
+.watch-ether .arc { stroke: rgb(201 185 147 / 0.4); stroke-width: 3; stroke-dasharray: 1 9; }
+.watch-ether .mast { stroke: #07050b; stroke-width: 9; }
+.watch-ether .dish { stroke: var(--gold); stroke-width: 7; }
+.watch-ether[data-state='found'] .dish { stroke: var(--well); }
+
+/* photo: the painting under a frame */
+.watch-photo { position: absolute; inset: 0; z-index: 3; overflow: hidden; background: #07050b; --fw: min(66vw, 112vh); --fh: calc(var(--fw) * 0.5667); }
+.alive, .alive canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.alive canvas { animation: moon-fade 0.6s; }
+.watch-beyond { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(22px) brightness(0.42); }
+.watch-ground { position: absolute; left: 50%; top: 50%; width: calc(var(--fw) / var(--frame)); height: calc(var(--fh) / var(--frame)); background-size: 100% 100%; transform: translate(calc(var(--cx, 0.5) * -100%), calc(var(--cy, 0.5) * -100%)); will-change: transform; }
+.watch-finder { position: absolute; left: 50%; top: 50%; width: var(--fw); height: var(--fh); transform: translate(-50%, -50%); box-shadow: 0 0 0 200vmax rgb(7 5 11 / 0.74); outline: 3px solid var(--bone); outline-offset: -3px; }
+.watch-finder i { position: absolute; left: 50%; top: 50%; width: 11%; aspect-ratio: 1; border: 3px solid var(--bone); border-radius: 50%; transform: translate(-50%, -50%); opacity: 0.8; }
+.watch-photo[data-shot] .watch-finder { outline: 16px solid #f1e6cd; outline-offset: -4px; animation: watch-print 0.5s cubic-bezier(0.2, 1.4, 0.5, 1) both; }
+.watch-photo[data-shot] .watch-finder i { display: none; }
+.watch-photo[data-shot]::after { content: ''; position: absolute; inset: 0; background: #fffbe9; animation: watch-flash 0.55s ease-out both; pointer-events: none; }
+.watch-photo[data-calm]::after { display: none; }
+@keyframes watch-flash { from { opacity: 1; } to { opacity: 0; } }
+@keyframes watch-print { from { rotate: 0deg; } to { rotate: -1.6deg; } }
+.watch-photo .watch-word { bottom: 5vh; }
+.watch-shutter { position: absolute; right: 18px; bottom: 16px; width: 116px; height: 116px; font-size: 22px; font-weight: 600; color: var(--bone); background: rgb(7 5 11 / 0.7); border: 3px solid var(--gold); border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; touch-action: none; }
+.watch-print { position: relative; aspect-ratio: 1 / 0.5667; overflow: hidden; }
+.watch-print > div { position: absolute; inset: 0; background-size: 250% 250%; background-position: calc((var(--cx) - 0.2) / 0.6 * 100%) calc((var(--cy) - 0.2) / 0.6 * 100%); filter: blur(var(--blur, 0)); }
+
+/* ---- the end of it */
+.watch[data-over='bad'] .watch-night { opacity: 0.9; transition: opacity 2.4s; }
+.watch[data-over='bad'] .radio p { font-size: 32px; }
+
+@media (max-height: 560px) {
+  .watch-life p { font-size: 16px; margin-top: 2px; }
+  .watch-score { font-size: 24px; }
+  .watch-score small { font-size: 14px; }
+  .watch-nav { gap: 20px; bottom: 6px; }
+  .watch .radio { left: 12px; bottom: 6px; max-width: 60vw; }
+  .watch-cue { gap: 6px; }
+  .watch-ether canvas { height: 14vh; }
+  .watch-photo { --fw: min(66vw, 128vh); }
+}
+.watch[data-calm] :is(.watch-worth, .taut u::after, .taut u::before) { animation: none; }

@@ -27,7 +27,7 @@ export function CrewedScreen() {
   return (
     <Career.Provider value={trip}>
       <Suspense fallback={null}>
-        <Game onExit={() => go('campaign')} />
+        <Game onExit={() => go(bill ? 'next' : 'campaign')} />
       </Suspense>
     </Career.Provider>
   )

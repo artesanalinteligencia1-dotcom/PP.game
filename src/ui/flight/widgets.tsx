@@ -1,6 +1,7 @@
 // Building blocks of the flight deck. Live values are written straight into the DOM by the deck's frame loop
 // (elements marked data-k / data-arc / data-bar / data-chart / data-tape / data-ladder), so nothing re-renders at 60 fps.
 import type { CSSProperties, ReactNode } from 'react'
+import { useTx } from '../../i18n'
 
 export function Panel({ title, right, children, className = '', bodyClass = 'p-3' }: { title: string; right?: ReactNode; children: ReactNode; className?: string; bodyClass?: string }) {
   return (
@@ -113,11 +114,12 @@ export function Tape({ k, label, unit }: { k: string; label: string; unit: strin
 
 /** Pitch ladder between a speed tape and an altitude tape; the loop moves [data-ladder]. */
 export function Attitude() {
+  const tx = useTx()
   const rungs: number[] = []
   for (let d = -20; d <= 90; d += 10) rungs.push(d)
   return (
     <div className="deck-panel flex items-center gap-3 px-4 py-2">
-      <Tape k="tapeV" label="Speed" unit="m/s" />
+      <Tape k="tapeV" label={tx('deck.velocity', 'Velocity')} unit="m/s" />
       <div className="relative h-[136px] w-[250px] overflow-hidden">
         <svg viewBox="-125 -68 250 136" className="absolute inset-0 h-full w-full">
           <g data-ladder>
@@ -137,10 +139,10 @@ export function Attitude() {
           <circle r={3} fill="#d9b46a" />
         </svg>
         <div className="absolute inset-x-0 top-0 bg-[#0d0f12] pb-0.5 text-center text-[12px] tracking-widest text-[#8a8f98]">
-          PITCH <V k="pitchDeg" className="text-[#e8e0cc]" />°
+          {tx('deck.pitch', 'Pitch')} <V k="pitchDeg" className="text-[#e8e0cc]" />°
         </div>
       </div>
-      <Tape k="tapeA" label="Altitude" unit="km" />
+      <Tape k="tapeA" label={tx('deck.altitude', 'Altitude')} unit="km" />
     </div>
   )
 }

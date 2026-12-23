@@ -130,6 +130,11 @@ export function FlightScreen() {
         )}
         <span className="text-xs text-slate-500">{t('results.seed', { seed: mission.seed })}</span>
         <div className="ml-auto flex items-center gap-1">
+          {!room?.launch && (
+            <button type="button" onClick={() => useGame.getState().openPanels(false)} className="btn-primary mr-3 px-4 py-1 text-sm">
+              {t('watch.back')}
+            </button>
+          )}
           {!ended && (
             <button
               type="button"

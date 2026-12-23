@@ -354,6 +354,13 @@ is a picture of the four, with the light on whoever has something pending. Ropes
 you, what you have left); frames and buttons are ink. Far less text. 321 tests pass. How it was made and what is untested:
 `handoffs/2026-12-22_inicio-e-historia.md`.
 
+## 2026-12-23: The flight is played with the hands
+Branch `prototipo-luna`. Launch: no panels, you hold until the rocket lights. Flight: the painting fills the window and the
+events are played (photograph, turn, keep the path, hold and let go, find the voice) instead of choosing between two buttons;
+the result depends on the hand. Report: a page of the notebook with your pictures, one sentence and a stamp; turning it shows
+the next mission in one image. The old panels stay behind "Data" and in online rooms. 23 pictures painted on this PC
+(`art/flight/paint.py`) and moved by one shader (`src/ui/watch/alive.ts`), in the game and in a 35 s sample video. Numbers in `docs/model.md` §28; details in `handoffs/2026-12-22_inicio-e-historia.md`.
+
 ## Next exact step
 One animated video per role, hosted by Kuntur (PLAYBOOK §6c; HyperFrames, local). The general handoff (done /
 pending) is `HANDOFF.md` at the repo root. Older note, kept for history:

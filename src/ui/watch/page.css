@@ -1,0 +1,48 @@
+/* The notebook. Ink on old paper: the only bright thing in the game. */
+.page { background-size: cover; background-position: center; perspective: 2200px; }
+.page > section { position: absolute; top: 9%; bottom: 9%; }
+.page-left { left: 12.5%; width: 36%; }
+.page-right { left: 54.5%; width: 34%; display: flex; flex-direction: column; justify-content: center; gap: 3.4vh; color: #2b1a10; }
+.page .page-photo { position: absolute; width: 92%; border: 12px solid #f7efdc; box-shadow: 0 3px 0 #0c0a10, 0 14px 26px rgb(40 20 8 / 0.5); animation: page-lay 0.55s cubic-bezier(0.2, 1.3, 0.5, 1) both; }
+.page .page-photo.n1 { left: 3%; bottom: 13%; rotate: -2.2deg; animation-delay: 0.45s; }
+.page .page-photo.n2 { right: -2%; top: 3%; width: 74%; rotate: 3.4deg; animation-delay: 0.15s; }
+.page .page-photo.n1:first-child { bottom: auto; top: 19%; }
+.page:not([data-good]) .page-photo > div { filter: grayscale(0.75) contrast(1.05) blur(var(--blur, 0)); }
+@keyframes page-lay { from { opacity: 0; translate: 0 -46px; scale: 1.12; } }
+/* a rubber stamp: worn letters, never straight */
+.page-stamp { position: absolute; right: -6%; bottom: 6%; z-index: 2; padding: 4px 22px 8px; font-size: clamp(30px, 7.4vh, 74px); font-weight: 600; line-height: 1; letter-spacing: 0.02em; color: #8c1322; border: 6px solid #8c1322; border-radius: 6px 11px 5px 9px; rotate: -9deg; filter: url(#ink); mix-blend-mode: multiply; background: rgb(247 239 220 / 0.55); animation: page-stamp 0.26s 1.05s cubic-bezier(0.2, 0, 0.4, 1) both; }
+.page[data-good] .page-stamp { color: #1d4a34; border-color: #1d4a34; }
+@keyframes page-stamp { from { opacity: 0; scale: 2.1; } }
+.page blockquote { display: flex; align-items: flex-end; gap: 14px; margin: 0; }
+.page blockquote img { width: clamp(86px, 17vh, 170px); height: clamp(86px, 17vh, 170px); flex: none; object-fit: cover; object-position: top; mix-blend-mode: multiply; }
+.page blockquote p { margin: 0; font-size: clamp(22px, 4.9vh, 46px); font-weight: 600; line-height: 1.06; letter-spacing: -0.005em; text-wrap: balance; }
+.page cite { display: block; margin-top: 8px; font-size: clamp(15px, 2.3vh, 22px); font-weight: 400; font-style: normal; color: #6b4526; }
+.page-missing { margin: 0; font-size: clamp(17px, 2.7vh, 25px); color: #8c1322; }
+.page-won { display: flex; gap: 34px; margin: 0; font-size: clamp(26px, 5vh, 48px); line-height: 1; font-variant-numeric: tabular-nums; }
+.page-won b { font-weight: 600; }
+.page-won small { font-size: 0.48em; font-weight: 400; color: #6b4526; }
+.page nav { display: flex; align-items: center; gap: 24px; margin: 0 0 0 10px; }
+.page .moon-alt { color: #4d2f19; text-shadow: none; }
+.page .moon-alt:is(:hover, :focus-visible) { color: #8c1322; }
+.page .moon-alt::after { background-image: url(../../assets/ui/rule-gold.svg); opacity: 0.9; }
+/* the right half of the notebook lifts and falls on the left one */
+.page-leaf { position: absolute; left: 51.4%; top: 4.6%; width: 40%; height: 85.6%; background-size: 250% 116.8%; background-position: 85.6% 32%; transform-origin: 0 50%; box-shadow: 0 0 60px rgb(20 8 2 / 0.7); animation: page-turn 0.82s cubic-bezier(0.5, 0, 0.3, 1) both; }
+@keyframes page-turn { from { transform: rotateY(0); } to { transform: rotateY(-178deg); } }
+.page[data-turning] > section { opacity: 0; transition: opacity 0.35s 0.2s; }
+.page[data-turning] .page-left { transition-delay: 0.5s; }
+
+.next-art { position: absolute; inset: 0; background-size: cover; background-position: center; animation: moon-fade 1.4s both; }
+.next::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 38%, rgb(7 5 11 / 0.9) 88%), radial-gradient(ellipse 90% 90% at 50% 40%, transparent 50%, rgb(7 5 11 / 0.7)); }
+.next-text { position: absolute; left: 6vw; right: 6vw; bottom: 7vh; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; animation: moon-fade 1.2s 0.9s both; }
+.next h1 { margin: 0; max-width: 17ch; font-size: clamp(38px, 10vh, 108px); font-weight: 600; line-height: 0.94; letter-spacing: -0.01em; text-shadow: var(--soot); text-wrap: balance; }
+.next nav { display: flex; flex: none; flex-direction: column; align-items: center; gap: 12px; }
+
+@media (max-height: 560px) {
+  .page .moon-go { padding: 7px 24px 9px; font-size: 19px; }
+  .page .page-photo { border-width: 7px; }
+  .page-stamp { border-width: 4px; }
+  .page-right { gap: 2.6vh; }
+  .page nav { gap: 16px; }
+  .page .moon-alt { font-size: 17px; }
+}
+.reduce-motion .page *, .page[data-calm] * { animation: none; }

@@ -4,14 +4,14 @@ Punto de entrada para cualquier sesión de Claude (o persona) que retome el proy
 cuentas que **no comparten historial**: lo único que pasa de una sesión a otra son los archivos de este repo.
 **Al terminar cada tarea: mover la tarea a "Hecho", actualizar "Pendiente" y el siguiente paso, y hacer commit.**
 
-Última actualización: 2026-12-22. El juego del concurso NASA Space Apps 2026 (se esperan resultados; resumen en
+Última actualización: 2026-12-23. El juego del concurso NASA Space Apps 2026 (se esperan resultados; resumen en
 `docs/hackathon-2026/HANDOFF.md`) ya está dentro de este repo, en la rama `promesa-130`: es la base de la versión
 siguiente, **«Paulet: A 130-Year Promise»**.
 
 **Handoffs menores** (bitácora por fecha; solo uno abierto):
 | Archivo | Fechas | Trata de | Estado |
 |---|---|---|---|
-| `handoffs/2026-12-22_inicio-e-historia.md` | 2026-12-22 → | Película de inicio, elegir personaje, recorrido, menos texto, regla de las cuerdas | abierto |
+| `handoffs/2026-12-22_inicio-e-historia.md` | 2026-12-22 → | Película de inicio, personaje, recorrido, cuerdas; vuelo con las manos, página del cuaderno, pinturas que se mueven | abierto |
 | `handoffs/2026-12-22_promesa-130.md` | 2026-12-22 | Traspaso del concurso, misiones con tripulación y su unión a la carrera | cerrado |
 
 ## Siguiente paso exacto
@@ -21,6 +21,7 @@ siguiente, **«Paulet: A 130-Year Promise»**.
    `prototipo-luna`, sin PR. Ya están **unidas a la carrera**: la nave se paga al salir y quien se pierde no vuelve a volar.
    **Falta que el dueño juegue una carrera** para afinar precios y pagos, y decida si alguien puede morir en pantalla (hoy no).
    El inicio ya es una película que se puede saltar, elegir personaje y ver el recorrido: **falta que el dueño confirme la historia**.
+   Desde el 2026-12-23 el vuelo se juega con las manos y las pinturas se mueven por código: **falta su opinión y probarlo en un teléfono real**.
    Ideas para la siguiente: Apolo 13 / Observatorio Lagrange, Varado en Marte, Respirar en Marte.
 3. Después, **un video animado por rol, presentado por Kuntur** (PLAYBOOK §6c; detalle en `CLOUD_NEXT.md`, punto 5):
    HyperFrames en local, sin costo; voz solo con el costo aprobado. Antes, revisar qué cubren ya las 16 películas.
@@ -39,7 +40,7 @@ siguiente, **«Paulet: A 130-Year Promise»**.
 | Tareas que necesitan al dueño o su PC | `LOCAL_TODO.md` |
 | Medios (intro, tráiler, música) | `C:\Paulet\{intro-a,trailer-final,trailer-test,soundtrack,media_raw,tools}` |
 | Servidor de desarrollo | configuración `paulet-dev` en `C:\Paulet\.claude\launch.json` (puerto 5173) |
-| Pruebas | `npm test` dentro de `PP.game` (262 en verde en `promesa-130` y 321 en `prototipo-luna`, al 2026-12-22) |
+| Pruebas | `npm test` dentro de `PP.game` (262 en verde en `promesa-130` y 339 en `prototipo-luna`, al 2026-12-23) |
 
 ## Reglas vigentes
 - Explicaciones al dueño en español; código, documentos técnicos y textos del juego en inglés. El juego se elige en
@@ -52,6 +53,8 @@ siguiente, **«Paulet: A 130-Year Promise»**.
 - **Poco texto** (dueño, 2026-12-22): una frase por panel, sin paréntesis ni fuentes al jugar (van en Aprender); lo que falta lo dicen los personajes.
 - Interfaz: nada de cuadros estándar; marcos de tinta y trazos de pincel. **Cuerdas solo con dos sentidos:** hilo rojo = la persona atada a ti; cuerda que arde = lo que te queda. **Regla del miedo:** todo susto sale de un hecho real
   que se cuenta al final; solo sugerencia, sin sangre; respeta el movimiento reducido.
+- **Nada de elegir entre dos botones** (dueño, 2026-12-23): un evento es un gesto que se puede hacer bien o mal. El premio es la imagen siguiente, no un informe.
+- **Imágenes vivas:** pintar con IA local y mover con código (`src/ui/watch/recipes.ts`); Wan solo para personas o movimientos difíciles.
 - Misiones con tripulación: en la carrera todo tiene consecuencia (sin segundo intento); en el menú principal se practica sin perder nada.
 - Antes de cada tarea grande: estimar el consumo y proponerla en entregas.
 - `git push` solo desde la terminal del dueño, tras `git rebase origin/cloud/fase-1`. Nunca `--force`.
@@ -78,6 +81,7 @@ siguiente, **«Paulet: A 130-Year Promise»**.
 | 2026-12-22 | Traspaso del juego del concurso: salas en línea, votación por roles, control de vuelo, películas, modo móvil, valores de Goicochea y datos de NASA |
 | 2026-12-22 | Prototipo con tripulación (rama `prototipo-luna`): «Vuelo 4», «La sombra», «El hilo» y «Tres golpes», interfaz de quipu y terror, modelos hechos en Blender por código (`art/blender/`) |
 | 2026-12-22 | Inicio nuevo: película de 47 s, elegir personaje sin escribir nombre, recorrido ilustrado, taller donde habla el equipo, mucho menos texto (rama `prototipo-luna`) |
+| 2026-12-23 | Lanzamiento, vuelo e informe nuevos: gestos en vez de opciones, página del cuaderno, 23 pinturas movidas por código (rama `prototipo-luna`) |
 | 2026-12-22 | Las cuatro misiones, unidas a la carrera: nave pagada al salir, pérdida permanente, prestigio por las personas (`src/engine/crewed.ts`) |
 
 ## Pendiente (en orden)

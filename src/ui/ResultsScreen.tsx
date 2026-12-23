@@ -6,7 +6,7 @@ import { SpacecraftSprite } from './spacecraft/SpacecraftSprite'
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { getScenario } from '../engine/catalog'
 import { useGuideContent } from '../store/guide'
-import { BOARD_KEY, loadBoard, type BoardEntry } from '../store/leaderboard'
+import { saveEntry, type BoardEntry } from '../store/leaderboard'
 import { useOnline } from '../store/online'
 import { resultsLines, resultsMood } from './guide/lines'
 import { TeamResults } from './team/TeamResults'
@@ -53,7 +53,8 @@ export function ResultsScreen() {
   useGuideContent({
     id: `results-${mission.seed}-${score.total}`,
     mood: resultsMood(score.rank),
-    autoOpenKey: `results-${mission.scenarioId}-${mission.seed}-${score.total}-${mission.week}`,
+    // alone you come here for the numbers: Kuntur waits to be asked
+    autoOpenKey: onlineRoom?.launch ? `results-${mission.scenarioId}-${mission.seed}-${score.total}-${mission.week}` : undefined,
     lines: resultsLines(analysis.causes).map((l) => ({ title: l.title, text: l.text, mood: l.mood })),
   })
   const [board, setBoard] = useState<BoardEntry[]>([])
@@ -64,25 +65,9 @@ export function ResultsScreen() {
   }, [good])
 
   useEffect(() => {
-    const all = loadBoard()
-    const summary = mission.design.instruments.map((i) => i.id).join('+') + ` · ${mission.design.orbitId} · ${mission.design.launcherId}`
     const room = useOnline.getState().room
-    const who = mission.team
-      ? room
-        ? Object.values(room.players ?? {}).sort((a, b) => a.order - b.order).map((p) => p.name).join(', ')
-        : `team:${new Set(Object.values(mission.team.holders).filter((h) => h > 0)).size}`
-      : ''
-    const entry: BoardEntry = { score: score.total, rank: score.rank, seed: mission.seed, date: new Date().toISOString().slice(0, 10), summary, who }
-    const list = [...(all[scenario.id] ?? []).filter((e) => !(e.seed === entry.seed && e.summary === entry.summary && e.score === entry.score)), entry]
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 5)
-    all[scenario.id] = list
-    try {
-      localStorage.setItem(BOARD_KEY, JSON.stringify(all))
-    } catch {
-      /* storage unavailable: keep in memory only */
-    }
-    setBoard(list)
+    const names = mission.team && room ? Object.values(room.players ?? {}).sort((a, b) => a.order - b.order).map((p) => p.name).join(', ') : undefined
+    setBoard(saveEntry(mission, score, scenario, names))
   }, [mission, score, scenario])
 
   // the report arrives in order: the score card, the score counting up, each line filling, then the reasons
@@ -99,6 +84,11 @@ export function ResultsScreen() {
   return (
     <main ref={root} className="mx-auto max-w-6xl px-4 py-6">
       <div className="flex flex-wrap items-center gap-3">
+        {!onlineRoom?.launch && (
+          <button type="button" onClick={() => useGame.getState().openPanels(false)} className="btn-secondary px-5 py-1.5">
+            {t('page.back')}
+          </button>
+        )}
         <h1 className="text-2xl font-semibold">
           {t('results.title', { name: tx(`scenario.${scenario.id}.name`, scenario.name) })}
         </h1>

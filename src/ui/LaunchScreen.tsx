@@ -10,6 +10,7 @@ import { fmt } from '../i18n/en'
 import { randomSeed, useGame } from '../store/game'
 import { LaunchSequence, type LaunchOutcome } from './launch/LaunchSequence'
 import { SpacecraftSprite } from './spacecraft/SpacecraftSprite'
+import { HoldGo } from './flight/HoldGo'
 import { useT, useTx } from '../i18n'
 
 type Phase = 'ready' | 'flying' | 'success' | 'failure'
@@ -108,7 +109,7 @@ export function LaunchScreen() {
           <input type="number" disabled={!canLaunch} className="w-28 border border-[#3a3f47] bg-[#0d0f12] px-2 py-1 font-mono text-[#e8e0cc] disabled:opacity-50" value={seed} onChange={(e) => setSeed(Number(e.target.value))} />
         </label>
         <button type="button" className="deck-btn disabled:opacity-40" disabled={!canLaunch} onClick={() => setSeed(randomSeed())} aria-label={t('launch.randomSeed')}>
-          🎲
+          ↻
         </button>
         {onlineRoom && !canLaunch ? (
           <span className="ml-auto text-[15px] text-amber-200">{t('online.waitingDirector', { name: directorName })}</span>
@@ -141,12 +142,36 @@ export function LaunchScreen() {
       </div>
     ) : phase === 'failure' ? (
       <div className="deck-panel flex w-[560px] items-center gap-4 px-4 py-3">
-        <div className="text-[18px] uppercase tracking-[0.12em] text-[#ff3d7f]">Vehicle lost</div>
+        <div className="text-[18px] uppercase tracking-[0.12em] text-[#ff3d7f]">{t('launch.lost')}</div>
         <button type="button" onClick={showResults} className="btn-secondary ml-auto px-6 py-3 text-lg">
           {t('launch.seeReport')}
         </button>
       </div>
     ) : undefined
+
+  const simple = onlineRoom
+    ? null
+    : {
+        ready: (
+          <div className="ascent-ready">
+            <h1>{tx(`scenario.${scenario.id}.name`, scenario.name)}</h1>
+            <div>
+              <p>
+                <b>{fmt(launcher.reliability * 100)} %</b> {t('launch.odds')}
+              </p>
+              <HoldGo label={t('launch.hold')} onGo={go} />
+            </div>
+          </div>
+        ),
+        outcome: (
+          <div className="ascent-end">
+            <h1>{t(phase === 'failure' ? 'launch.lost' : 'launch.inOrbit')}</h1>
+            <button type="button" autoFocus className="moon-go" onClick={phase === 'failure' ? showResults : startFlight}>
+              {t(phase === 'failure' ? 'launch.goOn' : 'launch.look')}
+            </button>
+          </div>
+        ),
+      }
 
   return (
     <main className="absolute inset-0 overflow-hidden">
@@ -166,6 +191,7 @@ export function LaunchScreen() {
         boosterLanded={mission?.boosterLanded ?? null}
         prelaunch={ready}
         outcome={outcome}
+        simple={simple}
         onSkip={() => setSkip(true)}
         onBack={backToDesign}
       />
